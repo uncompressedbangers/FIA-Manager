@@ -22,19 +22,34 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:4px;borde
 input,select{font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:3px;width:70px}input[type=text]{width:130px}
 #rot{display:none;position:fixed;inset:0;background:#111;color:#fff;z-index:99;align-items:center;justify-content:center;font-size:18px;text-align:center}
 @media(max-width:900px){#main{display:flex;flex-direction:column;overflow:auto}#main>.pn{flex:none;overflow:visible}#main>.pn:nth-child(2){order:-1}.g2,.g3{grid-template-columns:1fr}#app .g3[style]{grid-template-columns:1fr 1fr!important}#nav #go{width:60px;height:60px;font-size:11px}input[type=text]{width:100px}}
+/* ===== TABEL KLASEMEN PEMBALAP — semua ukuran bisa diubah lewat variabel di .stt ===== */
 .stw{overflow-x:auto}
-.stt{table-layout:fixed;min-width:560px;font-family:Figtree,system-ui,sans-serif}
-.stt th{padding:8px 10px 6px;border:0;font-size:13px;font-weight:400;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
-.stt th:first-child{padding-left:15px}
-.stt th{overflow:hidden;text-overflow:ellipsis}
-.stt td{padding:6px 10px;border:0;border-bottom:1px solid #a9aeb9;font-size:15px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
-.stt td:first-child{border-left:5px solid transparent}
-.stt td:nth-child(4) img{width:64px!important;max-width:64px!important;height:28px!important;object-fit:contain;object-position:center;margin-right:14px!important}
-.stt td:nth-child(4)>span:first-child{margin-right:14px!important}
-.stt td b{font-weight:700}
-.stt th.c,.stt td.c{text-align:center}
-.stt tr.mine td{background:#e1060014}
-.stt td a{color:inherit;text-decoration:none}
+.stt{
+  --fs:15px;--fs-head:13px;           /* ukuran font baris / judul kolom */
+  --pad-y:6px;--pad-x:10px;           /* padding sel */
+  --line:#a9aeb9;--bar-w:5px;         /* warna garis baris, tebal bar warna tim */
+  --mine-bg:#e1060014;                /* latar baris tim kamu */
+  --w-pos:58px;--w-nat:132px;--w-team:30%;--w-pts:60px;   /* lebar kolom (Driver = sisanya) */
+  --logo-w:64px;--logo-h:28px;--logo-gap:14px;            /* kotak logo & jarak logo ke nama tim */
+  table-layout:fixed;min-width:560px;font-family:Figtree,system-ui,sans-serif
+}
+.stt .w-pos{width:var(--w-pos)}
+.stt .w-nat{width:var(--w-nat)}
+.stt .w-team{width:var(--w-team)}
+.stt .w-pts{width:var(--w-pts)}
+.stt th{padding:8px var(--pad-x) 6px;border:0;font-size:var(--fs-head);font-weight:400;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stt th.c-pos{padding-left:calc(var(--bar-w) + var(--pad-x))}
+.stt td{padding:var(--pad-y) var(--pad-x);border:0;border-bottom:1px solid var(--line);font-size:var(--fs);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.stt td.c-pos{border-left:var(--bar-w) solid transparent}   /* warna bar diisi inline dari warna tim */
+.stt .c-pts{text-align:center}
+.stt tr.mine td{background:var(--mine-bg)}
+.stt a{color:inherit;text-decoration:none}
+.stt .fn{font-weight:400}   /* nama depan */
+.stt .ln{font-weight:700}   /* nama belakang */
+.stt .team{display:flex;align-items:center;gap:var(--logo-gap);min-width:0}
+.stt .logo{flex:none;width:var(--logo-w);height:var(--logo-h);display:flex;align-items:center;justify-content:center}
+.stt .logo img{width:100%;height:100%;object-fit:contain}
+.stt .tname{overflow:hidden;text-overflow:ellipsis}
 </style></head><body><div id="app"></div><div id="m"><div id="mb"></div></div>
 <script>
 const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),cl=(v,a=0,b=100)=>Math.max(a,Math.min(b,v)),g=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return u-3};
@@ -487,10 +502,11 @@ return h+cwrap('sd',sdCard())}
 function addSp(){S.sp.push({n:'Sponsor Baru',inc:3,o:'p',sat:60,l:12});save();render()}
 function delSp(i){S.sp.splice(i,1);save();render()}
 function sign(n){const s=SP.find(x=>x[0]==n);S.sp.push({n,inc:s[1],o:s[2],sat:60,l:12});log(`Sponsor baru: ${n}!`);render()}
-const NMH=n=>{const w=String(n).split(' ').filter(Boolean);if(w.length<2)return `<b>${n}</b>`;let k=w.length-1;if(/^(Jr|Sr)\.?$|^I{2,3}$/.test(w[k])&&k>1)k--;while(k>1&&/^[a-zà-ÿ]/.test(w[k-1]))k--;return `<span>${w.slice(0,k).join(' ')}</span> <b>${w.slice(k).join(' ')}</b>`};
+const NMH=n=>{const w=String(n).split(' ').filter(Boolean);if(w.length<2)return `<b class=ln>${n}</b>`;let k=w.length-1;if(/^(Jr|Sr)\.?$|^I{2,3}$/.test(w[k])&&k>1)k--;while(k>1&&/^[a-zà-ÿ]/.test(w[k-1]))k--;return `<span class=fn>${w.slice(0,k).join(' ')}</span> <b class=ln>${w.slice(k).join(' ')}</b>`};
+const TLG=n=>{const f=LOGO[n];return f?`<img src="logos/${encodeURIComponent(f)}" data-n="${String(n).replace(/"/g,'&quot;')}" alt="" onerror="this.outerHTML=dotB(this.dataset.n)">`:dotB(n)};
 function std0(){const d=nameSorted(),t=[...T].sort((a,b)=>b.pts-a.pts);
 const th=(x,r)=>`<th style="padding:10px 8px;font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--mu);border-bottom:2px solid var(--ln);text-transform:uppercase;${r?'text-align:right':''}">${x}</th>`,tdc='padding:10px 8px;font-size:14px;font-weight:600;vertical-align:middle',ini=n=>n.split(' ').filter(Boolean).map((w,k,a)=>k==0||k==a.length-1?w[0]:'').join('').toUpperCase();
-return `<div class=cd><h3>Klasemen Pembalap</h3><div class=stw><table class=stt><colgroup><col style="width:58px"><col><col style="width:132px"><col style="width:30%"><col style="width:60px"></colgroup><tr><th>Pos.</th><th>Driver</th><th>Nationality</th><th>Team</th><th class=c>Pts.</th></tr>${d.map((o,i)=>`<tr class="${o.t===P?'mine':''}"><td style="border-left-color:${o.t.c}">${i+1}</td><td><a href="#" onclick="dd('${o.d.n}');return false">${NMH(o.d.n)}</a></td><td>${o.d.c||FC[o.d.f]||''}</td><td>${dot(o.t.n,26)}${o.t.n}</td><td class=c>${fld('T.'+T.indexOf(o.t)+'.dr.'+o.t.dr.indexOf(o.d)+'.pts',o.d.pts,1,52)}</td></tr>`).join('')}</table></div></div><div class=cd><h3>Klasemen Konstruktor</h3><table><tr>${th('Pos.')}${th('Team')}${th('Pts.',1)}</tr>${t.map((x,i)=>`<tr class="${x===P?'me':''}"><td style="${tdc};border-left:4px solid ${x.c};width:44px">${i+1}</td><td style="${tdc}">${dot(x.n,26)}${x.n} <span class=mu>· musim lalu ${lp(x.n)}</span></td><td style="${tdc};text-align:right">${fld('T.'+T.indexOf(x)+'.pts',x.pts,1,52)}</td></tr>`).join('')}</table></div>`}
+return `<div class=cd><h3>Klasemen Pembalap</h3><div class=stw><table class=stt><colgroup><col class=w-pos><col><col class=w-nat><col class=w-team><col class=w-pts></colgroup><tr><th class=c-pos>Pos.</th><th class=c-drv>Driver</th><th class=c-nat>Nationality</th><th class=c-team>Team</th><th class=c-pts>Pts.</th></tr>${d.map((o,i)=>`<tr class="${o.t===P?'mine':''}"><td class=c-pos style="border-left-color:${o.t.c}">${i+1}</td><td class=c-drv><a href="#" onclick="dd('${o.d.n}');return false">${NMH(o.d.n)}</a></td><td class=c-nat>${o.d.c||FC[o.d.f]||''}</td><td class=c-team><div class=team><span class=logo>${TLG(o.t.n)}</span><span class=tname>${o.t.n}</span></div></td><td class=c-pts>${fld('T.'+T.indexOf(o.t)+'.dr.'+o.t.dr.indexOf(o.d)+'.pts',o.d.pts,1,52)}</td></tr>`).join('')}</table></div></div><div class=cd><h3>Klasemen Konstruktor</h3><table><tr>${th('Pos.')}${th('Team')}${th('Pts.',1)}</tr>${t.map((x,i)=>`<tr class="${x===P?'me':''}"><td style="${tdc};border-left:4px solid ${x.c};width:44px">${i+1}</td><td style="${tdc}">${dot(x.n,26)}${x.n} <span class=mu>· musim lalu ${lp(x.n)}</span></td><td style="${tdc};text-align:right">${fld('T.'+T.indexOf(x)+'.pts',x.pts,1,52)}</td></tr>`).join('')}</table></div>`}
 function cal(){return `<div class=g3>${CAL.map((c,i)=>{const h=S.hist[i];return `<div class=cd style="${i==S.rd?'border-color:var(--ac)':''}"><b>${i+1}. ${c[1]} ${c[0]}</b><div class=mu>${TY[c[2]]}</div>${h?`<div>🥇 ${h.w}<br>Kamu: ${h.p.join(', ')}</div>`:''}</div>`}).join('')}</div>`}
 function awd(){const all=T.flatMap(t=>t.dr);return `<div class=cd><h3>🏆 Penghargaan karier</h3>${S.aw.map((a,i)=>`<div class=lg>${fld('S.aw.'+i,a,0,300)} ${S.ed?`<button onclick="S.aw.splice(${i},1);render()">🗑️</button>`:''}</div>`).join('')||'<span class=mu>Belum ada. Menangkan balapan &amp; gelar!</span>'}${S.ed?`<button class=p onclick="S.aw.push('🏆 Penghargaan baru');render()">➕ Tambah penghargaan</button>`:''}</div><div class=cd><h3>Rekor pembalapmu</h3>${[...P.dr,...acAll().filter(d=>!P.dr.includes(d))].map(d=>`<div style="margin:6px 0"><b><a href="#" onclick="dd('${d.n}');return false" style="color:var(--ac)">${d.n}</a></b>: 🏆${d.w} menang · 🍾${d.pod} podium · 🥇${d.pl} pole · ⚡${d.fl} fastest lap<div class=mu>${(d.hs||[]).slice(-5).map(h=>`${h.y} ${h.ser} P${h.pos} (${h.pts} poin)`).join(' · ')||'Belum ada histori musim sebelumnya'}</div></div>`).join('')}</div>`}
 function edt(){const t=T[S.et],ti=S.et,inp=(p,v,ty)=>`<input ${typeof v=='number'?'type=number':'type=text'} value="${v}" onchange="E(${ti},'${p}',this.value)">`;
