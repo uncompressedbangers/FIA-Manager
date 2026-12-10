@@ -339,10 +339,11 @@ const dotB=n=>{const c=tcol(n),a=LG[n]||n.split(/[ -]/).map(w=>w[0]).join('').to
    Tim yang tidak terdaftar (F2/F3): otomatis mencari "Nama Tim.png" di logos/.  Tambah lewat console: jlogo('FRE','Nama Tim','file.png') */
 const JDIR='logos/';
 const JLOGO={
- FRE:{'ART Grand Prix':'ART.png','CL Motorsport':'CL.png','G4 Racing':'G4.png','Invicta Racing':'Invicta.png','LN4 Fusion':'LN4.png','MP Motorsport':'MP.png','Prema Racing':'Prema.png','R-ace GP':'Race.png','Rodin Motorsport':'Rodin.png','RPM':'RPM.png','Trident Motorsport':'Trident.png','Van Amersfoort Racing':'VAR.png'},
- F4:{'Prema Racing':'Prema.png','US Racing':'USRacing.png','Van Amersfoort Racing':'VAR.png','R-ace GP':'Race.png','Iron Lynx':'IronLynx.png','Mücke Motorsport':'Mucke.png','Jenzer Motorsport':'Jenzer.png','Rodin Motorsport':'Rodin.png','LN4 Fusion':'LN4.png'},
+ FRE:{'ART Grand Prix':'ART.png','CL Motorsport':'CL.png','G4 Racing':'G4.png','Invicta Racing':'Invicta.png','LN4 Fusion':'LN4Fusion.png','MP Motorsport':'MPMotorsport.png','Prema Racing':'Prema.png','R-ace GP':'Race.png','Rodin Motorsport':'Rodin.png','RPM':'RPM.png','Trident Motorsport':'Trident.png','Van Amersfoort Racing':'VAR.png'},
+ F4:{'Prema Racing':'Prema.png','US Racing':'USRacing.png','Van Amersfoort Racing':'VAR.png','R-ace GP':'Race.png','Iron Lynx':'IronLynx.png','Mücke Motorsport':'Mucke.png','Jenzer Motorsport':'Jenzer.png','Rodin Motorsport':'Rodin.png','LN4 Fusion':'LN4Fusion.png'},
  KRT:{'Tony Kart Racing Team':'TonyKart.png','Birel ART':'BirelART.png','CRG':'CRG.png','Kart Republic':'KartRepublic.png','Kosmic Racing Department':'Kosmic.png','Parolin Racing Kart':'Parolin.png'},
- F2:{},F3:{}
+ F2:{'Campos Racing':'Campos.png','DAMS Lucas Oil':'DAMS.png','Hitech':'Hitech.png','Trident':'Trident.png'},
+ F3:{'DAMS':'DAMS.png'}
 };
 const JLS=(()=>{try{return JSON.parse(localStorage.getItem('f1jlogo')||'{}')}catch(e){return{}}})();
 function jlogo(sr,team,file){(JLS[sr]=JLS[sr]||{})[team]=file;try{localStorage.setItem('f1jlogo',JSON.stringify(JLS))}catch(e){}render()}
