@@ -324,6 +324,7 @@ if(S.im&&S.im.y==y&&S.im.n)Object.keys(S.im.C).forEach(k=>{const T={GTP:[20,16,1
 function fillSeat(t,i,an,dp,skip){const old=t.dr[i],sc=o=>o.pace+o.pot*.5+(o.acad&&o.acad==an?25:0)+(t===P&&!S.spec&&o.ac?40:0),qb=o=>S.pm=='manual'&&(S.pq||[]).includes(o.n)?100-S.pq.indexOf(o.n):0,by=a=>[...a].sort((p,q)=>sc(q.x)+qb(q.x)-sc(p.x)-qb(p.x))[0];let rx=0;
 if(!dp&&an){const c=by(T.flatMap(u=>u===t?[]:u.dr.map((x,j)=>({x,u,j}))).filter(o=>o.x.acad==an&&!skip.has(o.x)&&canDrive(o.x,t)));
 if(c){const r=fillSeat(c.u,c.j,an,1,skip);if(r.length){t.dr[i]=c.x;c.x.pts=0;return[`${c.x.n} (${an}) naik dari ${c.u.n} ke ${t.n}`,...r]}}}
+if(!dp&&FE2F1>0&&S.fe&&Math.random()<FE2F1){const fc=S.fe.T.flatMap(ft=>ft.d.map(d=>({d,ft}))).filter(o=>slOf(o.d)>=40&&(o.d.age==null||o.d.age>=18)&&o.d.pace>=84&&!skip.has(o.d)).sort((a,b)=>b.d.pace-a.d.pace)[0];if(fc){const d=fc.d,x=Object.assign(dv(d.n,d.c,d.age||(30+ri(0,4)),d.pace-2,d.pace),{c:d.c,slp:d.slp||[],hs:d.hs});fc.ft.d[fc.ft.d.indexOf(d)]={n:rn(),c:'GBR',pace:78+ri(0,6),pts:0,w:0,slp:[]};x.lv=5;x.pts=0;x.mor=75;t.dr[i]=x;return[`\u26a1 Kejutan! ${x.n} dari Formula E (${fc.ft.n}) direkrut ${t.n} untuk kursi F1 \u00b7 superlicense OK`]}}
 const all=LS.flatMap(s=>s.T.flatMap(q=>q.d.map(x=>({x,q})))),el=all.filter(o=>okL(o.x)&&canDrive(o.x,t)),fa=(S.fa||[]).filter(x=>x!==old&&canDrive(x,t)).map(x=>({x,q:null})),c2=(an&&by(el.filter(o=>o.x.acad==an)))||by([...el,...fa])||(rx=1,by(LS[0].T.flatMap(q=>q.d.map(x=>({x,q}))).filter(o=>canDrive(o.x,t)))) ;
 if(!c2)return[];const x=c2.x,sr=c2.q?LS.find(s=>s.T.includes(c2.q)).id:'free agent';
 if(c2.q){const si=LS.findIndex(s=>s.T.includes(c2.q));c2.q.d.splice(c2.q.d.indexOf(x),1);c2.q.d.push(dv(rn(),'',JD[si][3]+ri(0,2),JD[si][2]))}else S.fa.splice(S.fa.indexOf(x),1);
@@ -715,6 +716,7 @@ const FE0=[
 ['Lola Formula E Team','#0052a5',64,[['Robert Shwartzman','ISR',80],['Enzo Fittipaldi','BRA',78]]]];
 const FEC=['Jeddah','Jeddah','Mexico City','Austin','Miami','São Paulo','Sanya','Monaco','Monaco','Berlin','Berlin','London','London','Zandvoort','Zandvoort','Madrid','Madrid','Shanghai','Shanghai','Tokyo','Tokyo'].map((c,i)=>[Math.floor(i*23/20),c]);
 function feArch(){const o=S.fe;if(!o||!o.n)return;const R=S.fed=S.fed||{};o.T.flatMap(t=>t.d.map(d=>({d,t}))).sort((a,b)=>b.d.pts-a.d.pts).forEach((x,i)=>{const e=R[x.d.n]=R[x.d.n]||{hs:[],slp:[],w:0,ti:0};if(!e.hs.some(h=>h.y==o.y)){e.hs.push({y:o.y,tm:x.t.n,tc:x.t.c,pos:i+1,pts:x.d.pts,w:x.d.w});e.w+=x.d.w;if(i==0)e.ti++}if((x.d.slp||[]).length)e.slp=x.d.slp})}
+const FE2F1=0.04;/* peluang per kursi F1 kosong: pembalap Formula E (superlicense cukup, pace tinggi) direkrut tim F1 */
 function feInit(){feArch();S.fe={y:S.year,n:0,T:FE0.map(([n,c,k,d])=>({n,c,k,pts:0,d:d.map(([dn,dc,pace])=>({n:dn,c:dc,pace,pts:0,w:0,slp:((S.fed||{})[dn]||{}).slp||[]}))}))}}
 const FEH={
 'Jean-Éric Vergne':{t:[['2017–18','Techeetah'],['2018–19','DS Techeetah']]},
