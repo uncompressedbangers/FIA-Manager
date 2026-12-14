@@ -63,7 +63,57 @@ input,select{font:inherit;background:var(--bg);color:var(--tx);border:1px solid 
 .stt .logo{flex:none;width:var(--logo-w);height:var(--logo-h);display:flex;align-items:center;justify-content:center}
 .stt .logo img{width:100%;height:100%;object-fit:contain}
 .stt .tname{overflow:hidden;text-overflow:ellipsis}
-</style></head><body><div id="app"></div><div id="m"><div id="mb"></div></div>
+/* ===== TEMA HITAM (hapus blok ini untuk kembali ke tema terang) ===== */
+:root{color-scheme:dark;--bg:#000;--cd:#111318;--tx:#eef1f6;--mu:#9aa3b5;--ln:#2a2f3a}
+tr.me{background:#e1060033}
+#m{background:#000b}
+.jnav button{color:#ff4d48}.jnav button.on{background:#2a1011;border-color:#e10600}
+.stt{--line:#353b48;--mine-bg:#e1060030}
+#lv,#lq{background:#000;color:var(--tx)}
+#lvt,#lvb,#lqt,#lqb{background:#111318;border-color:var(--ln)}
+#lvs,#lqs{background:#0b0d11;color:var(--tx);border-color:var(--ln)}
+#lvc,#lqc{background:#07080a}
+#lvev,#lqev{background:#111318ee;color:var(--tx);border-color:var(--ln)}
+.lvp{background:#181b22;border-color:var(--ln)}
+.lqr,#lvs .lvr{border-bottom-color:#1f232c}.lqr.cut{border-bottom-color:#e10600}
+.lqr.me,.lvr.me{background:#3a2708}
+#lv button,#lq button{background:var(--ln);color:var(--tx)}#lv button.p,#lq button.p{background:var(--ac);color:#fff}
+.sw{background:#242934}
+/* garis lintasan & teks SVG yang gelap dibuat terang */
+#lvsvg [stroke="#111"],#lqsvg [stroke="#111"]{stroke:#fff}
+#lvsvg [fill="#111"],#lqsvg [fill="#111"]{fill:#fff}
+</style><meta name="theme-color" content="#000000">
+<script>
+/* ===== LOGO GELAP -> PUTIH (logo tim, logo seri, logo pabrikan) =====
+   Otomatis: bagian gelap (hitam/biru tua) jadi putih, warna terang (merah, oranye, dll.) tetap.
+   Kalau hasil otomatis kurang pas, isi nama file di bawah. */
+const LOGO_PUTIH=[];/* paksa SELURUH logo jadi putih, contoh: ['Audi.png','WEC.png'] */
+const LOGO_ASLI=['Ferrari.png','Porsche.png','PorscheFE.png','Lamborghini.png','AndrettiFE.png'];/* lambang berwarna: tidak diubah sama sekali */
+(()=>{const cache={},RE=/(?:^|\/)(logos|SERIES|IMSA_logos|WEC_logos|[A-Za-z]*logos?)\/[^\/]+\.(png|webp|jpe?g|gif|svg)$/i;
+function recolor(img,all){const nw=img.naturalWidth||300,nh=img.naturalHeight||150,k=Math.min(1,480/Math.max(nw,nh)),w=Math.max(1,Math.round(nw*k)),h=Math.max(1,Math.round(nh*k)),c=document.createElement('canvas');c.width=w;c.height=h;
+ const x=c.getContext('2d');x.drawImage(img,0,0,w,h);const im=x.getImageData(0,0,w,h),p=im.data,N=w*h;
+ const V=i=>Math.max(p[i*4],p[i*4+1],p[i*4+2]),lo=i=>Math.min(p[i*4],p[i*4+1],p[i*4+2]),A=i=>p[i*4+3];
+ const gelap=i=>{const r=p[i*4],g=p[i*4+1],b=p[i*4+2],v=V(i);return v<130||(b>r&&b>g&&v<175&&.21*r+.72*g+.07*b<75)};
+ const near=(i,f)=>{const X=i%w,Y=(i/w)|0;if(X>0)f(i-1);if(X<w-1)f(i+1);if(Y>0)f(i-w);if(Y<h-1)f(i+w)};
+ let cut=0;
+ /* latar putih polos (bukan transparan) dibuang dulu */
+ if([0,w-1,N-w,N-1].every(i=>A(i)>200&&lo(i)>232)){const st=[];const push=i=>{if(A(i)&&lo(i)>222){p[i*4+3]=0;cut++;st.push(i)}};for(let i=0;i<N;i++){const X=i%w,Y=(i/w)|0;if(!X||!Y||X==w-1||Y==h-1)push(i)}while(st.length)near(st.pop(),push)}
+ if(all){for(let i=0;i<N;i++)if(A(i))p[i*4]=p[i*4+1]=p[i*4+2]=255}
+ else{let op=0,dk=0,lt=0;for(let i=0;i<N;i++)if(A(i)>40){op++;if(gelap(i))dk++;else if(lo(i)>190)lt++}
+  if(!op||(dk/op<.03&&!cut))return null;
+  /* tulisan putih DI DALAM bidang gelap dibalik jadi gelap supaya tetap terbaca */
+  let inner=null;if(dk/op>.3&&lt/op>.04){const out=new Uint8Array(N),st=[];const light=i=>lo(i)>150&&A(i)>40;const push=i=>{if(!out[i]&&light(i)){out[i]=1;st.push(i)}};
+   for(let i=0;i<N;i++){if(!light(i))continue;const X=i%w,Y=(i/w)|0;let edge=!X||!Y||X==w-1||Y==h-1;near(i,j=>{if(A(j)<=40)edge=1});if(edge)push(i)}while(st.length)near(st.pop(),push);inner=i=>light(i)&&!out[i]}
+  for(let i=0;i<N;i++){if(!A(i))continue;if(inner&&inner(i)){p[i*4]=17;p[i*4+1]=19;p[i*4+2]=24}else if(gelap(i))p[i*4]=p[i*4+1]=p[i*4+2]=255}}
+ x.putImageData(im,0,0);return c.toDataURL('image/png')}
+function fix(img){if(!img||img.tagName!='IMG'||!img.naturalWidth)return;const src=img.getAttribute('src')||'';if(src.startsWith('data:')||!RE.test(src))return;
+ let file=src.split('/').pop();try{file=decodeURIComponent(file)}catch(e){}if(LOGO_ASLI.includes(file))return;const all=LOGO_PUTIH.includes(file);
+ if(!(src in cache)){try{cache[src]=recolor(img,all)}catch(e){cache[src]=null;if(all)img.style.filter='brightness(0) invert(1)'}}
+ if(cache[src])img.src=cache[src];else if(all)img.style.filter='brightness(0) invert(1)'}
+document.addEventListener('load',e=>fix(e.target),true);
+new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType==1)(n.tagName=='IMG'?[n]:n.querySelectorAll('img')).forEach(i=>{if(i.complete)fix(i)})}))).observe(document.documentElement,{childList:true,subtree:true})})();
+</script>
+</head><body><div id="app"></div><div id="m"><div id="mb"></div></div>
 <script>
 /* tanpa emoji bendera: semua emoji bendera dihapus dari tampilan */
 (()=>{const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML'),re=/(?:[\u{1F1E6}-\u{1F1FF}]{2}|🏳️)\s?/gu;Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,typeof v=='string'?v.replace(re,''):v)}})})();
