@@ -1245,5 +1245,17 @@ if(n>20&&dark/n>.6)img.classList.add('lw')}catch(e){}}
 function chk(img){if(done.has(img)||!img.src||!SRC.test(img.src))return;done.add(img);if(img.complete&&img.naturalWidth)test(img);else img.addEventListener('load',()=>test(img),{once:true})}
 const scan=r=>(r.querySelectorAll?r.querySelectorAll('img'):[]).forEach(chk);
 new MutationObserver(m=>{m.forEach(x=>x.addedNodes.forEach(n=>{if(n.nodeType!=1)return;if(n.tagName=='IMG')chk(n);else scan(n)}))}).observe(document.documentElement,{childList:true,subtree:true});scan(document)})();
+
+/* ===== SHORTCUT KEYBOARD (kualifikasi & balapan live): → percepat · ← perlambat · Spasi jeda · Enter/End lewati ===== */
+(()=>{const SP=[1,2,4,12];
+document.addEventListener('keydown',e=>{
+ const t=e.target&&e.target.tagName;if(/^(INPUT|TEXTAREA|SELECT)$/.test(t)||e.ctrlKey||e.metaKey||e.altKey)return;
+ const q=window.QL&&!window.QL.stop&&document.getElementById('lq')&&document.getElementById('lq').style.display=='flex'?window.QL:null,
+ r=!q&&LV&&!LV.stop&&!LV.fin&&document.getElementById('lv')&&document.getElementById('lv').style.display=='flex'?LV:null,X=q||r;if(!X)return;
+ const k=e.key;
+ if(k=='ArrowRight'||k=='ArrowLeft'){e.preventDefault();let i=SP.indexOf(X.sp);if(i<0)i=k=='ArrowRight'?SP.length-1:0;else i=Math.max(0,Math.min(SP.length-1,i+(k=='ArrowRight'?1:-1)));X.sp=SP[i];if(X.pause)X.pause=false}
+ else if(k==' '||k=='Spacebar'){e.preventDefault();X.pause=!X.pause}
+ else if(k=='Enter'||k=='End'){e.preventDefault();if(q)qSkip();else lvSkip()}
+});})();
 render();
 </script></body></html>
