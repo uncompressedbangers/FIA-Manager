@@ -1187,7 +1187,7 @@ const TABS=[['home','🏠','Home'],['drv','🏎️','Pembalap'],['car','🔧','R
 const VIEW={home,drv,car,stf,rel,spn,acd,jun,fe,imsa,wec,f1a:fa,prm,bnd,upg,fpx,ktr,src,std,cal,awd,edt};
 VIEW.imsa=()=>endCard('im')+recCard('im')+imsa();VIEW.wec=()=>endCard('wc')+recCard('wc')+wec();VIEW.f1a=()=>f3Card()+fa();VIEW.prm=()=>prm()+f3Card();
 function render(){if(!S){pick();return}myApply();faFix();fixSal();S.pm='manual';const sc=[...document.querySelectorAll('.pn,#main')].map(e=>e.scrollTop);setTimeout(()=>document.querySelectorAll('.pn,#main').forEach((e,i)=>e.scrollTop=sc[i]||0),0);
- $('#app').innerHTML=`<div id=main><div class=pn>${left()}</div><div class=pn><div style="text-align:right"><button onclick="slotsModal()">💾 Save / Load</button> <button class="${S.ed?'p':''}" onclick="S.ed=!S.ed;render()">✏️ Mode Edit: ${S.ed?'ON':'OFF'}</button></div>${VIEW[tab]()}</div><div class=pn><h3>📰 Berita</h3>${S.log.map(l=>`<div class=lg>${l}</div>`).join('')}</div></div><div id=nav>${TABS.filter(t=>!S.spec?(t[0]!='jun'&&t[0]!='f1a'):(t=='GO'||'home std cal jun fe src awd edt fpx'.split(' ').includes(t[0]))).map(t=>t=='GO'?`<button id=go onclick=raceMenu()>RACE ▶</button>`:`<button class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';render()"><span>${t[1]}</span>${t[2]}</button>`).join('')}</div>`}
+ $('#app').innerHTML=`<div id=main><div class=pn>${left()}</div><div class=pn><div style="text-align:right"><button onclick="kbHelp()" title="Daftar shortcut (tekan ?)">⌨️ Shortcut</button> <button onclick="slotsModal()">💾 Save / Load</button> <button class="${S.ed?'p':''}" onclick="S.ed=!S.ed;render()">✏️ Mode Edit: ${S.ed?'ON':'OFF'}</button></div>${VIEW[tab]()}</div><div class=pn><h3>📰 Berita</h3>${S.log.map(l=>`<div class=lg>${l}</div>`).join('')}</div></div><div id=nav>${TABS.filter(t=>!S.spec?(t[0]!='jun'&&t[0]!='f1a'):(t=='GO'||'home std cal jun fe src awd edt fpx'.split(' ').includes(t[0]))).map(t=>t=='GO'?`<button id=go onclick=raceMenu()>RACE ▶</button>`:`<button class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';render()"><span>${t[1]}</span>${t[2]}</button>`).join('')}</div>`}
 const modal=(h,b)=>{$('#mb').className=b?'big':'';$('#mb').innerHTML=h;$('#m').style.display='flex'},closeM=()=>{$('#m').style.display='none'};
 function raceMenu(){const C=CAL[S.rd];modal(`<h3>${C[1]} GP ${C[0]} — Seri ${S.rd+1}/24</h3>${S.rd>=22?`<div class=cd>⚠️ Musim hampir selesai: promosi dihitung setelah balapan terakhir. Mode: <b>${S.pm=='manual'?'Manual':'Otomatis (juara 1–3)'}</b>, antrean: <b>${(S.pq||[]).length}</b> pembalap. <button onclick="closeM();tab='prm';render()">Atur promosi</button></div>`:''}<p class=mu>Lintasan ${TY[C[2]]} · peluang hujan ±${Math.round(C[3]*100)}%. Pilih mode tim (AI memilih mode sendiri tiap fase balapan):</p>${STR.map((s,i)=>`<button class="${S.strat==i?'p':''}" onclick="S.strat=${i};raceMenu()">${s.n}<br><small>${s.d}</small></button>`).join('')}<p class=mu>🌀 Active Aero: sayap aktif (X-mode lurus / Z-mode tikungan), bonus tergantung aero, sasis &amp; PU mobil. ⚡ Overtake Mode: boost baterai saat berada &lt;1 detik di belakang mobil lain; mode Agresif memakainya paling sering, Hemat paling jarang.</p><p><button class=p onclick=live()>🚦 Mulai Kualifikasi &amp; Balapan</button> <button onclick="closeM();tab='fpx';render()">🧪 Free Practice / Tes</button><button onclick="closeM();skipRace()">⏩ Sim cepat 1 seri</button><button onclick="closeM();skipSeason()">⏭️ Selesaikan musim</button> <button onclick=closeM()>Batal</button></p>`)}
 let EOS='';
@@ -1257,5 +1257,52 @@ document.addEventListener('keydown',e=>{
  else if(k==' '||k=='Spacebar'){e.preventDefault();X.pause=!X.pause}
  else if(k=='Enter'||k=='End'){e.preventDefault();if(q)qSkip();else lvSkip()}
 });})();
+/* ===== SHORTCUT KEYBOARD GLOBAL (navigasi tab & menu) — tekan ? untuk daftar ===== */
+(()=>{
+const css=document.createElement('style');
+css.textContent='#nav button{position:relative}#nav button[data-k]::after{content:attr(data-k);position:absolute;top:1px;right:3px;font-size:9px;font-weight:700;color:var(--mu);opacity:.8}#nav button.on[data-k]::after{color:var(--ac)}@media(max-width:900px),(hover:none){#nav button[data-k]::after{display:none}}.kbt kbd{background:var(--ln);border-radius:5px;padding:1px 6px;font:700 11px system-ui,sans-serif;white-space:nowrap}.kbt td:first-child{white-space:nowrap;padding-right:14px}';
+document.head.appendChild(css);
+let last=null,prev=null;
+const tabBtns=()=>[...document.querySelectorAll('#nav button:not(#go)')];
+const decorate=()=>tabBtns().forEach((b,i)=>{if(i<10){b.dataset.k=(i+1)%10;b.title='Shortcut: tekan '+(i+1)%10}});
+const _render=render;
+render=function(){if(typeof S!='undefined'&&S&&tab!==last){prev=last;last=tab}const r=_render.apply(this,arguments);decorate();return r};
+const vis=id=>{const e=document.getElementById(id);return !!e&&e.style.display=='flex'};
+const modalOpen=()=>{const m=document.getElementById('m');return !!m&&m.style.display=='flex'};
+const goTab=id=>{const b=document.querySelector('#nav button[onclick*="tab=\''+id+'\'"]');if(b){b.click();return true}return false};
+const step=d=>{const bs=tabBtns();if(!bs.length)return;let i=bs.findIndex(b=>b.classList.contains('on'));i=i<0?0:(i+d+bs.length)%bs.length;bs[i].click();const n=tabBtns()[i];if(n&&n.scrollIntoView)n.scrollIntoView({block:'nearest',inline:'center'})};
+const jstep=d=>{if(tab!='jun'){S.js=S.js||0;S.fd=S.js>=2?1:0;tab='jun';render();return}S.js=Math.max(0,Math.min(LS.length-1,(S.js||0)+d));S.fd=S.js>=2?1:0;render()};
+window.kbHelp=()=>{
+ const R=[['1 – 9, 0','Buka tab ke-1 … ke-10 di bar bawah (angka kecil tampil di tiap tab)'],['← / →  atau  [ / ]','Pindah ke tab sebelumnya / berikutnya'],['H · K · C · A','Langsung ke Home · Klasemen · Kalender · Award'],['F  atau  /','Buka Cari dan langsung ketik'],[', / .','Seri Junior sebelumnya / berikutnya (F2 → F3 → FREC → F4 → Karting)'],['B','Kembali ke tab yang terakhir dibuka'],['Spasi · Enter · G','Buka menu RACE'],['S','Save / Load'],['E','Mode Edit ON / OFF'],['Esc','Tutup jendela pop-up'],['?','Tampilkan / tutup bantuan ini'],['C (di layar pilih tim)','Lanjutkan game tersimpan'],['Saat Qualifying / Balapan live','→ percepat · ← perlambat · Spasi jeda · Enter/End lewati']];
+ modal('<div id=kbh><h3>⌨️ Shortcut Keyboard</h3><table class=kbt>'+R.map(r=>'<tr><td><kbd>'+r[0]+'</kbd></td><td>'+r[1]+'</td></tr>').join('')+'</table><p class=mu>Shortcut tidak aktif saat kamu sedang mengetik di kolom input.</p><button onclick="closeM()">Tutup</button></div>')};
+document.addEventListener('keydown',e=>{
+ const tg=e.target,t=tg&&tg.tagName;
+ if(/^(INPUT|TEXTAREA|SELECT)$/.test(t)||(tg&&tg.isContentEditable)||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(vis('lv')||vis('lq'))return;            /* layar live punya shortcut sendiri */
+ const k=e.key,lk=k.length==1?k.toLowerCase():k;
+ if(k=='Escape'){if(modalOpen()){e.preventDefault();closeM()}return}
+ if(k=='?'){e.preventDefault();if(modalOpen()){if(document.getElementById('kbh'))closeM()}else kbHelp();return}
+ if(modalOpen())return;
+ if(typeof S=='undefined'||!S){if(lk=='c'){const b=document.querySelector('#app button[onclick="cont()"]');if(b){e.preventDefault();b.click()}}return}
+ const onBtn=/^(BUTTON|A)$/.test(t);
+ if(/^[0-9]$/.test(k)&&!e.shiftKey){const b=tabBtns()[k=='0'?9:+k-1];if(b){e.preventDefault();b.click()}return}
+ if(k=='ArrowRight'||k==']'){e.preventDefault();step(1);return}
+ if(k=='ArrowLeft'||k=='['){e.preventDefault();step(-1);return}
+ if((k==' '||k=='Enter')&&!onBtn){e.preventDefault();raceMenu();return}
+ switch(lk){
+  case 'g':e.preventDefault();raceMenu();break;
+  case 's':e.preventDefault();slotsModal();break;
+  case 'e':e.preventDefault();S.ed=!S.ed;render();break;
+  case 'h':goTab('home');break;
+  case 'k':goTab('std');break;
+  case 'c':goTab('cal');break;
+  case 'a':goTab('awd');break;
+  case 'f':case '/':e.preventDefault();if(goTab('src')){const i=document.querySelector('#main .pn:nth-child(2) input[type=text],#main .pn:nth-child(2) input:not([type])');if(i)i.focus()}break;
+  case ',':jstep(-1);break;
+  case '.':jstep(1);break;
+  case 'b':if(prev&&prev!=tab){tab=prev;render()}break;
+ }
+});})();
+
 render();
 </script></body></html>
