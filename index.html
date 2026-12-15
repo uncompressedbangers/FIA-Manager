@@ -63,6 +63,24 @@ input,select{font:inherit;background:var(--bg);color:var(--tx);border:1px solid 
 .stt .logo{flex:none;width:var(--logo-w);height:var(--logo-h);display:flex;align-items:center;justify-content:center}
 .stt .logo img{width:100%;height:100%;object-fit:contain}
 .stt .tname{overflow:hidden;text-overflow:ellipsis}
+
+/* ===== TEMA GELAP (latar hitam) ===== */
+:root{--bg:#000;--cd:#0c0c0c;--tx:#f1f3f7;--mu:#9aa3b2;--ln:#2b2f38;color-scheme:dark}
+.jnav button.on{background:#2a0b0b}
+#lv,#lq{background:#000!important;color:#eee!important}
+#lvt,#lqt,#lvb,#lqb{background:#0c0c0c!important;border-color:#2b2f38!important;color:#eee}
+#lvs,#lqs,#lvc,#lqc{background:#000!important;color:#eee!important;border-color:#2b2f38!important}
+.lvp{background:#0c0c0c!important;border-color:#2b2f38!important;color:#eee}
+#lvev,#lqev{background:#000c!important;color:#eee!important;border-color:#2b2f38!important}
+#lvs .lvr,.lqr{border-bottom-color:#20242c!important}
+.lvr.me{background:#3a2a10!important}.lqr.me{background:#3a2a10!important}
+#lv button,#lq button{background:#232731!important;color:#eee!important}
+#lv button.p,#lq button.p{background:var(--ac)!important;color:#fff!important}
+#lvp,#lqp{stroke:#2b2f38!important}
+.sw{background:#20242c!important;color:#8a94a6!important}
+.lvr i{color:#111}
+.stt{--line:#3a3f4a}
+img.lw{filter:brightness(0) invert(1)}
 </style></head><body><div id="app"></div><div id="m"><div id="mb"></div></div>
 <script>
 /* tanpa emoji bendera: semua emoji bendera dihapus dari tampilan */
@@ -1219,5 +1237,13 @@ function evt(){const d=P.dr[ri(0,1)],e=[
  ['Rantai pasok pabrik terganggu.',[['Bayar ekspres ($4M)',()=>{P.cash-=4}],['Tunggu',()=>S.pj.forEach(j=>j.l++)]]]][ri(0,4)];
  modal(`<h3>📣 Kejadian</h3><p>${e[0]}</p>${e[1].map((c,i)=>`<button class=p onclick="EV[${i}]()">${c[0]}</button>`).join('')}`);
  window.EV=e[1].map(c=>()=>{c[1]();S.board=cl(S.board);S.rep=cl(S.rep);log(`Keputusan: ${c[0]}`);closeM();render();save()})}
+
+/* ===== LOGO HITAM -> PUTIH (otomatis, semua seri & tim) ===== */
+(()=>{const done=new WeakSet(),SRC=/(logos|SERIES|IMSA_logos|WEC_logos)\//;
+function test(img){try{const w=img.naturalWidth,h=img.naturalHeight;if(!w||!h)return;const k=Math.min(1,64/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height).data;let n=0,dark=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<40)continue;n++;const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx<90&&mx-mn<40)dark++}
+if(n>20&&dark/n>.6)img.classList.add('lw')}catch(e){}}
+function chk(img){if(done.has(img)||!img.src||!SRC.test(img.src))return;done.add(img);if(img.complete&&img.naturalWidth)test(img);else img.addEventListener('load',()=>test(img),{once:true})}
+const scan=r=>(r.querySelectorAll?r.querySelectorAll('img'):[]).forEach(chk);
+new MutationObserver(m=>{m.forEach(x=>x.addedNodes.forEach(n=>{if(n.nodeType!=1)return;if(n.tagName=='IMG')chk(n);else scan(n)}))}).observe(document.documentElement,{childList:true,subtree:true});scan(document)})();
 render();
 </script></body></html>
