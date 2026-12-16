@@ -1272,13 +1272,60 @@ function kar(){
 <div class=cd><h3>🔄 Pindah tim</h3><div class=mu style="margin-bottom:6px">Kamu bisa pindah kapan saja. Sponsor &amp; proyek R&amp;D tim lama hilang, board mulai dari tingkat kepercayaan baru (tergantung reputasimu dibanding kekuatan mobil), dan akademi mengikuti tim baru. Semua tercatat di riwayat karier.</div>${carGrid('pindah')}</div>`;
 }
 
-const TABS=[['home','🏠','Home'],['kar','👔','Karier'],['drv','🏎️','Pembalap'],['car','🔧','R&D'],['stf','👥','Staf'],'GO',['rel','🤝','Relasi'],['spn','💼','Sponsor'],['acd','🎓','Akademi'],['jun','🏁','Junior'],['f1a','👩‍🏎️','F1 Academy'],['prm','⬆️','Promosi'],['bnd','⚖️','Banding'],['upg','🏎️','Upgrade'],['fpx','🧪','Sesi'],['ktr','📝','Kontrak'],['src','🔍','Cari'],['std','📊','Klasemen'],['cal','📅','Kalender'],['awd','🏆','Award'],['edt','✏️','Edit']];
-const VIEW={home,kar,drv,car,stf,rel,spn,acd,jun,fe,imsa,wec,f1a:fa,prm,bnd,upg,fpx,ktr,src,std,cal,awd,edt};
+const TABS=[['home','🏠','Home'],['kar','👔','Karier'],['drv','🏎️','Pembalap'],['car','🔧','R&D'],['stf','👥','Staf'],'GO',['rel','🤝','Relasi'],['spn','💼','Sponsor'],['acd','🎓','Akademi'],['jun','🏁','Junior'],['f1a','👩‍🏎️','F1 Academy'],['prm','⬆️','Promosi'],['bnd','⚖️','Banding'],['upg','🏎️','Upgrade'],['fpx','🧪','Sesi'],['ktr','📝','Kontrak'],['trf','🔄','Transfer'],['src','🔍','Cari'],['std','📊','Klasemen'],['cal','📅','Kalender'],['awd','🏆','Award'],['edt','✏️','Edit']];
+const VIEW={home,kar,drv,car,stf,rel,spn,acd,jun,fe,imsa,wec,f1a:fa,prm,bnd,upg,fpx,ktr,trf,src,std,cal,awd,edt};
 VIEW.imsa=()=>endCard('im')+recCard('im')+imsa();VIEW.wec=()=>endCard('wc')+recCard('wc')+wec();VIEW.f1a=()=>f3Card()+fa();VIEW.prm=()=>retCard()+f2LimCard()+prm()+f3Card();
 function render(){if(!S){pick();return}try{carInit()}catch(e){}myApply();faFix();fixSal();S.pm='manual';const sc=[...document.querySelectorAll('.pn,#main')].map(e=>e.scrollTop);setTimeout(()=>document.querySelectorAll('.pn,#main').forEach((e,i)=>e.scrollTop=sc[i]||0),0);
  $('#app').innerHTML=`<div id=main><div class=pn>${left()}</div><div class=pn><div style="text-align:right"><button onclick="kbHelp()" title="Daftar shortcut (tekan ?)">⌨️ Shortcut</button> <button onclick="slotsModal()">💾 Save / Load</button> <button class="${S.ed?'p':''}" onclick="S.ed=!S.ed;render()">✏️ Mode Edit: ${S.ed?'ON':'OFF'}</button></div>${VIEW[tab]()}</div><div class=pn><h3>📰 Berita</h3>${S.log.map(l=>`<div class=lg>${l}</div>`).join('')}</div></div><div id=nav>${TABS.filter(t=>!S.spec?(t[0]!='jun'&&t[0]!='f1a'):(t=='GO'||'home std cal jun fe src awd edt fpx'.split(' ').includes(t[0]))).map(t=>t=='GO'?`<button id=go onclick=raceMenu()>RACE ▶</button>`:`<button class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';render()"><span>${t[1]}</span>${t[2]}</button>`).join('')}</div>`}
 const modal=(h,b)=>{$('#mb').className=b?'big':'';$('#mb').innerHTML=h;$('#m').style.display='flex'},closeM=()=>{$('#m').style.display='none'};
 function raceMenu(){const C=CAL[S.rd];modal(`<h3>${C[1]} GP ${C[0]} — Seri ${S.rd+1}/24</h3>${S.rd>=22?`<div class=cd>⚠️ Musim hampir selesai: promosi dihitung setelah balapan terakhir. Promosi otomatis juara 1–3 (F3, FREC, F4, Karting, F1 Academy) aktif; antrean manual tambahan: <b>${(S.pq||[]).length}</b>. <button onclick="closeM();tab='prm';render()">Atur promosi</button></div>`:''}${S.rd>=22?retBox():''}<p class=mu>Lintasan ${TY[C[2]]} · peluang hujan ±${Math.round(C[3]*100)}%. Pilih mode tim (AI memilih mode sendiri tiap fase balapan):</p>${STR.map((s,i)=>`<button class="${S.strat==i?'p':''}" onclick="S.strat=${i};raceMenu()">${s.n}<br><small>${s.d}</small></button>`).join('')}<p class=mu>🌀 Active Aero: sayap aktif (X-mode lurus / Z-mode tikungan), bonus tergantung aero, sasis &amp; PU mobil. ⚡ Overtake Mode: boost baterai saat berada &lt;1 detik di belakang mobil lain; mode Agresif memakainya paling sering, Hemat paling jarang.</p><p><button class=p onclick=live()>🚦 Mulai Kualifikasi &amp; Balapan</button> <button onclick="closeM();tab='fpx';render()">🧪 Free Practice / Tes</button><button onclick="closeM();skipRace()">⏩ Sim cepat 1 seri</button><button onclick="closeM();skipSeason()">⏭️ Selesaikan musim</button> <button onclick=closeM()>Batal</button></p>`)}
+/* ===== BURSA TRANSFER ANTAR TIM F1 (berdasarkan performa) ===== */
+let TRN='',TRF=null;
+const f1All=()=>T.flatMap((t,ti)=>t.dr.map((d,i)=>({d,t,ti,i})));
+const trfBusy=o=>o.d.ill||(S.ill||[]).some(r=>r.ti==o.ti&&r.i==o.i)||o.d.tfy==S.year;
+/* skor performa: 50% kemampuan (OVR) + 35% poin musim + 15% duel rekan setim. Sebelum balapan pertama memakai poin musim lalu. */
+function perfMap(){const A=f1All();let pts=o=>o.d.pts,src='musim ini';
+ if(!A.some(o=>o.d.pts>0)){const L=(S.past||{})[S.year-1];if(L){const m=new Map(L.d.map(x=>[x[0],x[2]]));pts=o=>m.get(o.d.n)||0;src='musim lalu'}else src=''}
+ const mx=Math.max(1,...A.map(pts)),M=new Map();
+ A.forEach(o=>{const p=pts(o),mate=A.find(x=>x.ti==o.ti&&x.i!=o.i),q=mate?pts(mate):0;
+  M.set(o.d,{p,s:+(src?ovr(o.d)*.5+(55+45*Math.sqrt(p/mx))*.35+(55+45*(p+1)/(p+q+2))*.15:ovr(o.d)).toFixed(1)})});
+ M.src=src;return M}
+const trfLeft=d=>Math.max(1,cyOf(d)-S.year+1);
+const trfVal=(d,sc)=>salOf(d)*trfLeft(d)*1.5*(1+Math.max(0,sc-75)/40);
+/* biaya = nilai buyout target dikurangi 40% nilai pembalap yang kamu serahkan */
+const trfFee=(d,out,M)=>+Math.max(1,trfVal(d,M.get(d).s)-.4*trfVal(out,M.get(out).s)).toFixed(1);
+const trfSal=(d,m)=>+(salOf(d)*m).toFixed(1);
+/* peluang pembalap mau pindah: daya saing mobil, reputasi, gaji, dan seberapa tinggi performanya */
+const trfChance=(d,from,m,M)=>cl(.45+(cav(P)-cav(from))*.04+(m-1)*.8+(S.rep-70)*.004-Math.max(0,M.get(d).s-80)*.012,.05,.95);
+function trfMove(a,b){const x=a.t.dr[a.i],y=b.t.dr[b.i];a.t.dr[a.i]=y;b.t.dr[b.i]=x;[x,y].forEach(d=>{d.tfy=S.year;d.lv=5})}
+function trf(){const M=perfMap(),L=f1All().filter(o=>o.t!==P).sort((a,b)=>M.get(b.d).s-M.get(a.d).s),row1=o=>`<td>${o.d.f} ${o.d.n}</td><td>${dot(o.t.n)}${o.t.n}</td><td>${M.get(o.d).p}</td><td>${ovr(o.d)}</td><td><b>${M.get(o.d).s}</b></td>`,
+ head='<tr><th>Pembalap</th><th>Tim</th><th>Poin</th><th>OVR</th><th>Performa</th><th></th></tr>';
+ return `<div class=cd><h3>🔄 Bursa transfer pembalap F1</h3><div class=mu>Rekrut pembalap tim F1 lain dengan cara bertukar: dia masuk ke timmu, pembalapmu yang kamu pilih pindah ke timnya. Performa = 50% OVR + 35% poin${M.src?' '+M.src:' (belum ada hasil balapan, jadi performa = OVR)'} + 15% duel rekan setim. Satu tawaran per pembalap per seri, dan pembalap hanya bisa pindah sekali per musim.</div><button class="${S.noait?'':'p'}" onclick="S.noait=!S.noait;save();render()">Transfer antar tim AI di akhir musim: ${S.noait?'OFF':'ON'}</button></div>
+<div class=cd><h3>Pembalapmu</h3><div style="overflow-x:auto"><table>${head}${f1All().filter(o=>o.t===P).map(o=>`<tr class=me>${row1(o)}<td></td></tr>`).join('')}</table></div></div>
+<div class=cd><h3>Target rekrutmen</h3><div style="overflow-x:auto"><table>${head}${L.map(o=>`<tr>${row1(o)}<td><button ${trfBusy(o)||(S.bid||{})[o.d.n]==S.year+':'+S.rd?'disabled':''} onclick="trfOpen(${o.ti},${o.i})">Rekrut</button></td></tr>`).join('')}</table></div></div>`}
+function trfOpen(ti,i){TRF={ti,i,d:T[ti].dr[i],o:P.dr.findIndex((d,k)=>!trfBusy({d,ti:T.indexOf(P),i:k})),m:1};trfBox()}
+function trfBox(){const M=perfMap(),{ti,d,o,m}=TRF,from=T[ti],out=P.dr[o];
+ if(!out){modal('<p>Kedua pembalapmu belum bisa ditukar (sakit atau baru pindah musim ini).</p><button onclick=closeM()>Tutup</button>');return}
+ const fee=trfFee(d,out,M),ok=P.cash>=fee;
+ modal(`<h3>🔄 Rekrut ${d.n} dari ${from.n}</h3><p class=mu>Performa ${M.get(d).s} · usia ${d.age} · gaji sekarang $${salOf(d)}M · kontrak s.d. ${cyOf(d)}</p>
+<p>Pembalap yang kamu serahkan:<br>${P.dr.map((x,k)=>`<button class="${k==o?'p':''}" ${trfBusy({d:x,ti:T.indexOf(P),i:k})?'disabled':''} onclick="TRF.o=${k};trfBox()">${x.n} (${M.get(x).s})</button>`).join('')}</p>
+<p>Tawaran gaji:<br>${[1,1.25,1.5].map(v=>`<button class="${v==m?'p':''}" onclick="TRF.m=${v};trfBox()">$${trfSal(d,v)}M/musim</button>`).join('')}</p>
+<p>Biaya transfer: <b>$${fee}M</b> (kas $${P.cash.toFixed(1)}M) · peluang diterima: <b>${Math.round(trfChance(d,from,m,M)*100)}%</b></p>
+<button class=p ${ok?'':'disabled'} onclick="trfDo()">${ok?'Kirim tawaran':'Kas tidak cukup'}</button> <button onclick=closeM()>Batal</button>`)}
+function trfDo(){const M=perfMap(),{ti,i,d,o,m}=TRF,from=T[ti],out=P.dr[o];if(from.dr[i]!==d||!out||trfBusy({d,ti,i}))return closeM();
+ const fee=trfFee(d,out,M);if(P.cash<fee)return;S.bid=S.bid||{};S.bid[d.n]=S.year+':'+S.rd;
+ if(Math.random()>=trfChance(d,from,m,M)){log(`🙅 ${d.n} menolak tawaran pindah dari ${from.n}.`);modal(`<p>🙅 <b>${d.n}</b> menolak tawaranmu. Coba lagi setelah seri berikutnya.</p><button class=p onclick=closeM()>OK</button>`)}
+ else{const sal=trfSal(d,m);P.cash-=fee;trfMove({t:P,i:o},{t:from,i});d.sal=sal;d.cy=S.year+2;d.rel=65;d.mor=80;out.ac=0;out.cy=Math.max(cyOf(out),S.year+1);
+  log(`🔄 Transfer: ${d.n} bergabung dengan ${P.n} ($${fee}M), ${out.n} pindah ke ${from.n}.`);modal(`<p>✅ <b>${d.n}</b> resmi bergabung! ${out.n} pindah ke ${from.n}.</p><button class=p onclick=closeM()>OK</button>`)}
+ save();render()}
+/* akhir musim: tim AI yang lebih kuat merekrut pembalap berperforma tinggi dari tim yang lebih lemah (maks 3 pertukaran) */
+function aiTransfers(M){TRN='';if(S.noait)return;const rank=[...T].sort((a,b)=>cav(b)-cav(a)),mine=t=>!S.spec&&myTeams().includes(t),
+ free=o=>M.has(o.d)&&!mine(o.t)&&!trfBusy(o),msg=[];
+ for(const t of rank){if(msg.length>=3)break;const A=f1All().filter(free),weak=A.filter(o=>o.t===t).sort((a,b)=>M.get(a.d).s-M.get(b.d).s)[0];if(!weak)continue;
+  const tg=A.filter(o=>rank.indexOf(o.t)>rank.indexOf(t)&&M.get(o.d).s>=M.get(weak.d).s+4).sort((a,b)=>M.get(b.d).s-M.get(a.d).s)[0];
+  if(!tg||Math.random()>=.7)continue;const inD=tg.d,outD=weak.d;trfMove(weak,tg);inD.cy=S.year+2;inD.sal=trfSal(inD,1.15);outD.cy=Math.max(cyOf(outD),S.year+1);
+  const x=`${inD.n} (performa ${M.get(inD).s}) pindah dari ${tg.t.n} ke ${t.n}, ditukar dengan ${outD.n}.`;msg.push(x);log('🔄 '+x)}
+ if(msg.length)TRN=`<p>🔄 <b>Transfer antar tim:</b><br>${msg.join('<br>')}</p>`}
 let EOS='';
 function runOld(){const C=CAL[S.rd],wet=Math.random()<C[3],w=W[C[2]],sc=Math.random()<.35,A=[];
  T.forEach(t=>t.dr.forEach(d=>{const c=t.car;let cs=c.aero*w[0]+c.pow*w[1]+c.chas*w[2],ds=d.pace*.5+d.race*.15+d.cons*.15+d.tyre*.2;if(wet)ds=ds*.6+d.wet*.4;const b=cs*.5+ds*.5+(d.mor-70)*.04;A.push({d,t,b,q:b+g()*2})}));
@@ -1306,15 +1353,15 @@ function post(best,mine,R){try{carRace(mine)}catch(e){}let inc=budOf(P)/24;S.cc=
  const done=S.pj.filter(j=>--j.l<=0);S.pj=S.pj.filter(j=>j.l>0);
  done.forEach(j=>{const ok=Math.random()<.68+(P.st[1].k-70)*.005+P.fac.pab*.03,gn=ok?+(rnd([.8,1.5,3][j.t],[1.8,3.5,6][j.t])*atr(P)).toFixed(1):+rnd(0,.5).toFixed(1);P.car[j.k]=Math.min(99,P.car[j.k]+gn);log(`R&D ${PART[j.k]} ${ok?'berhasil':'kurang memuaskan'}: +${gn}`)});
  simLS();simFE();endSync();endRecAuto();simIM();simWC();simFA();rbSwap();rsvTick();T.forEach(t=>{t.fpb=null});S.fp=null;illTick(S.rd>=23);S.rd++;if(S.rd>=24)EOS=endSeason()}
-function endSeason(){const d=nameSorted(),t=[...T].sort((a,b)=>b.pts-a.pts),pos=t.indexOf(P)+1,prize=(6-pos)*8,y=S.year;P.cash+=prize;hist(y);licHist(y);f1aLic(y);try{carSeason(y,pos,d,t)}catch(e){}
+function endSeason(){const d=nameSorted(),t=[...T].sort((a,b)=>b.pts-a.pts),pos=t.indexOf(P)+1,prize=(6-pos)*8,y=S.year,PM=perfMap();P.cash+=prize;hist(y);licHist(y);f1aLic(y);try{carSeason(y,pos,d,t)}catch(e){}
  const rk=d.filter(o=>o.d.age<=22)[0];let aw=[`🥇 Juara Dunia: ${d[0].d.n}`,`🏭 Konstruktor: ${t[0].n}`,rk?`🌟 Rookie terbaik: ${rk.d.n}`:''].filter(Boolean);
  (d[0].d.ch=d[0].d.ch||[]).push(y+' · Juara Dunia F1');if(d[0].t===P)S.aw.push(`${y}: 👑 JUARA DUNIA PEMBALAP — ${d[0].d.n}`);if(t[0]===P)S.aw.push(`${y}: 🏭 JUARA KONSTRUKTOR`);if(pos<=3)S.aw.push(`${y}: 🎖️ Team Principal of the Year (P${pos})`);
  T.forEach(x=>{x.pts=0;x.dr.forEach(r=>{r.age++;if(r.age<=26&&r.pace<r.pot)['pace','race','cons'].forEach(k=>r[k]=cl(r[k]+rnd(0,2.5)));if(r.age>=36)['pace','race','tyre'].forEach(k=>r[k]=cl(r[k]-rnd(0,2.5)));r.pts=0;r.w=r.w;r.mor=70});
   if(x!==P||S.spec)Object.keys(x.car).forEach(k=>x.car[k]=cl(x.car[k]+rnd(-2,3)))});
  LS.forEach(s=>{const c=s.T.flatMap(t=>t.d).sort((a,b)=>b.pts-a.pts)[0];log(`Juara ${s.id}: ${c.n}`);(c.ch=c.ch||[]).push(y+' · Juara '+s.id);{const tt=s.T.find(t=>t.d.includes(c)),tp=[...s.T].sort((a,b)=>b.pts-a.pts)[0];((S.jch=S.jch||{})[s.id]=S.jch[s.id]||[]).push({y,n:c.n,c:c.c,t:tt?tt.n:'',tm:tp?tp.n:''})}if(c.ac)S.aw.push(`${y}: 🎓 Juara ${s.id} — ${c.n} (akademi)`);s.T.forEach(t=>{t.pts=0;t.d.forEach(d=>{d.age++;d.pts=0;d.w=0;if(d.age<=24&&d.pace<d.pot)['pace','race','cons'].forEach(k=>d[k]=cl(d[k]+rnd(0,2.5)))})})});S.ac.forEach(d=>d.age++);
-pay(y);capCheck(y);retire(y);f2Exit(y);autoPromote(y);f1aPromote(y);log(`Pendapatan sponsor ${y}: $${(S.si||0).toFixed(1)}M`);S.sl=S.si||0;S.si=0;
+pay(y);capCheck(y);retire(y);f2Exit(y);autoPromote(y);f1aPromote(y);aiTransfers(PM);log(`Pendapatan sponsor ${y}: $${(S.si||0).toFixed(1)}M`);S.sl=S.si||0;S.si=0;
 S.sg=f2Sug();SWD=S.aw.join('<br>');S.aw=[];if(S.eq)eqCars();if(S.qd)eqDrv();S.sd=null;S.gs=[];S.year++;S.rd=0;S.hist=[];S.board=cl(S.board+(pos<=5?8:-5));log(`Musim ${y} selesai. Hadiah $${prize}M.`);
- return `<h3>🏁 Musim ${y} selesai</h3><p>${aw.join('<br>')}</p><p>Tim kamu finis <b>P${pos}</b> · hadiah <b>$${prize}M</b>. Semua pembalap bertambah usia & berkembang.</p>${PY}${RTN}${SWD?`<p>🏆 <b>Penghargaan musim ini (daftar direset):</b><br>${SWD}</p>`:''}${sgHtml()}`}
+ return `<h3>🏁 Musim ${y} selesai</h3><p>${aw.join('<br>')}</p><p>Tim kamu finis <b>P${pos}</b> · hadiah <b>$${prize}M</b>. Semua pembalap bertambah usia & berkembang.</p>${PY}${RTN}${TRN}${SWD?`<p>🏆 <b>Penghargaan musim ini (daftar direset):</b><br>${SWD}</p>`:''}${sgHtml()}`}
 function after(){closeM();const eos0=EOS;if(EOS){modal(EOS+'<button class=p onclick=closeM()>Mulai musim baru</button>');EOS=''}
  if(S.board<=0&&!S.spec){save();carFired(eos0?eos0.replace(/<button[^>]*>.*?<\/button>/g,''):'');return}
  if(Math.random()<.4&&!S.spec)evt();render();save()}
