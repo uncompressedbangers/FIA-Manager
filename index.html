@@ -1409,7 +1409,7 @@ document.addEventListener('keydown',e=>{
  r=!q&&LV&&!LV.stop&&!LV.fin&&document.getElementById('lv')&&document.getElementById('lv').style.display=='flex'?LV:null,X=q||r;if(!X)return;
  const k=e.key;
  if(k=='ArrowRight'||k=='ArrowLeft'){e.preventDefault();let i=SP.indexOf(X.sp);if(i<0)i=k=='ArrowRight'?SP.length-1:0;else i=Math.max(0,Math.min(SP.length-1,i+(k=='ArrowRight'?1:-1)));X.sp=SP[i];if(X.pause)X.pause=false}
- else if(k==' '||k=='Spacebar'){e.preventDefault();X.pause=!X.pause}
+ else if(k==' '||k=='Spacebar'){e.preventDefault();if(q&&q.ph=='fin'){qStart();return}X.pause=!X.pause}
  else if(k=='Enter'||k=='End'){e.preventDefault();if(q)qSkip();else lvSkip()}
 });})();
 /* ===== SHORTCUT KEYBOARD GLOBAL (navigasi tab & menu) — tekan ? untuk daftar ===== */
@@ -1429,7 +1429,7 @@ const step=d=>{const bs=tabBtns();if(!bs.length)return;let i=bs.findIndex(b=>b.c
 const jstep=d=>{if(tab!='jun'){S.js=S.js||0;S.fd=S.js>=2?1:0;tab='jun';render();return}S.js=Math.max(0,Math.min(LS.length-1,(S.js||0)+d));S.fd=S.js>=2?1:0;render()};
 const scEl=()=>{if(modalOpen())return document.querySelector('#m>div');if(!S)return document.querySelector('#app>div');const m=document.getElementById('main'),c=m&&m.children[1],can=x=>x&&x.scrollHeight>x.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(x).overflowY);return can(c)?c:can(m)?m:c};
 window.kbHelp=()=>{
- const R=[['1 – 9, 0','Buka tab ke-1 … ke-10 di bar bawah (angka kecil tampil di tiap tab)'],['↑ / ↓','Scroll halaman / pop-up ke atas / bawah (tahan Shift = lompat lebih jauh)'],['← / →  atau  [ / ]','Pindah ke tab sebelumnya / berikutnya'],['H · K · C · A','Langsung ke Home · Klasemen · Kalender · Award'],['F  atau  /','Buka Cari dan langsung ketik'],[', / .','Seri Junior sebelumnya / berikutnya (F2 → F3 → FREC → F4 → Karting)'],['B','Kembali ke tab yang terakhir dibuka'],['Spasi · Enter · G','Buka menu RACE'],['S','Save / Load'],['E','Mode Edit ON / OFF'],['Esc','Tutup jendela pop-up'],['?','Tampilkan / tutup bantuan ini'],['C (di layar pilih tim)','Lanjutkan game tersimpan'],['Saat Qualifying / Balapan live','→ percepat · ← perlambat · Spasi jeda · Enter/End lewati']];
+ const R=[['1 – 9, 0','Buka tab ke-1 … ke-10 di bar bawah (angka kecil tampil di tiap tab)'],['↑ / ↓','Scroll halaman / pop-up ke atas / bawah (tahan Shift = lompat lebih jauh)'],['← / →  atau  [ / ]','Pindah ke tab sebelumnya / berikutnya'],['H · K · C · A','Langsung ke Home · Klasemen · Kalender · Award'],['F  atau  /','Buka Cari dan langsung ketik'],[', / .','Seri Junior sebelumnya / berikutnya (F2 → F3 → FREC → F4 → Karting)'],['B','Kembali ke tab yang terakhir dibuka'],['Spasi','Langsung mulai Kualifikasi; setelah kualifikasi selesai, Spasi lagi = mulai Balapan'],['Enter · G','Buka menu RACE'],['S','Save / Load'],['E','Mode Edit ON / OFF'],['Esc','Tutup jendela pop-up'],['?','Tampilkan / tutup bantuan ini'],['C (di layar pilih tim)','Lanjutkan game tersimpan'],['Saat Qualifying / Balapan live','→ percepat · ← perlambat · Spasi jeda · Enter/End lewati']];
  modal('<div id=kbh><h3>⌨️ Shortcut Keyboard</h3><table class=kbt>'+R.map(r=>'<tr><td><kbd>'+r[0]+'</kbd></td><td>'+r[1]+'</td></tr>').join('')+'</table><p class=mu>Shortcut tidak aktif saat kamu sedang mengetik di kolom input.</p><button onclick="closeM()">Tutup</button></div>')};
 document.addEventListener('keydown',e=>{
  const tg=e.target,t=tg&&tg.tagName;
@@ -1445,7 +1445,8 @@ document.addEventListener('keydown',e=>{
  if(/^[0-9]$/.test(k)&&!e.shiftKey){const b=tabBtns()[k=='0'?9:+k-1];if(b){e.preventDefault();b.click()}return}
  if(k=='ArrowRight'||k==']'){e.preventDefault();step(1);return}
  if(k=='ArrowLeft'||k=='['){e.preventDefault();step(-1);return}
- if((k==' '||k=='Enter')&&!onBtn){e.preventDefault();raceMenu();return}
+ if(k==' '&&!onBtn){e.preventDefault();if(S.rd<CAL.length)live();else raceMenu();return}
+ if(k=='Enter'&&!onBtn){e.preventDefault();raceMenu();return}
  switch(lk){
   case 'g':e.preventDefault();raceMenu();break;
   case 's':e.preventDefault();slotsModal();break;
