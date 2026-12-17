@@ -1384,7 +1384,7 @@ function autoDev(){if(!S||S.noAD||S.qd)return;let n=0;const seen=new Set();
 function endSeason(){const d=nameSorted(),t=[...T].sort((a,b)=>b.pts-a.pts),pos=t.indexOf(P)+1,prize=(6-pos)*8,y=S.year,PM=perfMap();P.cash+=prize;hist(y);licHist(y);f1aLic(y);try{carSeason(y,pos,d,t)}catch(e){}
  const rk=d.filter(o=>o.d.age<=22)[0];let aw=[`🥇 Juara Dunia: ${d[0].d.n}`,`🏭 Konstruktor: ${t[0].n}`,rk?`🌟 Rookie terbaik: ${rk.d.n}`:''].filter(Boolean);
  (d[0].d.ch=d[0].d.ch||[]).push(y+' · Juara Dunia F1');if(d[0].t===P)S.aw.push(`${y}: 👑 JUARA DUNIA PEMBALAP — ${d[0].d.n}`);if(t[0]===P)S.aw.push(`${y}: 🏭 JUARA KONSTRUKTOR`);if(pos<=3)S.aw.push(`${y}: 🎖️ Team Principal of the Year (P${pos})`);
- T.forEach(x=>{x.pts=0;x.dr.forEach(r=>{r.age++;if(r.age<=26&&r.pace<r.pot)['pace','race','cons'].forEach(k=>r[k]=cl(r[k]+rnd(0,2.5)));if(r.age>=36)['pace','race','tyre'].forEach(k=>r[k]=cl(r[k]-rnd(0,2.5)));r.pts=0;r.w=r.w;r.mor=70});
+ try{markVets()}catch(e){}T.forEach(x=>{x.pts=0;x.dr.forEach(r=>{r.age++;if(r.age<=26&&r.pace<r.pot)['pace','race','cons'].forEach(k=>r[k]=cl(r[k]+rnd(0,2.5)));if(r.age>=36)['pace','race','tyre'].forEach(k=>r[k]=cl(r[k]-rnd(0,2.5)));r.pts=0;r.w=r.w;r.mor=70});
   if(x!==P||S.spec)Object.keys(x.car).forEach(k=>x.car[k]=cl(x.car[k]+rnd(-2,3)))});
  LS.forEach(s=>{const c=s.T.flatMap(t=>t.d).sort((a,b)=>b.pts-a.pts)[0];log(`Juara ${s.id}: ${c.n}`);(c.ch=c.ch||[]).push(y+' · Juara '+s.id);{const tt=s.T.find(t=>t.d.includes(c)),tp=[...s.T].sort((a,b)=>b.pts-a.pts)[0];((S.jch=S.jch||{})[s.id]=S.jch[s.id]||[]).push({y,n:c.n,c:c.c,t:tt?tt.n:'',tm:tp?tp.n:''})}if(c.ac)S.aw.push(`${y}: 🎓 Juara ${s.id} — ${c.n} (akademi)`);s.T.forEach(t=>{t.pts=0;t.d.forEach(d=>{d.age++;d.pts=0;d.w=0;if(d.age<=24&&d.pace<d.pot)['pace','race','cons'].forEach(k=>d[k]=cl(d[k]+rnd(0,2.5)))})})});S.ac.forEach(d=>d.age++);
 pay(y);capCheck(y);retire(y);f2Exit(y);autoPromote(y);f1aPromote(y);aiTransfers(PM);log(`Pendapatan sponsor ${y}: $${(S.si||0).toFixed(1)}M`);S.sl=S.si||0;S.si=0;
@@ -1438,7 +1438,7 @@ const step=d=>{const bs=tabBtns();if(!bs.length)return;let i=bs.findIndex(b=>b.c
 const jstep=d=>{if(tab!='jun'){S.js=S.js||0;S.fd=S.js>=2?1:0;tab='jun';render();return}S.js=Math.max(0,Math.min(LS.length-1,(S.js||0)+d));S.fd=S.js>=2?1:0;render()};
 const scEl=()=>{if(modalOpen())return document.querySelector('#m>div');if(!S)return document.querySelector('#app>div');const m=document.getElementById('main'),c=m&&m.children[1],can=x=>x&&x.scrollHeight>x.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(x).overflowY);return can(c)?c:can(m)?m:c};
 window.kbHelp=()=>{
- const R=[['1 – 9, 0','Buka tab ke-1 … ke-10 di bar bawah (angka kecil tampil di tiap tab)'],['↑ / ↓','Scroll halaman / pop-up ke atas / bawah (tahan Shift = lompat lebih jauh)'],['← / →  atau  [ / ]','Pindah ke tab sebelumnya / berikutnya'],['H · K · C · A','Langsung ke Home · Klasemen · Kalender · Award'],['F  atau  /','Buka Cari dan langsung ketik'],[', / .','Seri Junior sebelumnya / berikutnya (F2 → F3 → FREC → F4 → Karting)'],['B','Kembali ke tab yang terakhir dibuka'],['Spasi','Langsung mulai Kualifikasi; setelah kualifikasi selesai, Spasi lagi = mulai Balapan. Akhir pekan sprint: Kualifikasi Sprint → Sprint → Kualifikasi GP → GP'],['Enter · G','Buka menu RACE'],['S','Save / Load'],['E','Mode Edit ON / OFF'],['Esc','Tutup jendela pop-up'],['?','Tampilkan / tutup bantuan ini'],['C (di layar pilih tim)','Lanjutkan game tersimpan'],['Saat Qualifying / Balapan live','→ percepat · ← perlambat · Spasi jeda · Enter/End lewati']];
+ const R=[['1 – 9, 0','Buka tab ke-1 … ke-10 di bar bawah (angka kecil tampil di tiap tab)'],['↑ / ↓','Scroll halaman / pop-up ke atas / bawah (tahan Shift = lompat lebih jauh)'],['← / →  atau  [ / ]','Pindah ke tab sebelumnya / berikutnya'],['H · K · C · A','Langsung ke Home · Klasemen · Kalender · Award'],['F  atau  /','Buka Cari dan langsung ketik'],[', / .','Seri Junior sebelumnya / berikutnya (F2 → F3 → FREC → F4 → Karting)'],['B','Kembali ke tab yang terakhir dibuka'],['(R)','Rookie: pembalap yang musim pertamanya di seri tersebut (F1, F2, F3, FREC, F4, Karting, F1 Academy, Formula E, WEC, IMSA)'],['Spasi','Langsung mulai Kualifikasi; setelah kualifikasi selesai, Spasi lagi = mulai Balapan. Akhir pekan sprint: Kualifikasi Sprint → Sprint → Kualifikasi GP → GP'],['Enter · G','Buka menu RACE'],['S','Save / Load'],['E','Mode Edit ON / OFF'],['Esc','Tutup jendela pop-up'],['?','Tampilkan / tutup bantuan ini'],['C (di layar pilih tim)','Lanjutkan game tersimpan'],['Saat Qualifying / Balapan live','→ percepat · ← perlambat · Spasi jeda · Enter/End lewati']];
  modal('<div id=kbh><h3>⌨️ Shortcut Keyboard</h3><table class=kbt>'+R.map(r=>'<tr><td><kbd>'+r[0]+'</kbd></td><td>'+r[1]+'</td></tr>').join('')+'</table><p class=mu>Shortcut tidak aktif saat kamu sedang mengetik di kolom input.</p><button onclick="closeM()">Tutup</button></div>')};
 document.addEventListener('keydown',e=>{
  const tg=e.target,t=tg&&tg.tagName;
@@ -1470,6 +1470,37 @@ document.addEventListener('keydown',e=>{
   case 'b':if(prev&&prev!=tab){tab=prev;render()}break;
  }
 });})();
+
+/* ===== ROOKIE (R): tandai pembalap yang musim pertamanya di sebuah seri ===== */
+(function(){
+ const pools=()=>{const o=[];try{
+  if(T&&T.length)o.push(['F1',T.flatMap(t=>t.dr)]);
+  (LS||[]).forEach(q=>o.push([q.id,q.T.flatMap(t=>t.d)]));
+  if(S.f1a&&S.f1a.C)o.push(['F1A',S.f1a.C.flatMap(t=>t.d)]);
+  if(S.fe&&S.fe.T)o.push(['FE',S.fe.T.flatMap(t=>t.d)]);
+  if(S.wc&&S.wc.C)o.push(['WEC',Object.values(S.wc.C).flat().flatMap(e=>e.d||[])]);
+  if(S.im&&S.im.C)o.push(['IM',Object.values(S.im.C).flat().flatMap(e=>e.d||[])]);
+ }catch(e){}return o.map(([k,a])=>[k,a.filter(d=>d&&d.n&&d.n!='TBA')])};
+ /* Seed awal: pembalap dianggap veteran kecuali rookie nyata musim 2027 (F1), pembalap yang belum pernah ikut seri itu di riwayat (F2/F3/FREC/F4/Karting), dan pembalap F1 Academy berusia <=16 */
+ const seedKey=(k,ds)=>{const v=S.vet[k]={},si=(LS||[]).findIndex(q=>q.id==k);ds.forEach(d=>{let r=false;
+  if(k=='F1')r=S.year==2027&&d.n=='Rafael Câmara';
+  else if(k=='F1A')r=(d.age||99)<=16;
+  else if(si>=0&&(d.slp||[]).length)r=!d.slp.some(x=>x.s===si&&x.y<S.year);
+  if(!r)v[d.n]=1})};
+ window.markVets=function(){if(!S)return;S.vet=S.vet||{};pools().forEach(([k,ds])=>{if(!S.vet[k])seedKey(k,ds);ds.forEach(d=>S.vet[k][d.n]=1)})};
+ let names=[],re=null,stamp=0,sur=new Set();const lastN=n=>{const t=n.split(' ').filter(x=>!/^(Jr\.?|Sr\.?|II|III)$/.test(x));return t[t.length-1]};
+ const rebuild=()=>{if(!S){names=[];names.key='';re=null;return}S.vet=S.vet||{};const set=new Set();
+  pools().forEach(([k,ds])=>{if(!S.vet[k])seedKey(k,ds);ds.forEach(d=>{if(!S.vet[k][d.n])set.add(d.n)})});
+  const cnt={};pools().forEach(([k,ds])=>ds.forEach(d=>{const l=lastN(d.n);cnt[l]=(cnt[l]||0)+1}));const sn=new Set();set.forEach(n=>{const l=lastN(n);if(l&&l.length>=4&&cnt[l]==1)sn.add(l)});sur=sn;const a=[...set].sort((x,y)=>y.length-x.length);const key=a.join('|')+'#'+[...sn].join('|');if(key===names.key)return;names=a;names.key=key;pend.add(document.body);
+  re=a.length?new RegExp('(?<![\\p{L}\\p{N}])('+a.map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}\\p{N}]| \\(R\\))','gu'):null};
+ const deco=root=>{if((!re&&!sur.size)||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const t=n.parentNode&&n.parentNode.nodeName;return t=='SCRIPT'||t=='STYLE'||t=='TEXTAREA'?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}}),L=[];let n;while(n=w.nextNode())L.push(n);
+  L.forEach(n=>{const v=n.nodeValue;if(v.length<4||v.includes('(R)'))return;if(re){re.lastIndex=0}if(re&&re.test(v)){re.lastIndex=0;n.nodeValue=v.replace(re,'$1 (R)');return}const t=v.trim();if(t.length<=40&&sur.size&&sur.has(t.replace(/^\p{Lu}\.\s*/u,'')))n.nodeValue=v.replace(t,t+' (R)')})};
+ const pend=new Set();let tm=0;
+ const flush=()=>{tm=0;try{rebuild();pend.forEach(n=>{if(n.isConnected)deco(n.nodeType==3?n.parentNode:n)});}catch(e){}pend.clear();mo.takeRecords()};
+ const mo=new MutationObserver(ms=>{ms.forEach(m=>{m.addedNodes.forEach(n=>pend.add(n));if(m.type=='characterData')pend.add(m.target)});if(!tm)tm=setTimeout(flush,60)});
+ mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+ pend.add(document.body);tm=setTimeout(flush,0);
+})();
 
 render();
 </script></body></html>
