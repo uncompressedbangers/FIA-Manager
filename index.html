@@ -1522,11 +1522,29 @@ function linFa(ti,i,d){const t=T[ti],old=t.dr[i],fi=(S.fa||[]).indexOf(d);if(!ol
 const linRun=f=>{closeM();const r=f();if(r!=='neg'){save();render()}};
 function linApply(s){return s.k=='t'?linSwap(s.ti,s.i,T.indexOf(s.o.t),s.o.i):linFa(s.ti,s.i,s.d)}
 function linAll(){closeM();linSug().filter(s=>!s.mine).forEach(s=>{try{linApply(s)}catch(e){}});save();render()}
+/* ambil pembalap dari akademi / cadangan / seri junior (F2, F3, ...) ke kursi F1 */
+function linTake(ti,i,d,kind){const t=T[ti],old=t.dr[i];if(!old||!d||d.use)return;const mt=t===P&&!S.spec,own=kind=='ac'||(kind=='rs'&&rsvOf(t).includes(d)),bn=own?0:+(salOf(d)*.1).toFixed(1);
+ if(mt&&bn>P.cash){log('Kas kurang untuk bonus tanda tangan.');return}
+ if(kind=='rs'){const cur=Object.keys(S.rsvp||{}).find(k=>S.rsvp[k]===d);if(!cur)return;const orig=Object.keys(S.rsvn||{}).find(x=>S.rsvn[x]==cur)||cur;delete S.rsvp[cur];S.rsvn=S.rsvn||{};S.rsvn[orig]='-'}
+ else{const h=holder(d);if(!h)return;if(h===S.ac)h.splice(h.indexOf(d),1);else{const si=LS.findIndex(q=>q.T.some(x=>x.d===h));if(si<0)return;h[h.indexOf(d)]=Object.assign(dv(rn(),'',JD[si][3]+ri(0,2),JD[si][2]),{vac:1})}}
+ if(mt)P.cash-=bn;(S.fa=S.fa||[]).push(old);old.ac=0;delete old.rsv;
+ const keepAc=mt&&d.ac;d.res=0;d.lv=5;d.tfy=S.year;d.cy=S.year+2;d.rel=65;d.pts=0;d.sal=salOf(d);if(!keepAc)d.ac=0;t.dr[i]=d;
+ log(`🧩 Susunan: ${d.n} (${kind=='rs'?'pembalap cadangan':kind=='ac'?'akademi':'dari seri junior'}) menggantikan ${old.n} di ${t.n}${bn&&mt?` (bonus $${bn}M)`:''}; ${old.n} jadi free agent.`)}
 function linPick(ti,i){const M=perfMap(),t=T[ti],cur=t.dr[i],mt=t===P&&!S.spec;LKM=[];const k=f=>{LKM.push(f);return `linRun(LKM[${LKM.length-1}])`};
  const sw=f1All().filter(o=>o.t!==t&&(mt||!linMine(o.t))).sort((a,b)=>M.get(b.d).s-M.get(a.d).s),fa=[...(S.fa||[])].sort((a,b)=>ovr(b)-ovr(a));
- modal(`<h3>🧩 Ganti ${cur.n} — ${t.n}</h3><div class=mu>Sekarang: performa ${M.get(cur).s} · OVR ${ovr(cur)} · usia ${cur.age}. ${mt?'Untuk timmu: tukar = lewat negosiasi (biaya transfer); free agent = bonus 10% gaji.':'Tim AI: perubahan langsung berlaku.'}</div>
-<div style="max-height:55vh;overflow:auto"><b>🔄 Tukar dengan pembalap tim lain</b><table><tr><th>Pembalap</th><th>Tim</th><th>Usia</th><th>OVR</th><th>Perf</th><th></th></tr>${sw.map(o=>`<tr><td>${linNm(o.d)}</td><td>${dot(o.t.n)}${o.t.n}</td><td>${o.d.age}</td><td>${ovr(o.d)}</td><td><b>${M.get(o.d).s}</b></td><td><button onclick="${k(()=>linSwap(ti,i,T.indexOf(o.t),o.i))}">${mt?'Tawar':'Tukar'}</button></td></tr>`).join('')}</table>
-<b>🆓 Free agent</b>${fa.length?`<table><tr><th>Pembalap</th><th>Usia</th><th>OVR</th><th>SL</th><th></th></tr>${fa.map(d=>`<tr><td>${linNm(d)}</td><td>${d.age}</td><td>${ovr(d)}</td><td>${slOf(d)}/40</td><td><button ${linFAok(d)?'':'disabled title="Belum memenuhi Superlicense (min. 40 poin &amp; usia 18)"'} onclick="${k(()=>linFa(ti,i,d))}">${linFAok(d)?'Kontrak':'SL kurang'}</button></td></tr>`).join('')}</table>`:'<div class=mu>Tidak ada free agent.</div>'}</div>
+ const inLS=d=>{const h=holder(d);return !!h&&(h===S.ac||LS.some(q=>q.T.some(x=>x.d===h)))};
+ const ac=acAll().filter(d=>!T.some(x=>x.dr.includes(d))&&inLS(d)).sort((a,b)=>ovr(b)-ovr(a));
+ const rs=(S.rsvp?Object.values(S.rsvp):[]).filter(d=>!d.use).sort((a,b)=>(rsvOf(t).includes(b)-rsvOf(t).includes(a))||ovr(b)-ovr(a));
+ const jr=LS.flatMap((q,si)=>q.T.flatMap(tt=>tt.d.map(d=>({d,q,tt})))).filter(o=>!o.d.ac&&o.d.age>=18&&slOf(o.d)>=40).sort((a,b)=>ovr(b.d)-ovr(a.d));
+ const btn=(ok,f,lab)=>`<button ${ok?'':'disabled title="Belum memenuhi Superlicense (min. 40 poin &amp; usia 18)"'} onclick="${k(f)}">${ok?lab:'SL kurang'}</button>`;
+ const th='<tr><th>Pembalap</th><th>Asal</th><th>Usia</th><th>OVR</th><th>SL</th><th></th></tr>';
+ const srcOf=d=>{const h=holder(d);if(h===S.ac)return '🎓 Akademi';const q=LS.find(q=>q.T.some(x=>x.d===h)),tt=q&&q.T.find(x=>x.d===h);return q?`${q.id}${tt?' · '+tt.n:''}`:'-'};
+ modal(`<h3>🧩 Ganti ${cur.n} — ${t.n}</h3><div class=mu>Sekarang: performa ${M.get(cur).s} · OVR ${ovr(cur)} · usia ${cur.age}. ${mt?'Untuk timmu: tukar = lewat negosiasi (biaya transfer); sumber lain kena bonus 10% gaji (akademi &amp; cadangan timmu gratis).':'Tim AI: perubahan langsung berlaku.'} Pembalap yang diganti menjadi free agent.</div>
+<div style="max-height:58vh;overflow:auto"><b>🔄 Tukar dengan pembalap F1 tim lain</b><table><tr><th>Pembalap</th><th>Tim</th><th>Usia</th><th>OVR</th><th>Perf</th><th></th></tr>${sw.map(o=>`<tr><td>${linNm(o.d)}</td><td>${dot(o.t.n)}${o.t.n}</td><td>${o.d.age}</td><td>${ovr(o.d)}</td><td><b>${M.get(o.d).s}</b></td><td><button onclick="${k(()=>linSwap(ti,i,T.indexOf(o.t),o.i))}">${mt?'Tawar':'Tukar'}</button></td></tr>`).join('')}</table>
+<b>🎓 Akademi</b>${ac.length?`<table>${th}${ac.map(d=>`<tr><td>${linNm(d)}</td><td>${srcOf(d)}</td><td>${d.age}</td><td>${ovr(d)}</td><td>${slOf(d)}/40</td><td>${btn(true,()=>linTake(ti,i,d,'ac'),'Naikkan')}</td></tr>`).join('')}</table>`:'<div class=mu>Tidak ada anggota akademi yang tersedia.</div>'}
+<b>🧰 Pembalap cadangan (reserve)</b>${rs.length?`<table>${th}${rs.map(d=>{const ot=T.find(x=>rsvOf(x).includes(d));return `<tr><td>${linNm(d)}</td><td>Cadangan ${ot?ot.n:''}${ot===t?' (timnya)':''}</td><td>${d.age}</td><td>${ovr(d)}</td><td>${slOf(d)}/40</td><td>${btn(true,()=>linTake(ti,i,d,'rs'),'Naikkan')}</td></tr>`}).join('')}</table>`:'<div class=mu>Semua pembalap cadangan sedang terpakai.</div>'}
+<b>🏁 Pembalap F2 &amp; seri lain dengan Superlicense ≥ 40</b>${jr.length?`<table>${th}${jr.map(o=>`<tr><td>${linNm(o.d)}</td><td>${o.q.id} · ${o.tt.n}</td><td>${o.d.age}</td><td>${ovr(o.d)}</td><td>${slOf(o.d)}/40</td><td>${btn(true,()=>linTake(ti,i,o.d,'ls'),'Naikkan')}</td></tr>`).join('')}</table>`:'<div class=mu>Belum ada pembalap F2/seri lain yang memenuhi Superlicense 40.</div>'}
+<b>🆓 Free agent</b>${fa.length?`<table><tr><th>Pembalap</th><th>Usia</th><th>OVR</th><th>SL</th><th></th></tr>${fa.map(d=>`<tr><td>${linNm(d)}</td><td>${d.age}</td><td>${ovr(d)}</td><td>${slOf(d)}/40</td><td>${btn(linFAok(d),()=>linFa(ti,i,d),'Kontrak')}</td></tr>`).join('')}</table>`:'<div class=mu>Tidak ada free agent.</div>'}</div>
 <p><button onclick=closeM()>Tutup</button></p>`,1)}
 function lin(){LK=[];const M=perfMap(),sg=linSug(),by=new Map(sg.map(s=>[s.out,s])),ai=sg.filter(s=>!s.mine).length,k=f=>{LK.push(f);return `LK[${LK.length-1}]()`};
  const teams=[...T].sort((a,b)=>(linMine(b)-linMine(a))||cav(b)-cav(a));
