@@ -1554,6 +1554,10 @@ new MutationObserver(m=>{m.forEach(x=>x.addedNodes.forEach(n=>{if(n.nodeType!=1)
 
 /* ===== SHORTCUT KEYBOARD (kualifikasi & balapan live): → percepat · ← perlambat · Spasi jeda · Enter/End lewati ===== */
 (()=>{const SP=[1,2,4,12,24];
+/* Cmd/Ctrl+S = simpan cepat ke Slot 1 (tanpa konfirmasi) */
+function quickSave(){if(!S||!P)return;let ok=1;try{localStorage.setItem(sk(0),JSON.stringify({S,T,LS,m:{t:P.n,y:S.year,r:S.rd,d:Date.now()}}));localStorage.setItem('f1m',JSON.stringify({S,T,LS}))}catch(x){ok=0}
+ const b=document.createElement('div');b.textContent=ok?'💾 Tersimpan di Slot 1':'⚠️ Gagal menyimpan (penyimpanan penuh)';b.style.cssText='position:fixed;right:14px;bottom:14px;z-index:99999;background:#111;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;box-shadow:0 2px 10px #0006';document.body.appendChild(b);setTimeout(()=>b.remove(),1800);if(document.querySelector('.slots'))slotsRefresh()}
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.key=='s'||e.key=='S')){e.preventDefault();quickSave()}},true);
 document.addEventListener('keydown',e=>{
  const t=e.target&&e.target.tagName;if(/^(INPUT|TEXTAREA|SELECT)$/.test(t)||e.ctrlKey||e.metaKey||e.altKey)return;
  const q=window.QL&&!window.QL.stop&&document.getElementById('lq')&&document.getElementById('lq').style.display=='flex'?window.QL:null,
