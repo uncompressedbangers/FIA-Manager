@@ -119,7 +119,7 @@ function drvYear(r){const a=r.age;if(r.gt==null)r.gt=rnd(-.5,.5);
 function carYear(t){const c=t.car,ks=Object.keys(c),m0=cav(t);if(t.cb==null)t.cb=m0;t.mo=(t.mo||0)*.5+g()*1.3;
  const reg=S.year%5==0;let d=reg?(t.cb-m0)*.3+g()*4:(t.cb-m0)*.18+t.mo+((REV[t.n]||260)/600-.5)*1.2;
  ks.forEach(k=>c[k]=cl(c[k]+d+g()*1.2,50,99));if(reg)t.cb=cav(t)*.5+t.cb*.5}
-function carNorm(){const L=T.filter(t=>t!==P||S.spec);if(!L.length)return;const m=L.reduce((a,t)=>a+cav(t),0)/L.length,sh=cl(TD.reduce((a,t)=>a+t[3].reduce((x,y)=>x+y,0)/4,0)/TD.length-m,-3,3);L.forEach(t=>Object.keys(t.car).forEach(k=>t.car[k]=cl(t.car[k]+sh,50,99)));if(S.year%5==0)log('📜 Reset regulasi: hierarki tim diacak ulang musim depan.')}
+function carNorm(){const L=T;if(!L.length)return;const m=L.reduce((a,t)=>a+cav(t),0)/L.length,sh=cl(TD.reduce((a,t)=>a+t[3].reduce((x,y)=>x+y,0)/4,0)/TD.length-m,-3,3);L.forEach(t=>Object.keys(t.car).forEach(k=>t.car[k]=cl(t.car[k]+sh,50,99)));if(S.year%5==0)log('📜 Reset regulasi: hierarki tim diacak ulang musim depan.')}
 /* ===== F2 REALISTIS: kualifikasi, Sprint (grid terbalik 10 besar) + Feature (pit wajib), cuaca, ban, SC, DNF, kontak ===== */
 let JRK='F2';const JFM={F2:{sp:{ns:8,rv:10,pts:[10,8,6,5,4,3,2,1]},fe:{ns:12,pit:1},fl:1},F3:{sp:{ns:7,rv:12,pts:[10,9,8,7,6,5,4,3,2,1]},fe:{ns:9,pit:0},fl:0},FRE:{two:1,ns:7,fl:1,ocm:1.2,er:1.15},F4:{three:1,ns:6,fl:1,ocm:1.3,er:1.3},KRT:{krt:1,ns:6,fl:0,ocm:.4,qs:2.4,eo:{nosc:1,wr:0,ct:2.2,er:1.3,rm:.3,nz:1.4}}};
 const f2P=(d,t,wet,ql)=>{const ds=ql?(wet?d.pace*.45+d.cons*.1+d.tyre*.1+d.wet*.35:d.pace*.7+d.race*.05+d.cons*.1+d.tyre*.15):(wet?d.pace*.35+d.race*.1+d.cons*.1+d.tyre*.15+d.wet*.3:d.pace*.5+d.race*.15+d.cons*.15+d.tyre*.2);return t.k*.42+ds*.58+wkT(t)+wkD(d)*1.5+(d.fm||0)+rcH(d.n,JRK+CAL[Math.min(S.rd,23)][0])*.9};
@@ -259,10 +259,10 @@ function drv(){return trAllBar()+P.dr.map((d,i)=>`<div class=cd><div style="disp
 function train(i,k){const d=P.dr[i];d.en-=20;S.tr[i]=k;cyAdd('t'+i,k);const ch=.55+(P.st[3].k-70)/100+P.fac.sim*.05+(d.pot-d[k])/200;
  if(Math.random()<ch&&d[k]<99){const gn=Math.random()<.2?2:1;d[k]=cl(d[k]+gn);d.mor=cl(d.mor+2);log(`${d.n} berlatih ${k}: +${gn}`)}else log(`${d.n} berlatih ${k}, belum ada kemajuan.`);render()}
 function rest(i){const d=P.dr[i];S.tr[i]='rest';d.en=cl(d.en+35);d.mor=cl(d.mor+5);log(`${d.n} beristirahat. Moral naik.`);render()}
-function car(){const pt=S.pj;return `<div class=cd><h3>🔧 Riset &amp; Pengembangan (${pt.length}/3 proyek)</h3>${Object.keys(PART).map(k=>`${row(PART[k],P.car[k],'','P.car.'+k)}<div>${[['Kecil',6,2],['Sedang',15,3],['Besar',35,5]].map((x,j)=>`<button ${pt.length>=3||P.cash<x[1]||P.car[k]>=99?'disabled':''} onclick="rd('${k}',${j})">${x[0]} $${x[1]}M · ${x[2]} seri</button>`).join('')}</div>`).join('')}</div>
-<div class=cd><h3>Proyek berjalan</h3>${pt.map(j=>`<div>${PART[j.k]} (${['Kecil','Sedang','Besar'][j.t]}) — ${j.l} seri lagi</div>`).join('')||'<span class=mu>Tidak ada</span>'}</div>
+function car(){devInit(P);const pt=P.pj,i=stdOrder().indexOf(P);return `<div class=cd><h3>🔧 Riset &amp; Pengembangan (otomatis oleh staf)</h3><div class=mu>Stafmu menentukan area, ukuran paket, dan waktunya sendiri. Kualitas tergantung Technical Director, Team Principal, level pabrik, ATR, dan anggaran.</div><p>🌬️ Jatah ATR: <b>${P.atr}%</b> · klasemen P${i+1}<br>💰 Belanja pengembangan musim ini: <b>$${P.spent.toFixed(1)}M</b><br>🔭 Riset mobil ${S.year+1}: <b>+${Math.min(3,P.nx||0).toFixed(1)}</b></p>${Object.keys(PART).map(k=>row(PART[k],P.car[k],'','P.car.'+k)).join('')}</div>
+<div class=cd><h3>🏭 Sedang dikerjakan</h3>${pt.map(j=>`<div>${j.p} — ${PART[j.k]} · tiba ${j.l} seri lagi</div>`).join('')||'<span class=mu>Belum ada paket.</span>'}</div>
+<div class=cd><h3>📜 Upgrade terpasang</h3>${P.hist.map(h=>`<div class=lg>R${h.r} · ${h.p}: ${PART[h.k]} +${h.g.toFixed(1)}${h.ok?'':' (gagal korelasi)'}</div>`).join('')||'<span class=mu>Belum ada.</span>'}</div>
 <div class=cd><h3>🏭 Fasilitas</h3>${[['pab','Pabrik (sukses R&D)'],['sim','Simulator (latihan)'],['pit','Pit crew (balapan)']].map(f=>`<div style="display:flex;justify-content:space-between;align-items:center"><span>${f[1]} Lv ${fld('P.fac.'+f[0],P.fac[f[0]],1,44)}/5</span><button ${P.fac[f[0]]>=5||P.cash<P.fac[f[0]]*20?'disabled':''} onclick="fac('${f[0]}')">Upgrade $${P.fac[f[0]]*20}M</button></div>`).join('')}</div>`}
-function rd(k,t){const c=[6,15,35][t];S.cc=(S.cc||0)+c;P.cash-=c;S.pj.push({k,t,l:[2,3,5][t]});log(`Proyek R&D ${PART[k]} dimulai ($${c}M).`);render()}
 function fac(k){const c=P.fac[k]*20;P.cash-=c;S.cc=(S.cc||0)+c;P.fac[k]++;log(`Fasilitas ${k} naik ke Lv ${P.fac[k]}.`);render()}
 function stf(){const mine=P.st,pool=[];T.forEach(t=>{if(t!==P)t.st.forEach((s,i)=>pool.push({t,s,i}))});pool.sort((a,b)=>b.s.k-a.s.k);
  return `<div class=g2>${mine.map((s,i)=>`<div class=cd><h3>${fld('P.st.'+i+'.n',s.n,0,130)}</h3><div class=mu>${s.r} · efek: ${ROLEFX[ROLE.indexOf(s.r)]}</div>${row('Skill',s.k,'','P.st.'+i+'.k')}</div>`).join('')}</div><div class=cd><h3>Bursa pembajakan staf</h3><div class=mu>Biaya = (skill−50)×0.6 $M, staf kamu ditukar ke tim asal.</div><table>${pool.slice(0,10).map(o=>{const c=Math.round((o.s.k-50)*.6);return `<tr><td>${o.s.n}</td><td>${o.t.n}</td><td>${o.s.r}</td><td>${o.s.k}</td><td><button ${P.cash<c||o.s.k<=mine[o.i].k?'disabled':''} onclick="hire(${T.indexOf(o.t)},${o.i},${c})">Rekrut $${c}M</button></td></tr>`}).join('')}</table></div>`}
@@ -393,9 +393,6 @@ if(!q)modal(`<h3>🏁 GP ${C[0]} — Kronologi &amp; Hasil</h3><div style="max-h
 const TSP={'Red Bull Racing':[['Oracle',100],['Bybit',40],['Mobil 1',25],['Rauch',10]],'Scuderia Ferrari':[['HP',60],['Shell',50],['Santander',35],['Ray-Ban',15],['Puma',15]],'Mercedes':[['Petronas',80],['INEOS',40],['Qualcomm',20],['Monster Energy',15],['Tommy Hilfiger',12]],'McLaren':[['Google Chrome',40],['Mastercard',35],['Arm',25],['DHL',20],['Gulf Oil',15]],'Aston Martin':[['Aramco',80],['Cognizant',30],['Valvoline',15],['Bremont',8]],'Alpine':[['BWT',30],['Castrol',25],['Kappa',8]],'Williams':[['Atlassian',35],['Komatsu',15],['Kraken',15],['Duracell',10]],'Racing Bulls':[['Visa',30],['Cash App',20],['Hugo Boss',8]],'Haas':[['Toyota Gazoo Racing',25],['Palantir',15],['Chipotle',10]],'Audi':[['Audi AG',40],['Revolut',35],['Adidas',15],['Bitdefender',10]],'Cadillac':[['General Motors',50],['TWG Global',30]]};
 const mkSp=s=>({n:s[0],inc:+(s[1]/24).toFixed(2),o:s[1]>=40?'pod':s[1]>=20?'t5':'p',sat:65,l:72});
 function loadSp(){(TSP[P.n]||[]).forEach(s=>{if(!S.sp.some(x=>x.n==s[0]))S.sp.push(mkSp(s))});log('Sponsor resmi tim ditambahkan.');save();render()}
-function aiUp(){const rk=[...T].sort((a,b)=>cav(b)-cav(a));T.forEach(t=>{if(t===P&&!S.spec)return;const tdk=t.st[1].k,bh=rk.indexOf(t)/10;t.pj=t.pj||[];
-if(t.pj.length<2&&Math.random()<.35+bh*.3){const k=['aero','pow','chas','rel'][ri(0,3)],big=Math.random()<.3+bh*.2;t.pj.push({k,l:big?4:2,big})}
-t.pj=t.pj.filter(j=>{if(--j.l>0)return true;const ok=Math.random()<.6+(tdk-70)*.005+t.fac.pab*.02,gn=ok?(j.big?rnd(2,5):rnd(.8,2.2)):rnd(0,.4);t.car[j.k]=Math.min(99,t.car[j.k]+gn);if(ok&&(j.big||gn>1.8)&&(rk.indexOf(t)<5||t.dr.some(d=>d.ac)))log(`🔧 ${t.n} membawa upgrade ${PART[j.k]} (+${gn.toFixed(1)})`);else if(!ok&&j.big)log(`📉 Upgrade ${PART[j.k]} ${t.n} gagal`);return false})})}
 function startSpec(){T=mkT();LS=mkLS();P=T[0];S={ti:0,year:2027,rd:0,rep:70,board:70,fan:60,sp:[],pj:[],aw:[],log:[],hist:[],strat:1,tr:{},tk:{},et:0,ac:[],fa:[],js:0,fx:1,ma:1,fr:1,eq:0,rs:1,qd:0,spec:1};tagAc();eqK();wcSlSeed();log('Mode Penonton: semua tim dikendalikan AI.');tab='std';render()}
 function specLeft(){return `<div style="background:#334;color:#fff;border-radius:10px;padding:8px;margin-bottom:6px"><b>👁️ Mode Penonton</b><br><span style="font-size:11px">Musim ${S.year} · Seri ${Math.min(S.rd+1,24)}/24</span></div><div class=mu>Ikuti tim:</div><select style="width:100%" onchange="S.ti=+this.value;P=T[S.ti];render()">${T.map((t,i)=>`<option value=${i} ${i==S.ti?'selected':''}>${t.n}</option>`).join('')}</select>${[...T].sort((a,b)=>b.pts-a.pts).slice(0,6).map((t,i)=>`<div style="font-size:11px">${i+1}. ${t.n} <b>${t.pts}</b></div>`).join('')}`}
 function skipRace(){run(1);after()}
@@ -483,11 +480,67 @@ LS.forEach((s,si)=>s.T.forEach(q=>q.d.forEach((d,i)=>{if(!d.ac&&d.age>MAXA[si])q
 RTN=msg.length?`<p>🎖️ <b>Pensiun &amp; promosi:</b><br>${msg.join('<br>')}</p>`:''}
 const eqK=()=>LS.forEach((s,si)=>s.T.forEach(t=>t.k=JD[si][2]));
 function eqCars(){T.forEach(t=>{t.car={aero:80,pow:80,chas:80,rel:80};t.cu=null});LS.forEach((s,si)=>s.T.forEach(t=>t.k=JD[si][2]))}
-const UPR=[3,5,8,10,12,14,17,20],atr=t=>{const r=[...T].sort((a,b)=>b.pts-a.pts||cav(b)-cav(a)).indexOf(t);return .7+r*.045};
-function aiUp(){const rd=S.rd;if(!UPR.includes(rd))return;const rk=[...T].sort((a,b)=>cav(b)-cav(a));T.forEach(t=>{if(t===P&&!S.spec)return;const bf=Math.min(1.15,Math.max(.6,(REV[t.n]||260)/600)),tdk=1+(t.st[1].k-80)/200,a=atr(t),big=rd==5?1.6:1,lg=[];
-const up=(k,lo,hi)=>{if(Math.random()<.15){lg.push('gagal '+PART[k]);return}const v=+(rnd(lo,hi)*bf*tdk*a*(k=='pow'||k=='rel'?1:big)).toFixed(1);t.car[k]=Math.min(99,t.car[k]+v);lg.push(PART[k]+' +'+v)};
-up('aero',.8,2.2);up('chas',.6,1.8);if(rd==8||rd==17)up('pow',.5,1.5);if(rd==3||rd==12||rd==20)up('rel',.5,1.8);
-if(lg.length&&(rd==5||rk.indexOf(t)<4))log(`🔧 ${t.n} bawa upgrade (seri ${rd+1}): ${lg.join(', ')}`)})}
+/* ===== PENGEMBANGAN MOBIL OTOMATIS OLEH STAF (semua tim, termasuk milikmu) =====
+   Alur: riset (CFD/terowongan angin) -> produksi -> dibawa ke lintasan -> cek korelasi.
+   ATR skala geser, cost cap, mobil kedua menyusul 1 seri, libur pabrik musim panas,
+   alih sumber daya ke mobil tahun depan, upgrade PU hanya lewat ADUO (per pabrikan). */
+const DCAP=60,BREAK=13,PKG=[{n:'Kecil',c:1.6,l:2,g:[.3,.8],w:1},{n:'Sedang',c:4,l:3,g:[.8,1.6],w:2},{n:'Besar',c:8,l:5,g:[1.6,3],w:3}];
+const PNAME={aero:['Sayap depan','Lantai & diffuser','Sayap belakang','Sidepod & bodywork'],chas:['Suspensi depan','Suspensi belakang','Pengurangan bobot','Brake duct'],rel:['Sistem pendingin','Girboks & hidrolik'],pow:['Upgrade PU (ADUO)']};
+const stdOrder=()=>[...T].sort((a,b)=>b.pts-a.pts||(a.lpos||99)-(b.lpos||99)||cav(b)-cav(a));
+const atrPct=r=>Math.min(115,70+r*5);
+function devInit(t){
+ if(t.devY!==S.year){t.devY=S.year;t.spent=0;t.nx=0;t.hist=[];t.lag=[];t.cu=null;t.pj=(t.pj||[]).filter(j=>j.pk);t.atr=atrPct(stdOrder().indexOf(t));t.car0={...t.car}}
+ if(!t.car0)t.car0={...t.car};t.pj=t.pj||[];t.lag=t.lag||[];t.hist=t.hist||[]}
+function syncCu(t){t.cu=null;if(!t.lag.length)return;t.cu=[{},{}];t.lag.forEach(x=>{t.cu[x.i][x.k]=+(((t.cu[x.i][x.k])||0)-x.g).toFixed(2)})}
+const isMine=t=>t===P&&!S.spec;
+function canPay(t,c){if(!isMine(t))return t.spent+c<=DCAP;
+ return P.cash-c>=10&&(S.cc||0)+c+6.25*Math.max(0,23-S.rd)<=213}
+function pay(t,c){t.spent+=c;if(isMine(t)){P.cash-=c;S.cc=(S.cc||0)+c}}
+const dlog=(t,m,major)=>{if(isMine(t)||(S.spec&&t===P)||major)log(m)};
+function deliver(t,j,rank){
+ const z=PKG[j.sz],td=t.st[1].k,ok=Math.random()<Math.min(.95,.78+(td-80)*.006+t.fac.pab*.02-j.sz*.04);
+ let gn=ok?rnd(...z.g)*(1+(td-85)/100):(Math.random()<.5?rnd(.05,.3):0);
+ gn=+(gn*Math.max(.2,Math.min(1,(99-t.car[j.k])/22))).toFixed(1);
+ const old=t.car[j.k];t.car[j.k]=Math.min(99,old+gn);gn=+(t.car[j.k]-old).toFixed(2);
+ if(gn>.3&&j.k!='pow'){const i=t.dr[0].pts>=t.dr[1].pts?1:0;t.lag.push({i,k:j.k,g:gn})}
+ t.hist.unshift({r:S.rd+1,p:j.p,k:j.k,g:gn,ok});t.hist=t.hist.slice(0,10);
+ dlog(t,ok?`🔧 ${t.n}: ${j.p} terpasang (${PART[j.k]} +${gn.toFixed(1)})${gn>.3&&j.k!='pow'?', mobil kedua menyusul seri berikutnya':''}`:`📉 ${t.n}: ${j.p} gagal korelasi terowongan angin, ${gn?'hanya sebagian dipakai':'kembali ke spek lama'}`,j.sz==2&&rank<4)}
+function aduo(){if(![5,11,17].includes(S.rd))return;
+ const E={};T.forEach(t=>(E[t.eng]=E[t.eng]||[]).push(t));
+ const av=e=>E[e].reduce((a,t)=>a+t.car.pow,0)/E[e].length,best=Math.max(...Object.keys(E).map(av));
+ Object.keys(E).forEach(e=>{const def=(best-av(e))/best*100;if(def<2||E[e].some(t=>t.pj.some(j=>j.k=='pow')))return;
+  const big=def>=4,g=+rnd(big?1.5:.7,big?3:1.6).toFixed(1),ok=Math.random()<.8;
+  E[e].forEach(t=>t.pj.push({pk:true,k:'pow',p:'Upgrade PU (ADUO)',sz:1,l:3,fix:ok?g:0}));
+  log(`⚙️ FIA memberi ADUO untuk mesin ${e} (tertinggal ${def.toFixed(1)}%). Upgrade PU tiba dalam 3 seri.`)})}
+function plan(t,rank){
+ const rd=S.rd,weak=rank>=6,stop=weak?11:17,slots=Math.max(1,Math.round(t.atr/100*2+(t.st[0].k>=88?.5:0)));
+ if(rd>=stop){t.nx=+((t.nx||0)+.1*t.atr/100*(1+(t.st[1].k-80)/100)).toFixed(3)}
+ if(rd>=(weak?15:19))return;
+ if(t.pj.filter(j=>j.k!='pow').length>=slots)return;
+ if(Math.random()>Math.min(.95,.6*t.atr/100+(t.st[0].k-80)*.005))return;
+ /* Technical Director memilih area terlemah dibanding rata-rata grid */
+ const m=k=>T.reduce((a,x)=>a+x.car[k],0)/T.length,W={aero:1.5,chas:1,rel:.7};
+ const k=['aero','chas','rel'].map(k=>[k,(m(k)-t.car[k]+6)*W[k]+rnd(0,8)+(100-t.st[1].k)*rnd(0,.2)]).sort((a,b)=>b[1]-a[1])[0][0];
+ let sz=Math.random()<.18?2:Math.random()<.5?1:0;if(rd<3||rd>=stop)sz=Math.min(sz,1);
+ while(sz>=0&&!canPay(t,PKG[sz].c))sz--;
+ if(sz<0){if(isMine(t)&&rd%6==0)log('💸 Staf menunda upgrade: anggaran/cost cap tidak cukup.');return}
+ const nm=PNAME[k].filter(n=>!t.pj.some(j=>j.p==n));if(!nm.length)return;
+ const p=nm[ri(0,nm.length-1)];pay(t,PKG[sz].c);t.pj.push({pk:true,k,p,sz,l:PKG[sz].l});
+ dlog(t,`🧪 Staf ${t.n} memulai ${p} (paket ${PKG[sz].n.toLowerCase()}, $${PKG[sz].c}M, tiba ${PKG[sz].l} seri lagi)`)}
+function devTick(){
+ if(S.pj&&S.pj.length){devInit(P);S.pj.forEach(j=>P.pj.push({pk:true,k:j.k,p:'Proyek lanjutan',sz:j.t||0,l:j.l}));S.pj=[]}
+ T.forEach(devInit);
+ T.forEach(t=>{t.lag=[]});
+ if(S.rd==11){const o=stdOrder();o.forEach((t,i)=>t.atr=atrPct(i));log('🌬️ Jatah terowongan angin/CFD (ATR) diperbarui sesuai klasemen tengah musim.')}
+ const rk=stdOrder(),shut=S.rd==BREAK-1;
+ if(shut)log('🏖️ Libur musim panas: pabrik semua tim tutup, tidak ada pengembangan.');
+ if(!shut){aduo();
+  T.forEach(t=>{const rank=rk.indexOf(t),due=[];t.pj=t.pj.filter(j=>{if(--j.l>0)return true;due.push(j);return false});
+   due.forEach(j=>{if(j.fix===undefined)return deliver(t,j,rank);const old=t.car.pow;t.car.pow=Math.min(99,old+j.fix);const gn=+(t.car.pow-old).toFixed(1);t.hist.unshift({r:S.rd+1,p:j.p,k:'pow',g:gn,ok:j.fix>0});dlog(t,`⚙️ ${t.n}: ${j.p} ${j.fix>0?'berhasil, Power Unit +'+gn:'tidak memberi peningkatan'}`)});
+   plan(t,rank)})}
+ T.forEach(syncCu)}
+/* mobil baru tiap musim: hanya sebagian upgrade terbawa, ditambah riset dini tim */
+function devCarry(){T.forEach(t=>{if(t.car0)Object.keys(t.car).forEach(k=>t.car[k]=cl(t.car0[k]+(t.car[k]-t.car0[k])*.35+Math.min(3,t.nx||0),50,99));t.car0=null;t.cu=null;t.lag=[];t.pj=[]})}
 /* ===== RIWAYAT POIN SUPERLICENSE AWAL (hasil nyata; dihitung dengan tabel LICP). Format: nama:[[tahun,seri(0=F2,1=F3,2=FRE,3=F4),posisi akhir]] ===== */
 const SLH={'Ugo Ugochukwu':[[2025,1,16],[2026,1,1]],'Freddie Slater':[[2026,1,2]],'Tuukka Taponen':[[2026,1,3]],'Taito Kato':[[2026,1,4]],'Théophile Naël':[[2026,1,5]],'Pedro Clerot':[[2026,1,6]],'Brando Badoer':[[2026,1,8]],'Hiyu Yamakoshi':[[2026,1,9]],'Noah Strømsted':[[2026,1,10]],'James Wharton':[[2026,1,17]],'Nicola Lacorte':[[2026,1,19]],'Alexander Dunne':[[2026,0,1]],'Noel León':[[2026,0,5]],'Oliver Goethe':[[2026,0,13]]};
 const slSeed=d=>{const h=SLH[d.n];if(!h)return;d.slp=h.map(x=>({y:x[0],p:(LICP[x[1]]||[])[x[2]-1]||0,s:x[1],r:x[2]}));h.forEach(x=>{if(x[1]==0){d.g2=1;if(x[2]<=3)d.t3=1}})};
@@ -849,9 +902,8 @@ vd=g=>g>=4?['GANTI','#e5484d']:g>=1.5?['PERTIMBANGKAN','#f5a623']:['PERTAHANKAN'
 const cards=order.map(t=>{const ti=T.indexOf(t);return `<div class=cd style="border-top:4px solid ${t.c}"><h3>${dot(t.n)}${t.n}${t===P?' (timmu)':''} <span class=mu>· musim lalu ${lp(t.n)}${acOf(t)?' · akademi: '+acOf(t):''}</span></h3>${t.dr.map((d,i)=>{const tp=top(d,t,2),g=tp[0]?tp[0].g:0,v=vd(g);if(g>=1.5)flat.push({t,d,c:tp[0],g});return `<div style="border-left:4px solid ${v[1]};padding-left:8px;margin:6px 0"><b>${flg(d.c)} ${d.n}</b> · usia ${d.age} · OVR ${ovr(d)} · nilai ${fv(d)} · gaji $${salOf(d)}M <span style="background:${v[1]};color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700">${v[0]}</span>${tp.length?`<table>${tp.map(c=>`<tr><td>${flg(c.d.c)} ${c.d.n}</td><td>${c.src}</td><td>usia ${c.d.age}</td><td>OVR ${ovr(c.d)}</td><td style="color:${c.g>=0?'#2fb344':'#e5484d'}">${c.g>=0?'+':''}${c.g}</td><td>SL ${slOf(c.d)}/40 ${el(c.d)?'✓':'✗'}</td><td><button onclick="swapIn(${ti},${i},'${c.ref}')">Ganti</button></td></tr>`).join('')}</table>`:'<div class=mu>Belum ada kandidat yang memenuhi syarat.</div>'}</div>`}).join('')}</div>`}).join('');
 const sum=flat.sort((a,b)=>b.g-a.g).slice(0,8).map(o=>`<div>${dot(o.t.n)}${o.d.n} → <b>${o.c.d.n}</b> <span class=mu>(${o.c.src}, +${o.c.g})</span></div>`).join('')||'<span class=mu>Tidak ada saran pergantian yang mendesak.</span>';
 return `<div class=cd><h3>💡 Saran pergantian untuk semua tim F1</h3><div class=mu>Kandidat dari akademi (belum ditempatkan), free agent, dan pembalap F2 yang lolos superlicense. Anggota akademi yang sama dengan tim itu mendapat bonus +3. Pembalap yang diganti menjadi free agent. Tombol Ganti berlaku untuk tim mana pun.</div><h3 style="margin-top:8px">Saran terkuat di liga</h3>${sum}</div>${cards}`}
-function upg(){const ti=S.ut??T.indexOf(P),t=T[ti],own=t===P&&!S.spec;
-return `<div class=cd><h3>🏎️ Upgrade mobil per pembalap</h3><select style="width:auto" onchange="S.ut=+this.value;render()">${T.map((x,i)=>`<option value=${i} ${i==ti?'selected':''}>${x.n}</option>`).join('')}</select><div class=mu>${own?'Biaya dipotong dari kas dan masuk cost cap.':'Tim lain: upgrade gratis (kontrol liga).'} Upgrade menempel pada mobil Pembalap 1 atau Pembalap 2 saja (maks +12 per komponen), tetap ada walau pembalapnya diganti, dan direset tiap musim baru jika Mobil equal aktif.</div></div>${t.dr.map((d,i)=>{const u=(t.cu&&t.cu[i])||{};return `<div class=cd><b>${dot(t.n)}${flg(d.c)} ${d.n}</b> <span class=mu>· Pembalap ${i+1}</span>${Object.keys(PART).map(k=>`${row(PART[k]+' (tim '+Math.round(t.car[k])+(u[k]?' + '+u[k]:'')+')',Math.min(100,t.car[k]+(u[k]||0)))}<div>${[[1,3],[3,8],[5,13]].map(x=>`<button ${(own&&P.cash<x[1])||(u[k]||0)>=12?'disabled':''} onclick="upgDrv(${ti},${i},'${k}',${x[0]},${own?x[1]:0})">+${x[0]}${own?' ($'+x[1]+'M)':''}</button>`).join('')}</div>`).join('')}<button onclick="upgDrv(${ti},${i},'',0,0)">Reset upgrade mobil ini</button></div>`}).join('')}`}
-function upgDrv(ti,i,k,n,c){const t=T[ti];t.cu=t.cu||[{},{}];if(!k){t.cu[i]={};log(`Upgrade mobil ${t.dr[i].n} (${t.n}) direset.`);return render()}if(c&&P.cash<c)return;if(c){P.cash-=c;S.cc=(S.cc||0)+c}const u=t.cu[i]=t.cu[i]||{};u[k]=Math.min(12,(u[k]||0)+n);log(`🔧 Upgrade mobil ${t.dr[i].n} (${t.n}): ${PART[k]} +${n}${c?' ($'+c+'M)':''}`);save();render()}
+function upg(){const ti=S.ut??T.indexOf(P),t=T[ti];devInit(t);
+return `<div class=cd><h3>🏎️ Upgrade mobil per tim</h3><select style="width:auto" onchange="S.ut=+this.value;render()">${T.map((x,i)=>`<option value=${i} ${i==ti?'selected':''}>${x.n}</option>`).join('')}</select><div class=mu>Semua upgrade dikerjakan otomatis oleh staf. ATR ${t.atr}% · TD ${t.st[1].n} (${t.st[1].k}). Paket baru dipasang dulu di satu mobil, mobil lain menyusul 1 seri kemudian.</div></div>${t.dr.map((d,i)=>{const u=(t.cu&&t.cu[i])||{};return `<div class=cd><b>${dot(t.n)}${flg(d.c)} ${d.n}</b> <span class=mu>· ${Object.keys(u).length?'masih spek lama sebagian':'spek terbaru'}</span>${Object.keys(PART).map(k=>row(PART[k],t.car[k]+(u[k]||0))).join('')}</div>`}).join('')}<div class=cd><h3>Dalam pengembangan</h3>${t.pj.map(j=>`<div>${j.p} · tiba ${j.l} seri lagi</div>`).join('')||'<span class=mu>Tidak ada.</span>'}<h3>Terpasang musim ini</h3>${t.hist.map(h=>`<div class=lg>R${h.r} · ${h.p}: ${PART[h.k]} +${h.g.toFixed(1)}${h.ok?'':' (gagal)'}</div>`).join('')||'<span class=mu>Belum ada.</span>'}</div>`}
 const SPR=[1,5,6,10,13,17],ft=s=>{const m=Math.floor(s/60),r=s-m*60;return m+':'+(r<10?'0':'')+r.toFixed(3)},fd=n=>allD().find(d=>d.n==n);
 function fpS(){if(!S.fp||S.fp.r!=S.rd||S.fp.y!=S.year)S.fp={r:S.rd,y:S.year,done:0,res:[],sel:{}};return S.fp}
 function tsS(){if(!S.ts||S.ts.y!=S.year)S.ts={y:S.year,done:0,res:[],sel:{}};return S.ts}
@@ -1529,9 +1581,7 @@ function post(best,mine,R){try{carRace(mine)}catch(e){}let inc=budOf(P)/24;S.cc=
  S.sp.filter(s=>s.l<=0||s.sat<=15).forEach(s=>log(`Kontrak ${s.n} berakhir.`));S.sp=S.sp.filter(s=>s.l>0&&s.sat>15);P.cash+=inc-opsOf(P);
  const rank=[...T].sort((a,b)=>cav(b)-cav(a)).indexOf(P)+1,dl=cl((rank*2-1-best)*.3,-4,4);S.board=cl(S.board+dl-(P.cash<0?3:0));S.rep=cl(S.rep+dl*.3);S.fan=cl(S.fan+dl*.5);
  mine.forEach(o=>{o.d.mor=cl(o.d.mor+(dl>0?3:-3));o.d.rel=cl(o.d.rel+(dl>0?1:0));o.d.en=cl(o.d.en+30)});S.tr={};S.tk={};
- aiUp();
- const done=S.pj.filter(j=>--j.l<=0);S.pj=S.pj.filter(j=>j.l>0);
- done.forEach(j=>{const ok=Math.random()<.68+(P.st[1].k-70)*.005+P.fac.pab*.03,gn=ok?+(rnd([.8,1.5,3][j.t],[1.8,3.5,6][j.t])*atr(P)).toFixed(1):+rnd(0,.5).toFixed(1);P.car[j.k]=Math.min(99,P.car[j.k]+gn);log(`R&D ${PART[j.k]} ${ok?'berhasil':'kurang memuaskan'}: +${gn}`)});
+ devTick();
  simLS();simFE();endSync();endRecAuto();simIM();simWC();simFA();rbSwap();rsvTick();T.forEach(t=>{t.fpb=null});S.fp=null;illTick(S.rd>=23);try{autoDev()}catch(e){}S.rd++;if(S.rd>=24)EOS=endSeason()}
 /* ===== PENINGKATAN SKILL OTOMATIS (semua pembalap, termasuk milikmu) — jalan tiap selesai balapan ===== */
 function autoDev(){if(!S||S.noAD||S.qd)return;let n=0;const seen=new Set();
@@ -1545,7 +1595,8 @@ function endSeason(){const d=nameSorted(),t=[...T].sort((a,b)=>b.pts-a.pts),pos=
  const rk=d.filter(o=>o.d.age<=22)[0];let aw=[`🥇 Juara Dunia: ${d[0].d.n}`,`🏭 Konstruktor: ${t[0].n}`,rk?`🌟 Rookie terbaik: ${rk.d.n}`:''].filter(Boolean);
  (d[0].d.ch=d[0].d.ch||[]).push(y+' · Juara Dunia F1');if(d[0].t===P)S.aw.push(`${y}: 👑 JUARA DUNIA PEMBALAP — ${d[0].d.n}`);if(t[0]===P)S.aw.push(`${y}: 🏭 JUARA KONSTRUKTOR`);if(pos<=3)S.aw.push(`${y}: 🎖️ Team Principal of the Year (P${pos})`);
  try{markVets()}catch(e){}T.forEach(x=>{x.pts=0;x.dr.forEach(r=>{r.age++;drvYear(r);r.pts=0;r.w=r.w;r.mor=70});
-  if(x!==P||S.spec)carYear(x)});
+  x.lpos=t.indexOf(x)+1});
+ devCarry();T.forEach(carYear);
  carNorm();
  LS.forEach(s=>{const c=s.T.flatMap(t=>t.d).sort((a,b)=>b.pts-a.pts)[0];log(`Juara ${s.id}: ${c.n}`);(c.ch=c.ch||[]).push(y+' · Juara '+s.id);{const tt=s.T.find(t=>t.d.includes(c)),tp=[...s.T].sort((a,b)=>b.pts-a.pts)[0];((S.jch=S.jch||{})[s.id]=S.jch[s.id]||[]).push({y,n:c.n,c:c.c,t:tt?tt.n:'',tm:tp?tp.n:''})}if(c.ac)S.aw.push(`${y}: 🎓 Juara ${s.id} — ${c.n} (akademi)`);s.T.forEach(t=>{t.pts=0;if(!!JFM[s.id]){if(t.k0==null)t.k0=t.k;t.k0=cl(t.k0+g()*1.2,50,94);t.k=cl(t.k0+(t.k-t.k0)*.4+g()*2,t.k0-10,t.k0+10)}t.d.forEach(d=>{d.age++;d.pts=0;d.w=0;if(!!JFM[s.id])drvYear(d);else if(d.age<=24&&d.pace<d.pot)['pace','race','cons'].forEach(k=>d[k]=cl(d[k]+rnd(0,2.5)))})})});S.ac.forEach(d=>d.age++);
 pay(y);capCheck(y);retire(y);f2Exit(y);autoPromote(y);f1aPromote(y);aiTransfers(PM);rsvAI();log(`Pendapatan sponsor ${y}: $${(S.si||0).toFixed(1)}M`);S.sl=S.si||0;S.si=0;
@@ -1559,7 +1610,7 @@ function evt(){const d=P.dr[ri(0,1)],e=[
  ['Sponsor menawarkan bonus tunai jika kamu memakai livery khusus.',[['Terima (+$5M)',()=>{P.cash+=5;S.fan=cl(S.fan-3)}],['Tolak',()=>{S.fan=cl(S.fan+3)}]]],
  ['Kedua pembalapmu bentrok di trek.',[['Tegur keduanya',()=>{}],['Bela '+d.n,()=>{d.rel=cl(d.rel+8)}]]],
  ['Kamu mendapat data bocoran dari tim rival.',[['Gunakan',()=>{if(Math.random()<.5){S.board-=12;S.rep-=5;log('Skandal spionase! Board marah.')}else{P.car.aero=Math.min(99,P.car.aero+2);log('Aero +2 dari data bocoran.')}}],['Abaikan',()=>{S.board=cl(S.board+5)}]]],
- ['Rantai pasok pabrik terganggu.',[['Bayar ekspres ($4M)',()=>{P.cash-=4}],['Tunggu',()=>S.pj.forEach(j=>j.l++)]]]][ri(0,4)];
+ ['Rantai pasok pabrik terganggu.',[['Bayar ekspres ($4M)',()=>{P.cash-=4}],['Tunggu',()=>(P.pj||[]).forEach(j=>j.l++)]]]][ri(0,4)];
  modal(`<h3>📣 Kejadian</h3><p>${e[0]}</p>${e[1].map((c,i)=>`<button class=p onclick="EV[${i}]()">${c[0]}</button>`).join('')}`);
  window.EV=e[1].map(c=>()=>{c[1]();S.board=cl(S.board);S.rep=cl(S.rep);log(`Keputusan: ${c[0]}`);closeM();render();save()})}
 
