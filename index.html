@@ -733,7 +733,7 @@ if(V.sc>0){V.sc--;if(!V.sc)ev.push(`L${le} 🟢 Safety Car masuk, restart!`)}els
 if(s==ns-1&&!V.spr&&!V.wn)L.forEach(o=>{if(!o.x&&new Set(o.us.split('').filter(c=>'SMH'.includes(c))).size<2&&!/[IW]/.test(o.us)){o.t0+=20;ev.push(`L${le} ⚖️ Penalti 20 detik: ${o.d.n} tidak memakai 2 kompon ban berbeda.`)}});
 const nw=V.live();nw.slice(0,3).forEach((o,i)=>{const j=pre.indexOf(o);if(j>i&&!V.sc)ev.push(`L${le} 🔥 ${o.d.n} naik P${j+1}→P${i+1}`)});if(nw[0]&&nw[0]!==pre[0]&&!pre[0].x)ev.push(`L${le} 👑 ${nw[0].d.n} merebut posisi pemimpin`);
 V.snap.push(A.map(o=>({t0:o.t0,x:o.x,w:o.w,ps:o.ps,cp:o.cp})));V.fl.push({sc:V.sc>0,wn:V.wn})}
-function lvPos(){const V=LV,k=Math.max(0,Math.min(V.snap.length-2,Math.floor(V.t/V.n))),f=Math.min(1,(V.t-k*V.n)/V.n),a=V.snap[k],b=V.snap[k+1];
+function lvPos(){const V=LV,k=Math.max(0,Math.min(V.snap.length-2,Math.floor(V.t/V.n))),f=Math.min(1,(V.t-k*V.n)/V.n),a=V.snap[k],b=V.snap[k+1]||a;
 const R=V.A.map((o,i)=>({o,i,t0:a[i].t0+f*(b[i].t0-a[i].t0),out:!!(o.x&&V.t>=o.lp),w:a[i].w+f*(b[i].w-a[i].w),ps:f>.5?b[i].ps:a[i].ps,cp:(f>.5?b[i]:a[i]).cp})),run=R.filter(r=>!r.out),t0=Math.min(...run.map(r=>r.t0));
 run.forEach(r=>{r.gap=r.t0-t0;r.pr=V.t-r.gap/V.lb});run.sort((x,y)=>y.pr-x.pr);return[...run,...R.filter(r=>r.out).sort((x,y)=>y.o.lp-x.o.lp)]}
 function lvLoop(ts){const V=LV;if(!V||V.stop)return;const dt=V.last?Math.min(ts-V.last,100):0;V.last=ts;if(!V.pause&&!V.done)V.t+=dt/4000*V.sp;
