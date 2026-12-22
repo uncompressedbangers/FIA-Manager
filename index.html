@@ -787,9 +787,9 @@ if(ts-Q.hud>200||Q.ph=='fin'&&!Q.shown){Q.hud=ts;if(Q.ph=='fin')Q.shown=1;qHud(Q
 function qHud(Q){const V=Q.V,sn=o=>o.d.n.split(' ').slice(-1)[0],si=Math.min(Q.si,2),d=Q.defs[si],rem=Math.max(0,Q.dur-Q.t),clk=Math.floor(rem/60)+':'+String(Math.floor(rem%60)).padStart(2,'0'),now=performance.now();
 $('#lqt').innerHTML=`<b>${V.spr?'Kualifikasi Sprint ⚡':'Kualifikasi'} · GP ${V.C[0]}</b> · <b style="color:#e10600">${d[0]}</b> · ${Q.ph=='run'?(rem>0?'⏱ '+clk:'🏁 Bendera finish'):Q.ph=='brk'?'Jeda':'Selesai'} · ${V.wn?'🌧️ Basah':'☀️ Kering'}${Q.msg&&now<Q.msg.t?` <span style="background:#a933e6;color:#fff;padding:3px 10px;border-radius:6px;font-weight:700">${Q.msg.s}</span>`:''}<span style="margin-left:auto">${[1,2,4,12,24].map(x=>`<button class="${Q.sp==x?'p':''}" onpointerdown="QL.sp=${x}">x${x}</button>`).join('')}<button onpointerdown="QL.pause=!QL.pause">${Q.pause?'▶':'⏸'}</button><button onpointerdown="qSkip()">⏭ Lewati</button></span>`;
 const R=qRank(Q),keep=d[2],lead=R[0]&&R[0].best,W='<u class="sx sw">—</u>',cell=(c,k)=>{const a=[...c.at].reverse().find(x=>x.s<=Q.t);if(!a)return W;const el=Q.t-a.s,T=a.T,ce=[T[0],T[0]+T[1],a.tot];if(k>=(a.cr?a.cs:3)||el<ce[k])return W;const t=T[k],cl=t<=Q.sb[k]+1e-9?'sp':t<=c.pb[k]+1e-9?'sg':'sy';return`<u class="sx ${cl}">${t.toFixed(2)}</u>`},
-row=(c,i)=>`<div class="lqr${c.o.m?' me':''}${keep&&i==keep-1?' cut':''}"><span>${i+1}</span>${dot(c.o.t.n)}<b>${sn(c.o)}${c.cr?' 💥':''}</b>${cell(c,0)}${cell(c,1)}${cell(c,2)}<span>${c.best==null?'—':qFmt(c.best)}</span><span>${c.best==null||c===R[0]?'':'+'+(c.best-lead).toFixed(3)}</span></div>`,
+row=(c,i)=>`<div data-i="${c.i}" class="lqr${c.o.m?' me':''}${keep&&i==keep-1?' cut':''}"><span>${i+1}</span>${dot(c.o.t.n)}<b>${sn(c.o)}${c.cr?' 💥':''}</b>${cell(c,0)}${cell(c,1)}${cell(c,2)}<span>${c.best==null?'—':qFmt(c.best)}</span><span>${c.best==null||c===R[0]?'':'+'+(c.best-lead).toFixed(3)}</span></div>`,
 off=Q.ph=='fin'?Q.fgrid.slice(Q.grid.length):Q.elim,base0=Q.ph=='fin'?Q.grid.length:Q.A.length-Q.elim.length;
-$('#lqs').innerHTML=`<div class=lqr style="color:#8a94a6"><span>Pos</span><span></span><span>Pembalap</span><span class=sxh>S1</span><span class=sxh>S2</span><span class=sxh>S3</span><span>Best</span><span>Gap</span></div>`+R.map(row).join('')+off.map((o,i)=>`<div class="lqr dim${o.m?' me':''}"><span>${base0+i+1}</span>${dot(o.t.n)}<b>${sn(o)}</b><span style="grid-column:span 5;color:#9aa3b2">tersingkir</span></div>`).join('');
+$('#lqs').innerHTML=`<div class=lqr style="color:#8a94a6"><span>Pos</span><span></span><span>Pembalap</span><span class=sxh>S1</span><span class=sxh>S2</span><span class=sxh>S3</span><span>Best</span><span>Gap</span></div>`+R.map(row).join('')+off.map((o,i)=>`<div data-i="${Q.A.indexOf(o)}" class="lqr dim${o.m?' me':''}"><span>${base0+i+1}</span>${dot(o.t.n)}<b>${sn(o)}</b><span style="grid-column:span 5;color:#9aa3b2">tersingkir</span></div>`).join('');
 $('#lqev').innerHTML=Q.evl.slice(-6).map(e=>`<div>${e}</div>`).join('');
 const pl=Q.grid[0]&&Q.cars.find(c=>c.o===Q.grid[0]);$('#lqb').innerHTML=Q.ph=='fin'?`<div class=lqp><b style="font-size:16px">🥇 ${V.spr?'Pole Sprint':'Pole'}: ${Q.grid[0].d.n} (${Q.grid[0].t.n}) ${pl&&pl.best!=null?qFmt(pl.best):''}</b><div class=mu>Grid: ${Q.fgrid.slice(0,10).map((o,i)=>`${i+1}.${sn(o)}`).join(' · ')}</div><button class=p onpointerdown="qStart()">▶ ${V.spr?'Mulai Sprint':'Mulai balapan'}</button></div>`:`<div class=lqp><span class=mu>Mobil tim Anda ditandai oranye · garis merah = batas tersingkir</span></div>`}
 function qSkip(){const Q=window.QL;Q.sp=1e5}
@@ -846,7 +846,7 @@ while(X.nd[i]<cnt){const q=X.nd[i]++,l=Math.floor(q/3)+1,k=q%3;if(l>V.ns*n)break
 if(k==2){const T=lt(i,l).reduce((a,b)=>a+b,0);if(T<X.fl-1e-6){X.fl=T;X.fm=i;if(l>=2){const o=A[i],m=`L${l} 🟣 FASTEST LAP: ${o.d.n} (${o.t.n}) ${fmt(T)}`;V.ev.push(m);X.msg={t:performance.now()+5000,s:`🟣 Fastest lap · ${o.d.n} · ${fmt(T)}`}}}}}})}
 function lvHud(R){lvSec(R);const V=LV,tot=V.ns*V.n,lap=Math.min(tot,Math.floor(V.t)+1),fl=V.fl[Math.min(V.fl.length-1,Math.floor(V.t/V.n))]||{},grip=fl.wn?38:Math.min(100,45+lap),cmp=r=>r.cp||'M',cc=Object.fromEntries(Object.keys(CP).map(k=>[k,CP[k].c])),sn=o=>o.d.n.split(' ').slice(-1)[0];
 $('#lvt').innerHTML=`<b>${V.C[1]} ${V.spr?'SPRINT':'GP'} ${V.C[0]}</b> · LAP ${lap}/${tot} · ${fl.wn?'🌧️ Basah':'☀️ Kering'} · Grip ${grip}%${fl.sc?' · <span style="color:#ffb703">🚨 SAFETY CAR</span>':''}${V.sx&&V.sx.msg&&performance.now()<V.sx.msg.t?` <span style="background:#a933e6;color:#fff;padding:3px 10px;border-radius:6px;font-weight:700">${V.sx.msg.s}</span>`:''}<span style="margin-left:auto">${[1,2,4,12,24].map(x=>`<button class="${V.sp==x?'p':''}" onpointerdown="LV.sp=${x}">x${x}</button>`).join('')}<button onpointerdown="LV.pause=!LV.pause">${V.pause?'▶':'⏸'}</button><button onpointerdown="lvSkip()">⏭ Selesai</button></span>`;
-$('#lvs').innerHTML=`<div class=lvr style="color:#8a94a6"><span>Pos</span><span></span><span>Pembalap</span><span>Ban/aus</span><span>Stop</span><span>Gap</span></div>`+R.map((r,i)=>`<div class="lvr${r.o.m?' me':''}"><span>${r.out?'×':i+1}</span>${dot(r.o.t.n)}<b>${sn(r.o)}${V.sx&&V.sx.fm==r.i?' <span style="color:#a933e6;font-size:10px">FL</span>':''}</b><span style="display:flex;align-items:center;gap:3px"><i style="background:${cc[cmp(r)]};color:${CP[cmp(r)].tx}">${cmp(r)}</i><small style="color:${r.w>70?'#e5484d':'inherit'}">${Math.round(r.w)}%</small></span><span>${r.ps}</span><span>${r.out?'OUT':i?(Math.floor(r.gap/V.lb)>0?'+'+Math.floor(r.gap/V.lb)+'L':'+'+r.gap.toFixed(1)):'—'}</span></div>`).join('');
+$('#lvs').innerHTML=`<div class=lvr style="color:#8a94a6"><span>Pos</span><span></span><span>Pembalap</span><span>Ban/aus</span><span>Stop</span><span>Gap</span></div>`+R.map((r,i)=>`<div data-i="${r.i}" class="lvr${r.o.m?' me':''}"><span>${r.out?'×':i+1}</span>${dot(r.o.t.n)}<b>${sn(r.o)}${V.sx&&V.sx.fm==r.i?' <span style="color:#a933e6;font-size:10px">FL</span>':''}</b><span style="display:flex;align-items:center;gap:3px"><i style="background:${cc[cmp(r)]};color:${CP[cmp(r)].tx}">${cmp(r)}</i><small style="color:${r.w>70?'#e5484d':'inherit'}">${Math.round(r.w)}%</small></span><span>${r.ps}</span><span>${r.out?'OUT':i?(Math.floor(r.gap/V.lb)>0?'+'+Math.floor(r.gap/V.lb)+'L':'+'+r.gap.toFixed(1)):'—'}</span></div>`).join('');
 $('#lvb').innerHTML=(V.A.some(o=>o.m)?`<div class=lvp style="border-color:#a933e6">${V.wn?'':(()=>{const n=V.A.filter(o=>o.m&&!o.x&&(r=>r&&r.k!=o.pk)(lvRec(o))).length;return `<button class="${n?'p':''}" onpointerdown="lvApplyAll()">⭐ Terapkan saran ke semua pembalap${n?' ('+n+')':' ✅'}</button> `})()}${toBtns(1)}${S.to?` <span class=mu>menunggu posisi yang pas...</span>`:''}</div>`:'')+R.map((r,i)=>({r,i})).filter(x=>x.r.o.m).map(x=>{const r=x.r,o=r.o,ix=V.A.indexOf(o);return `<div class=lvp><div><b style="font-size:18px">${r.out?'OUT':'P'+(x.i+1)}</b> ${o.d.f} ${o.d.n}</div><div style="color:#8a94a6">Ban ${CP[cmp(r)].n} aus ${Math.round(r.w)}% · Dipakai ${[...new Set(o.us.split(''))].join('/')}${!V.spr&&!V.wn&&new Set(o.us.split('').filter(c=>'SMH'.includes(c))).size<2?' · ⚖️ wajib 2 kompon':''} · Pit ${r.ps} · 🔋 Overtake ${Math.round(o.bat==null?70:o.bat)}% · 🌀 Active Aero ${aaB(o,V.w)>=0?'+':''}${aaB(o,V.w).toFixed(2)}${r.out?'':' · gap '+(x.i?'+'+r.gap.toFixed(1):'—')}</div><div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center"><span class=mu>Strategi pit:</span>${V.wn?'<span class=mu>Trek basah: ban &amp; pit diatur otomatis</span>':Object.keys(STRT).map(k=>`<button class="${o.pk==k?'p':''}" onpointerdown="lvStrat(${ix},'${k}')">${stBar(k)} ${STRT[k].n}${(()=>{const r=lvRec(o);return r&&r.k==k?' ⭐':''})()}</button>`).join('')}${(()=>{const r=lvRec(o);return r?`<span class=mu>${o.pk==r.k?'✅ strategimu sudah sesuai saran':'⚠️ beda dari saran'}</span>`:''})()}${o.plan&&o.pi<o.plan.at.length?`<span class=mu>Pit otomatis: lap ${o.plan.at.slice(o.pi).map(a=>a*V.n+1).join(', ')}</span>`:''}</div>${(()=>{const r=lvRec(o);return r?`<div class=mu style="margin-top:3px">💡 Saran: <b>${STRT[r.k].n}</b> — ${r.why}</div>`:''})()}<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center"><span class=mu>${V.s==0&&V.pause?'Ban start (ubah manual):':'Ganti ban pit berikutnya (opsional):'}</span>${Object.keys(CP).map(c=>{const sel=(V.s==0&&V.pause?o.cp:o.nx)==c,pj=Math.min(100,Math.round(lvWR(o,c)*Math.max(0,V.ns-1-V.s)));return `<button class="${sel?'p':''}" style="border-bottom:4px solid ${CP[c].c}" onpointerdown="lvTyre(${ix},'${c}')">${CP[c].n} (${CP[c].k})<small style="opacity:.7"> ~${pj}%</small></button>`}).join('')}</div><div style="margin-top:4px"><button onpointerdown="lvPit(${ix})">${o.pn?'✓ Pit dipesan'+(o.nx?' → '+CP[o.nx].n:''):'🔧 Pit'}</button>${['Agresif','Seimbang','Hemat'].map((nm,j)=>`<button class="${o.sg==j?'p':''}" onpointerdown="LV.A[${ix}].sg=${j}">${nm}</button>`).join('')}</div></div>`}).join('')||'<div class=lvp>👁️ Mode penonton: semua tim dikendalikan AI.</div>';
 $('#lvev').innerHTML=V.ev.filter(e=>{const m=/^L(\d+)/.exec(e);return !m||+m[1]<=lap}).slice(-6).map(e=>`<div>${e}</div>`).join('')}
 function lvApplyAll(){const V=LV;if(!V||V.wn)return;V.A.forEach((o,i)=>{if(!o.m||o.x)return;const r=lvRec(o);if(r&&r.k!=o.pk)lvStrat(i,r.k)})}
@@ -1829,4 +1829,64 @@ const _home0=VIEW.home;VIEW.home=()=>{let b='';try{if(S.rd==0){const n=linSug().
 const _live0=live;live=function(){try{if(S&&S.rd==0&&S.lsq!=S.year){S.lsq=S.year;save();const n=linSug().length;if(n){modal(`<h3>🧩 Sebelum balapan pertama musim ${S.year}</h3><p>Ada <b>${n} saran</b> penggantian pembalap di tim F1 (skor performa pembalap terlemah tiap tim vs kandidat yang lebih baik). Mau dicek dulu?</p><button class=p onclick="closeM();tab='lin';render()">🧩 Buka Susunan</button> <button onclick="closeM();live()">Lanjut ke Kualifikasi</button>`);return}}}catch(e){}return _live0()};
 
 render();
-</script></body></html>
+</script><style>
+.cam{position:absolute;top:8px;right:8px;display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 16px)}
+.cam select,.cam button{background:#232731;color:#eee;border:1px solid #3a404d;border-radius:8px;padding:6px 10px;font:inherit;width:auto;margin:0}
+.cam select{max-width:190px}.cam span{min-width:38px;text-align:center}
+#lvsvg,#lqsvg{touch-action:none;cursor:grab}
+#lvg>g>*,#lqg>g>*{transform:scale(var(--dk,1))}
+#lvg>g,#lqg>g,.lvr[data-i],.lqr[data-i]{cursor:pointer}
+#lvg>g.fw>circle,#lqg>g.fw>circle{stroke:#fff!important;stroke-width:4!important}
+.lvr.fw,.lqr.fw{outline:1px solid #fff;outline-offset:-1px}
+</style>
+<script>
+/* Kamera: zoom, geser, dan ikuti pembalap (balapan & kualifikasi) */
+(()=>{
+let F=-1;const Z={lv:null,lq:null},MIN=1,MAX=8;
+const state=()=>({z:1,x:400,y:250,ox:0,oy:0,pts:new Map(),moved:0});
+const run=k=>k=='lv'?window.LV||(typeof LV!='undefined'?LV:null):window.QL;
+function follow(k,i){const c=Z[k];if(!c)return;F=i;if(i<0){c.ox=c.oy=0;return}
+ if(c.z<2)c.z=3;const p=pos(k,i);if(p){c.ox=c.x-p.x;c.oy=c.y-p.y}}
+function pos(k,i){const e=document.getElementById((k=='lv'?'lc':'qc')+i);if(!e||e.style.display=='none')return null;
+ const m=/translate\(([-\d.]+),([-\d.]+)\)/.exec(e.getAttribute('transform')||'');return m?{x:+m[1],y:+m[2]}:null}
+function toSvg(svg,x,y){return new DOMPoint(x,y).matrixTransform(svg.getScreenCTM().inverse())}
+function apply(k){const c=Z[k],s=c.svg,w=800/c.z,h=500/c.z;
+ c.x=Math.max(0,Math.min(800,c.x));c.y=Math.max(0,Math.min(500,c.y));
+ s.setAttribute('viewBox',`${c.x-w/2} ${c.y-h/2} ${w} ${h}`);s.style.setProperty('--dk',Math.pow(c.z,-.65))}
+/* zoom dengan titik (px,py) tetap di tempat, kecuali sedang mengikuti */
+function zoom(k,f,px,py){const c=Z[k],z=Math.max(MIN,Math.min(MAX,c.z*f));
+ if(F<0){if(px!=null){const p=toSvg(c.svg,px,py);c.x=p.x+(c.x-p.x)*c.z/z;c.y=p.y+(c.y-p.y)*c.z/z}if(z==1){c.x=400;c.y=250}}
+ c.z=z;apply(k)}
+function reset(k){const c=Z[k];F=-1;c.z=1;c.x=400;c.y=250;c.ox=c.oy=0;apply(k)}
+function setup(k,svg){const old=Z[k],c=Z[k]=state();c.svg=svg;if(k=='lq'&&!old)F=-1;if(k=='lq'&&old&&old.svg!==svg)F=-1;
+ const bar=document.createElement('div');bar.className='cam';
+ bar.innerHTML='<select aria-label="Kamera ikuti pembalap"></select><button data-a="out" aria-label="Perkecil">−</button><span></span><button data-a="in" aria-label="Perbesar">+</button><button data-a="all">Seluruh trek</button>';
+ svg.parentNode.appendChild(bar);c.bar=bar;c.sel=bar.querySelector('select');
+ c.sel.onchange=()=>{follow(k,+c.sel.value);c.sel.blur()};
+ bar.onclick=e=>{const a=e.target.dataset.a;if(a=='in')zoom(k,1.4);if(a=='out')zoom(k,1/1.4);if(a=='all')reset(k)};
+ svg.addEventListener('wheel',e=>{e.preventDefault();zoom(k,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX,e.clientY)},{passive:false});
+ svg.addEventListener('pointerdown',e=>{const g=e.target.closest('#lvg>g,#lqg>g');c.hit=g?+g.id.slice(2):-1;c.moved=0;c.pts.set(e.pointerId,[e.clientX,e.clientY]);svg.setPointerCapture(e.pointerId)});
+ svg.addEventListener('pointermove',e=>{const a=c.pts.get(e.pointerId);if(!a)return;const b=[e.clientX,e.clientY];
+  if(c.pts.size==2){const o=[...c.pts].find(x=>x[0]!=e.pointerId)[1],d0=Math.hypot(a[0]-o[0],a[1]-o[1]),d1=Math.hypot(b[0]-o[0],b[1]-o[1]);c.moved=9;if(d0)zoom(k,d1/d0,(b[0]+o[0])/2,(b[1]+o[1])/2)}
+  else{c.moved+=Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1]);if(c.moved>6){F=-1;const p=toSvg(svg,a[0],a[1]),q=toSvg(svg,b[0],b[1]);c.x-=q.x-p.x;c.y-=q.y-p.y;apply(k)}}
+  c.pts.set(e.pointerId,b)});
+ const up=e=>{if(!c.pts.delete(e.pointerId))return;if(e.type=='pointerup'&&c.moved<=6&&c.hit>=0)follow(k,c.hit)};
+ svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);apply(k)}
+/* klik baris klasemen untuk mengikuti */
+document.addEventListener('pointerdown',e=>{const r=e.target.closest('.lvr[data-i],.lqr[data-i]');if(r)follow(r.classList.contains('lvr')?'lv':'lq',+r.dataset.i)});
+let last=0;
+function tick(ts){const dt=Math.min(ts-last,100);last=ts;
+ for(const k of ['lv','lq']){const svg=document.getElementById(k+'svg'),V=run(k);if(!svg||!svg.getClientRects().length||!V)continue;
+  if(!Z[k]||Z[k].svg!==svg)setup(k,svg);const c=Z[k],A=V.A;
+  const n=A.map(o=>o.d.n).join('|');
+  if(c.names!=n){c.names=n;c.sel.innerHTML='<option value="-1">🎥 Kamera bebas</option>'+A.map((o,i)=>[o,i]).sort((a,b)=>!!b[0].m-!!a[0].m||a[0].d.n.localeCompare(b[0].d.n)).map(([o,i])=>`<option value="${i}">${o.m?'★ ':''}${o.d.n}</option>`).join('')}
+  if(document.activeElement!==c.sel)c.sel.value=F;
+  c.bar.querySelector('span').textContent=c.z.toFixed(1)+'×';
+  if(F>=0){const p=pos(k,F),d=Math.exp(-dt/150);c.ox*=d;c.oy*=d;if(p){c.x=p.x+c.ox;c.y=p.y+c.oy}}
+  apply(k);
+  svg.querySelectorAll('g[id^="'+(k=='lv'?'lc':'qc')+'"]').forEach(g=>{const on=+g.id.slice(2)==F;g.classList.toggle('fw',on);if(on&&g.nextSibling)g.parentNode.appendChild(g)});
+  document.querySelectorAll('.'+k+'r[data-i]').forEach(r=>r.classList.toggle('fw',+r.dataset.i==F))}
+ requestAnimationFrame(tick)}
+requestAnimationFrame(tick)})();
+</script>
+</body></html>
