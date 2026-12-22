@@ -1504,8 +1504,28 @@ function kar(){
 <div class=cd><h3>🔄 Pindah tim</h3><div class=mu style="margin-bottom:6px">Kamu bisa pindah kapan saja. Sponsor &amp; proyek R&amp;D tim lama hilang, board mulai dari tingkat kepercayaan baru (tergantung reputasimu dibanding kekuatan mobil), dan akademi mengikuti tim baru. Semua tercatat di riwayat karier.</div>${carGrid('pindah')}</div>`;
 }
 
+/* ===== JARINGAN PABRIKAN: tim F1 <-> program WEC / IMSA milik merek yang sama =====
+   Efek: kemenangan tim saudara memberi data riset (mobil musim depan), sedikit keandalan,
+   dan (untuk timmu) fans, reputasi & kepuasan sponsor. Pembalap akademi bisa dititipkan ke tim saudara. */
+const FLINK={'Scuderia Ferrari':['Ferrari'],'Mercedes':['Mercedes-AMG','Mercedes'],'McLaren':['McLaren'],'Aston Martin':['Aston Martin'],'Alpine':['Alpine'],'Cadillac':['Cadillac'],'Audi':['Audi'],'Haas':['Toyota','Lexus'],'Red Bull Racing':['Ford']};
+const FLNAME={'Haas':'Toyota (TGR Haas)','Red Bull Racing':'Ford (Red Bull Ford)'};
+function linkOf(t){const mk=FLINK[t.n]||[],o=[];if(!mk.length||!S)return o;
+ [['wc',WCN],['im',IMN]].forEach(([s,N])=>{const I=S[s];if(!I||!I.C)return;Object.keys(I.C).forEach(k=>I.C[k].forEach(e=>{if(!mk.includes(e.mk))return;
+  const works=mk.some(m=>e.n.indexOf(m=='Mercedes-AMG'?'Mercedes':m)>=0)||/Haas|Toyota Racing|Ford Racing/.test(e.n);o.push({s,k,e,cls:N[k]||k,w:works?1:.5,works})}))});return o}
+function linkTick(){if(!S||!T.length)return;T.forEach(t=>{const L=linkOf(t);if(!L.length)return;const wins=L.reduce((a,o)=>a+o.e.w*o.w,0),prev=t.lkw==null?wins:t.lkw,d=Math.max(0,wins-prev);t.lkw=wins;
+ t.nx=+((t.nx||0)+.004*L.reduce((a,o)=>a+o.w,0)).toFixed(3);
+ if(d>0){const lm=S.rd==WCR[3][0]&&L.some(o=>o.s=='wc'),g=+(d*.12*(lm?2:1)).toFixed(2);t.nx=+((t.nx||0)+g).toFixed(3);t.car.rel=Math.min(99,t.car.rel+Math.min(.3,d*.08));
+  if(isMine(t)){S.fan=cl(S.fan+d*1.5);S.rep=cl(S.rep+d*.4);S.sp.forEach(x=>x.sat=cl(x.sat+d*2));log(`🔗 Tim saudara ${t.n} menang di endurance (${d>=1?Math.round(d):'sebagian'} kemenangan). Data dibagi ke pabrik F1: riset mobil musim depan +${g}, fans naik.`)}}})}
+function linkPlace(s,k,no,n){const o=endCands(s).find(x=>x.d.n==n);if(!o)return;(S.endur=S.endur||[]).push({n:o.d.n,c:o.d.c,pace:Math.round(o.d.pace),from:o.from,s,k,no});endSync();log(`🔗 ${o.d.n} dititipkan ${P.n} ke ${endName(s)} ${endLbl(s,k)} #${no}`);save();render()}
+function linkCard(t){if(!t||!S)return'';if(!S.wc)wcInit();if(!S.im)imInit();const L=linkOf(t),mk=(FLNAME[t.n]||(FLINK[t.n]||[])[0]||'');
+ if(!mk)return `<div class=cd><h3>🔗 Jaringan pabrikan</h3><span class=mu>${t.n} tidak punya program resmi di WEC/IMSA.</span></div>`;
+ const own=isMine(t),an=ACN[t.n],tot=L.reduce((a,o)=>a+o.e.w,0);
+ const rows=L.sort((a,b)=>b.w-a.w||b.e.pts-a.e.pts).map(o=>{const here=(S.endur||[]).filter(r=>r.s==o.s&&r.k==o.k&&r.no==o.e.no).length,c=own&&an?endCands(o.s).filter(x=>x.d.acad==an).slice(0,3):[];
+  return `<tr><td>${o.s=='wc'?'WEC':'IMSA'} ${o.cls}</td><td>#${o.e.no} ${o.e.n}${o.works?' ★':''}</td><td class=mu>${o.e.d.map(d=>d.n).join(', ')}</td><td>${o.e.pts} poin</td><td>🏆${o.e.w}</td>${own&&c.length&&!here?`<td>${c.map(x=>`<button onclick="linkPlace('${o.s}','${o.k}','${o.e.no}','${wq(x.d.n)}')">+ ${x.d.n}</button>`).join(' ')}</td>`:'<td></td>'}</tr>`}).join('');
+ return `<div class=cd><h3>🔗 Jaringan pabrikan: ${mk}</h3><div class=mu>Program endurance semerek dengan ${t.n}. ★ = tim pabrikan (bobot penuh), lainnya tim pelanggan (setengah). Kemenangan mereka menambah riset mobil F1 musim depan, sedikit keandalan${own?', fans, reputasi, dan kepuasan sponsor':''}.${own&&an?` Tombol + menitipkan anggota ${an} ke tim saudara.`:''}</div>${L.length?`<div style="overflow:auto"><table>${rows}</table></div><div class=mu>Total kemenangan tahun ini: <b>${tot}</b> · bonus riset mobil musim depan terkumpul: <b>+${Math.min(3,t.nx||0).toFixed(1)}</b></div>`:'<span class=mu>Belum ada entri program ini di grid musim ini.</span>'}</div>`}
 const TABS=[['home','🏠','Home'],['kar','👔','Karier'],['drv','🏎️','Pembalap'],['car','🔧','R&D'],['stf','👥','Staf'],'GO',['rel','🤝','Relasi'],['spn','💼','Sponsor'],['acd','🎓','Akademi'],['jun','🏁','Junior'],['f1a','👩‍🏎️','F1 Academy'],['prm','⬆️','Promosi'],['bnd','⚖️','Banding'],['upg','🏎️','Upgrade'],['fpx','🧪','Sesi'],['ktr','📝','Kontrak'],['trf','🔄','Transfer'],['lin','🧩','Susunan'],['src','🔍','Cari'],['std','📊','Klasemen'],['cal','📅','Kalender'],['awd','🏆','Award'],['edt','✏️','Edit']];
 const VIEW={home,kar,drv,car,stf,rel,spn,acd,jun,fe,imsa,wec,f1a:fa,prm,bnd,upg,fpx,ktr,trf,lin,src,std,cal,awd,edt};
+VIEW.home=(h=>()=>h()+linkCard(P))(VIEW.home);VIEW.car=(h=>()=>h()+linkCard(P))(VIEW.car);VIEW.upg=(h=>()=>h()+linkCard(T[S.ut??T.indexOf(P)]))(VIEW.upg);
 VIEW.imsa=()=>endCard('im')+recCard('im')+imsa();VIEW.wec=()=>endCard('wc')+recCard('wc')+wec();VIEW.f1a=()=>f3Card()+fa();VIEW.prm=()=>retCard()+f2LimCard()+prm()+f3Card();
 function render(){if(!S){pick();return}try{carInit()}catch(e){}myApply();faFix();fixSal();S.pm='manual';const sc=[...document.querySelectorAll('.pn,#main')].map(e=>e.scrollTop);setTimeout(()=>document.querySelectorAll('.pn,#main').forEach((e,i)=>e.scrollTop=sc[i]||0),0);
  $('#app').innerHTML=`<div id=main><div class=pn>${left()}</div><div class=pn><div style="text-align:right"><button onclick="kbHelp()" title="Daftar shortcut (tekan ?)">⌨️ Shortcut</button> <button onclick="slotsModal()">💾 Save / Load</button> <button class="${S.ed?'p':''}" onclick="S.ed=!S.ed;render()">✏️ Mode Edit: ${S.ed?'ON':'OFF'}</button></div>${VIEW[tab]()}</div><div class=pn><h3>📰 Berita</h3>${S.log.map(l=>`<div class=lg>${l}</div>`).join('')}</div></div><div id=nav>${TABS.filter(t=>!S.spec?(t[0]!='jun'&&t[0]!='f1a'):(t=='GO'||'home std cal jun fe src awd edt fpx'.split(' ').includes(t[0]))).map(t=>t=='GO'?`<button id=go onclick=raceMenu()>RACE ▶</button>`:`<button class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';render()"><span>${t[1]}</span>${t[2]}</button>`).join('')}</div>`}
@@ -1582,7 +1602,7 @@ function post(best,mine,R){try{carRace(mine)}catch(e){}let inc=budOf(P)/24;S.cc=
  const rank=[...T].sort((a,b)=>cav(b)-cav(a)).indexOf(P)+1,dl=cl((rank*2-1-best)*.3,-4,4);S.board=cl(S.board+dl-(P.cash<0?3:0));S.rep=cl(S.rep+dl*.3);S.fan=cl(S.fan+dl*.5);
  mine.forEach(o=>{o.d.mor=cl(o.d.mor+(dl>0?3:-3));o.d.rel=cl(o.d.rel+(dl>0?1:0));o.d.en=cl(o.d.en+30)});S.tr={};S.tk={};
  devTick();
- simLS();simFE();endSync();endRecAuto();simIM();simWC();simFA();rbSwap();rsvTick();T.forEach(t=>{t.fpb=null});S.fp=null;illTick(S.rd>=23);try{autoDev()}catch(e){}S.rd++;if(S.rd>=24)EOS=endSeason()}
+ simLS();simFE();endSync();endRecAuto();simIM();simWC();linkTick();simFA();rbSwap();rsvTick();T.forEach(t=>{t.fpb=null});S.fp=null;illTick(S.rd>=23);try{autoDev()}catch(e){}S.rd++;if(S.rd>=24)EOS=endSeason()}
 /* ===== PENINGKATAN SKILL OTOMATIS (semua pembalap, termasuk milikmu) — jalan tiap selesai balapan ===== */
 function autoDev(){if(!S||S.noAD||S.qd)return;let n=0;const seen=new Set();
  [...allD(),...(S.ill||[]).map(r=>r.orig).filter(Boolean)].forEach(d=>{if(!d||seen.has(d))return;seen.add(d);
