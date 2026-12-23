@@ -123,11 +123,11 @@ function carNorm(){const L=T;if(!L.length)return;const m=L.reduce((a,t)=>a+cav(t
 /* ===== F2 REALISTIS: kualifikasi, Sprint (grid terbalik 10 besar) + Feature (pit wajib), cuaca, ban, SC, DNF, kontak ===== */
 let JRK='F2';const JFM={F2:{sp:{ns:8,rv:10,pts:[10,8,6,5,4,3,2,1]},fe:{ns:12,pit:1},fl:1},F3:{sp:{ns:7,rv:12,pts:[10,9,8,7,6,5,4,3,2,1]},fe:{ns:9,pit:0},fl:0},FRE:{two:1,ns:7,fl:1,ocm:1.2,er:1.15},F4:{three:1,ns:6,fl:1,ocm:1.3,er:1.3},KRT:{krt:1,ns:6,fl:0,ocm:.4,qs:2.4,eo:{nosc:1,wr:0,ct:2.2,er:1.3,rm:.3,nz:1.4}}};
 const f2P=(d,t,wet,ql)=>{const ds=ql?(wet?d.pace*.45+d.cons*.1+d.tyre*.1+d.wet*.35:d.pace*.7+d.race*.05+d.cons*.1+d.tyre*.15):(wet?d.pace*.35+d.race*.1+d.cons*.1+d.tyre*.15+d.wet*.3:d.pace*.5+d.race*.15+d.cons*.15+d.tyre*.2);return t.k*.42+ds*.58+wkT(t)+wkD(d)*1.5+(d.fm||0)+rcH(d.n,JRK+CAL[Math.min(S.rd,23)][0])*.9};
-const f2Q=(A,qw,qs)=>{A.forEach(a=>{let q=f2P(a.d,a.t,qw,1)+g()*(qs||1.7);a.qn='';if(Math.random()<(100-a.d.cons)/100*.03*(qw?2:1)){q-=9;a.qn='kecelakaan'}else if(Math.random()<.025){q-=3.5;a.qn='lap dihapus'}a.q=q});return[...A].sort((x,y)=>y.q-x.q)};
+const f2Q=(A,qw,qs)=>{A.forEach(a=>{let q=f2P(a.d,a.t,qw,1)+g()*(qs||1.7);a.qn='';if(Math.random()<(100-a.d.cons)/100*.03*(qw?2:1)){q-=9;a.qn='kecelakaan';dmg(a.t,a.d,JRK)}else if(Math.random()<.025){q-=3.5;a.qn='lap dihapus'}a.q=q});return[...A].sort((x,y)=>y.q-x.q)};
 function f2Race(A,o){const n=3,ns=o.ns,ev=[],snaps=[];let wet=!!o.wet,sc=0,nsc=0,inc=0;
  A.forEach(a=>{a.x=0;a.w=0;a.ps=0;a.bl=99;a.why='';a.ed=0;a.pw=Math.round(ns*(.28+Math.random()*.38));a.rl=a.t.rl||cl(85+(a.t.k-(o.kb||80))*.25,70,95);a.la=0;a.sl=(o.sl||0)+ri(-1,1)});
  o.grid.forEach((a,i)=>{a.g=i+1;a.t0=i*.3});
- const live=()=>A.filter(a=>!a.x).sort((a,b)=>a.t0-b.t0),out=(a,s,why)=>{if(a.x)return;a.x=s+1;a.lp=s*n+ri(0,n-1);a.why=why;inc=1;ev.push(`L${a.lp+1} 💥 ${a.d.n} (${a.t.n}) berhenti: ${why}`)},bunch=()=>{const q=live(),t=q[0].t0;q.forEach((a,i)=>a.t0=t+i*.5)};
+ const live=()=>A.filter(a=>!a.x).sort((a,b)=>a.t0-b.t0),out=(a,s,why)=>{if(a.x)return;a.x=s+1;a.lp=s*n+ri(0,n-1);a.why=why;inc=1;ev.push(`L${a.lp+1} 💥 ${a.d.n} (${a.t.n}) berhenti: ${why}`+(/barrier|kontak|tabrak|kecelakaan/i.test(why)?dmg(a.t,a.d,JRK):''))},bunch=()=>{const q=live(),t=q[0].t0;q.forEach((a,i)=>a.t0=t+i*.5)};
  for(let s=0;s<ns;s++){const L=live(),pre=[...L],lap=s*n+1;inc=0;
   if(s==0)L.forEach(a=>{a.t0+=g()*.9-(a.d.race-80)*.03;if(Math.random()<.02){a.t0+=ri(3,6);ev.push(`${a.d.n} start buruk`)}});
   if(s==o.rs&&!wet){wet=true;ev.push(`L${lap} 🌧️ Hujan turun!`);L.forEach(a=>{if((o.pit||o.sl)&&Math.random()<.5+(a.t.k-70)/100+(a.d.wet-80)/200){a.t0+=18;a.w=0;a.ps++}else a.t0+=ri(4,10)})}
@@ -199,6 +199,16 @@ const CALS={F2:[[0,'Melbourne'],[3,'Sakhir'],[4,'Jeddah'],[7,'Monaco'],[8,'Barce
 const EX={F3:[],FRE:[],F4:[],KRT:[]};
 const mkLS=()=>JD.map(s=>({id:s[0],n:s[1],T:s[4].split('|').map((x,xi)=>{const q=x.split(':'),e=EX[s[0]]&&EX[s[0]][xi];return{n:q[0],k:s[2]+(s[0]=='FRE'?(TKD[q[0]]||0):ri(-6,6)),pts:0,d:q[1].split(',').concat(e?[e]:[]).map(n=>{const d=dv(n,'',s[3]+ri(0,3),s[2]+(DLT[n]||0));d.c=NAT[n]!==undefined?NAT[n]:NATS[ri(0,NATS.length-1)];if(s[0]=='F2'){d.sl0=0;d.g2=d.age>=20?1:0}else d.sl0=0;slSeed(d);return d})}})}));
 const cav=t=>(t.car.aero+t.car.pow+t.car.chas+t.car.rel)/4;
+/* ===== BIAYA KERUSAKAN akibat kecelakaan (semua seri & tim), dalam $M ===== */
+const DMGC={F1:1.2,F2:.15,F3:.08,FRE:.05,F4:.03,KRT:.005,F1A:.03,FA:.03,FE:.2,IM:.25,WC:.3};
+function dmg(t,d,sr){const base=DMGC[sr]??DMGC[String(sr).slice(0,2)]??.1,c=+(base*(.4+Math.random()*1.6)).toFixed(3),tx=c<1?'$'+Math.round(c*1000)+' rb':'$'+c.toFixed(2)+'M';
+if(!S.dmg||S.dmg.y!=S.year)S.dmg={y:S.year,T:{}};const k=sr+' · '+t.n,r=S.dmg.T[k]=S.dmg.T[k]||{c:0,n:0,me:0};r.c+=c;r.n++;
+let me=false;try{me=!S.spec&&(t===P||isMine(t))}catch(e){}
+if(me){r.me=1;P.cash-=c;if(sr=='F1')S.cc=(S.cc||0)+c;log(`🔧 Biaya kerusakan ${d.n} (${sr}): ${tx}`)}
+return ' · 🔧 '+tx}
+function dmgShow(){let e=document.getElementById('dmgp');if(e){e.remove();return}e=document.createElement('div');e.id='dmgp';e.style.cssText='position:fixed;right:12px;bottom:60px;z-index:99999;max-height:60vh;overflow:auto;background:#151a23;color:#fff;border:1px solid #444;border-radius:10px;padding:12px;font-size:13px';
+const A=S.dmg&&S.dmg.y==S.year?Object.entries(S.dmg.T).sort((a,b)=>b[1].c-a[1].c):[];
+e.innerHTML='<b>🔧 Biaya kerusakan '+S.year+'</b><table>'+(A.map(([k,v])=>`<tr><td>${v.me?'★ ':''}${k}</td><td>${v.n}x</td><td>$${v.c.toFixed(2)}M</td></tr>`).join('')||'<tr><td>Belum ada kecelakaan.</td></tr>')+'</table>';document.body.appendChild(e)}
 const log=t=>{S.log.unshift(`<b>${S.year} R${Math.min(S.rd+1,24)}</b> ${t}`);S.log=S.log.slice(0,40)};
 const save=()=>{if(window._bulk)return;try{localStorage.setItem('f1m',JSON.stringify({S,T,LS}))}catch(e){}};
 /* ===== SAVE / LOAD MANUAL (5 slot) — tersimpan di localStorage browser, terpisah dari autosave 'f1m' ===== */
@@ -353,7 +363,7 @@ const r=all.filter(o=>q=='@akademi'?o.d.ac:!q?(o.d.ac||HIST[o.d.n]):(o.d.n+' '+o
 return r.map(o=>{const d=o.d;return `<div class=cd style="border-left:5px solid ${tcol(o.l.split(' · ')[1]||'')}"><b>${d.f} ${d.c||''} <a href="#" onclick="dd('${d.n}');return false" style="color:inherit">${d.n}</a></b> ${d.ac?'🎓':''} <span class=mu>· ${o.l} · usia ${d.age}${d.acad?' · '+d.acad:''}</span><div class=mu>Pace ${Math.round(d.pace)} · Racecraft ${Math.round(d.race)} · Konsistensi ${Math.round(d.cons)} · Potensi ${d.pot}</div><div style="font-size:12px;margin-top:4px">📜 ${histTx(d.n)||'Belum ada catatan karier dunia nyata.'}</div>${d.w||d.pod||d.pl?`<div class=mu>Di game: 🏆${d.w} 🍾${d.pod} 🥇${d.pl} ⚡${d.fl}</div>`:''}${titles(d)?`<div class=mu>🏅 ${titles(d)}</div>`:''}</div>`}).join('')||'<span class=mu>Tidak ditemukan.</span>'}
 function simSprint(){if(!SPR.includes(S.rd)||S.spd==sprKey())return;S.spd=sprKey();const C=CAL[S.rd],w=W[C[2]],wet=Math.random()<C[3],A=[];
 T.forEach(t=>t.dr.forEach(d=>{const c=t.car;let ds=d.pace*.5+d.race*.15+d.cons*.15+d.tyre*.2;if(wet)ds=ds*.6+d.wet*.4;const b=(c.aero*w[0]+c.pow*w[1]+c.chas*w[2])*.5+ds*.5+(d.mor-70)*.04+wkF(d,t);A.push({d,t,b,q:b+g()*2})}));
-A.sort((a,b)=>b.q-a.q).forEach((o,i)=>{o.g=i+1;o.r=o.b-o.g*.25+g()*2.5;o.x=Math.random()<(100-o.t.car.rel)/100*.035+(100-o.d.race)/100*.004});
+A.sort((a,b)=>b.q-a.q).forEach((o,i)=>{o.g=i+1;o.r=o.b-o.g*.25+g()*2.5;const rn=Math.random(),pm=(100-o.t.car.rel)/100*.035;o.x=rn<pm+(100-o.d.race)/100*.004;if(o.x&&rn>=pm)dmg(o.t,o.d,'F1')});
 const F=A.filter(o=>!o.x).sort((a,b)=>b.r-a.r);F.forEach((o,i)=>{const p=SPTS[i]||0;o.d.pts+=p;o.t.pts+=p});
 log(`⚡ Sprint ${C[0]}: ${F[0].d.n} (${F[0].t.n}) menang.`);if(F[0].t===P&&!S.spec)S.aw.push(`${S.year}: ⚡ Kemenangan Sprint ${C[0]} (${F[0].d.n})`)}
 function run(q){simSprint();if(S.qd)eqDrv();illRoll();const C=CAL[S.rd],w=W[C[2]],n=6,ns=9,ev=[],ST={S:.8,D:.5,B:.4,P:.3}[C[2]],A=[];
@@ -370,10 +380,10 @@ for(let s=0;s<ns;s++){const lap=s*n+1,L=live(),pre=[...L],le=lap+n-1;let inc=0;a
   if(s>0&&s<ns-1&&o.ps<2&&(o.w>[55,65,75][o.sg]+ri(-8,8)||sc&&o.w>35&&Math.random()<.5)){o.ps++;const bad=Math.random()<.05;o.t0+=20-(o.t.fac.pit-1)*.7-(o.t.st[2].k-70)*.04+g()+(bad?8:0)-(sc?10:0);o.w=0;if(bad)ev.push(`L${lap} 🔧 Pit stop lambat: ${d.n} (${o.t.n})`)}
   const p=pc(o),wp=(o.w/100)**2*.35;o.t0+=n*((100-p)*.055+wp)+g()*.35*(sc?0:1);o.bl=Math.min(o.bl,(100-p)*.055+wp+Math.random()*.1);
   if(Math.random()<(100-o.t.car.rel-(((o.t.cu&&o.t.cu[o.si])||{}).rel||0))/100*.012){o.x=lap;inc=1;ev.push(`L${lap} 💥 ${d.n} berhenti: ${['kerusakan mesin','masalah hidrolik','girboks pecah','suspensi patah'][ri(0,3)]} (${o.t.n})`)}
-  else if(Math.random()<(100-d.cons)/100*.025){const ls=ri(4,12);o.t0+=ls;if(Math.random()<.15&&d.cons<85){o.x=lap;inc=1;ev.push(`L${lap} 💥 ${d.n} menabrak barrier sendirian!`)}else ev.push(`L${lap} 🌀 ${d.n} spin/lockup, rugi ${ls} detik`)}
+  else if(Math.random()<(100-d.cons)/100*.025){const ls=ri(4,12);o.t0+=ls;if(Math.random()<.15&&d.cons<85){o.x=lap;inc=1;ev.push(`L${lap} 💥 ${d.n} menabrak barrier sendirian!`+dmg(o.t,d,'F1'))}else ev.push(`L${lap} 🌀 ${d.n} spin/lockup, rugi ${ls} detik`)}
   else if(Math.random()<.012){o.t0+=8;ev.push(`L${lap} ⚠️ ${d.n} overheating, tenaga dikurangi`)}
   else if(Math.random()<.012){o.t0+=5;ev.push(`L${lap} 🟨 Penalti 5 detik untuk ${d.n} (batas trek)`)}});
- const Lv=live();for(let i=0;i<Lv.length-1;i++){const a=Lv[i],b=Lv[i+1];if(Math.random()<(s?.012:.05)*(100-b.d.race)/20){a.t0+=ri(4,14);b.t0+=ri(4,14);ev.push(`L${lap} 💢 Kontak ${b.d.n} dengan ${a.d.n}!`);if(Math.random()<.35){const l=b.d.race<a.d.race?b:a;l.x=lap;inc=1;ev.push(`   ${l.d.n} keluar dari balapan (kerusakan fatal).`)}}}
+ const Lv=live();for(let i=0;i<Lv.length-1;i++){const a=Lv[i],b=Lv[i+1];if(Math.random()<(s?.012:.05)*(100-b.d.race)/20){a.t0+=ri(4,14);b.t0+=ri(4,14);ev.push(`L${lap} 💢 Kontak ${b.d.n} dengan ${a.d.n}!`);if(Math.random()<.35){const l=b.d.race<a.d.race?b:a;l.x=lap;inc=1;ev.push(`   ${l.d.n} keluar dari balapan (kerusakan fatal).`+dmg(l.t,l.d,'F1'))}}}
  omPass(live(),lap,ev,sc);
  pre.forEach((b,i)=>{const a=pre[i-1];if(i&&!a.x&&!b.x&&b.t0<a.t0&&a.t0-b.t0<1.2&&!sc&&Math.random()<ST*(b.om?.5:1)*(1+(a.d.race-b.d.race)/100))b.t0=a.t0+.25});
  tOrd(live(),lap,ev,sc,s,ns,0);
@@ -809,7 +819,7 @@ function qRank(Q){return[...Q.cars].sort((a,b)=>(a.best==null)-(b.best==null)||(
 function qClose(Q){const R=qRank(Q),keep=Q.defs[Q.si][2];R.forEach((c,i)=>c.rk=i+1);
 if(keep){const el=R.slice(keep);Q.elim.unshift(...el.map(c=>c.o));Q.evl.push(`🏁 ${Q.defs[Q.si][0]} selesai. Tersingkir: ${el.map(c=>c.o.d.n.split(' ').slice(-1)[0]).join(', ')}`);Q.ph='brk';Q.brk=90}
 else{Q.grid=R.map(c=>c.o);Q.ph='fin';qDone(Q)}}
-function qDone(Q){const gr=Q.grid.concat(Q.elim),V=Q.V;gr.forEach((o,i)=>o.q=1000-i);Q.crash.forEach(x=>V.ev.push(`Q: ${x.c.o.d.n} (${x.c.o.t.n}) menabrak di ${Q.defs[x.s][0]}, tanpa waktu!`));Q.fgrid=gr;Q.fin=1}
+function qDone(Q){const gr=Q.grid.concat(Q.elim),V=Q.V;gr.forEach((o,i)=>o.q=1000-i);Q.crash.forEach(x=>V.ev.push(`Q: ${x.c.o.d.n} (${x.c.o.t.n}) menabrak di ${Q.defs[x.s][0]}, tanpa waktu!`+dmg(x.c.o.t,x.c.o.d,'F1')));Q.fgrid=gr;Q.fin=1}
 function qLoop(ts){const Q=window.QL;if(!Q||Q.stop)return;const dt=Q.last?Math.min(ts-Q.last,100):0;Q.last=ts;const ds=Q.pause?0:dt/1000*40*Q.sp;
 if(Q.ph=='run'){Q.t+=ds;qProc(Q);if(Q.t>=Q.end){Q.t=Q.end;qProc(Q);qClose(Q)}}
 else if(Q.ph=='brk'){Q.brk-=ds;if(Q.brk<=0)qNext(Q)}
@@ -847,10 +857,10 @@ const pl=o.plan&&!V.wn&&o.pi<o.plan.at.length?o.plan.at[o.pi]:-1;
 if(s>0&&s<ns-1&&((!V.spr&&o.ps<3&&(o.w>[78,84,90][o.sg]+ri(-6,6)||scOn&&o.w>40&&Math.random()<.5||pl>=0&&(s>=pl||scOn&&s>=pl-3)))||(!o.m&&lvPen(o)>=3&&o.ps<4)||(o.pn&&o.ps<4))){o.ps++;o.pn=0;const nc=o.nx||(pl>=0&&o.plan.c[o.pi+1])||lvAI(o,s);o.pi++;o.nx=null;o.cp=nc;o.us+=nc;const bad=Math.random()<.05;o.t0+=20-(o.t.fac.pit-1)*.7-(o.t.st[2].k-70)*.04+g()+(bad?8:0)-(scOn?10:0);o.w=0;if(bad||o.m)ev.push(`L${lap} 🔧 ${bad?'Pit stop lambat':'Pit stop'}: ${d.n} (${o.t.n}) → ban ${CP[nc].n}`)}
 const p=V.pc(o),wp=(o.w/100)**2*.8+Math.max(0,o.w-70)/20*1.2+lvPen(o);o.t0+=n*((100-p)*.055+wp)+g()*.35*Math.sqrt(k)*(scOn?0:1);o.bl=Math.min(o.bl,(100-p)*.055+wp+Math.random()*.1);
 if(Math.random()<(100-o.t.car.rel-(((o.t.cu&&o.t.cu[o.si])||{}).rel||0))/100*.012*k)ko(o,`${d.n} berhenti: ${['kerusakan mesin','masalah hidrolik','girboks pecah','suspensi patah'][ri(0,3)]} (${o.t.n})`);
-else if(Math.random()<(100-d.cons)/100*.025*k){const ls=ri(4,12);o.t0+=ls;if(Math.random()<.15&&d.cons<85)ko(o,`${d.n} menabrak barrier sendirian!`);else ev.push(`L${lap} 🌀 ${d.n} spin/lockup, rugi ${ls} detik`)}
+else if(Math.random()<(100-d.cons)/100*.025*k){const ls=ri(4,12);o.t0+=ls;if(Math.random()<.15&&d.cons<85)ko(o,`${d.n} menabrak barrier sendirian!`+dmg(o.t,d,'F1'));else ev.push(`L${lap} 🌀 ${d.n} spin/lockup, rugi ${ls} detik`)}
 else if(Math.random()<.012*k){o.t0+=8;ev.push(`L${lap} ⚠️ ${d.n} overheating`)}
 else if(Math.random()<.012*k){o.t0+=5;ev.push(`L${lap} 🟨 Penalti 5 detik untuk ${d.n}`)}});
-const Lv=V.live();for(let i=0;i<Lv.length-1;i++){const a=Lv[i],b=Lv[i+1];if(Math.random()<(s?.012*k:.05)*(100-b.d.race)/20){a.t0+=ri(4,14);b.t0+=ri(4,14);ev.push(`L${lap} 💢 Kontak ${b.d.n} dengan ${a.d.n}!`);if(Math.random()<.35){const l=b.d.race<a.d.race?b:a;ko(l,`${l.d.n} keluar (kerusakan fatal).`)}}}
+const Lv=V.live();for(let i=0;i<Lv.length-1;i++){const a=Lv[i],b=Lv[i+1];if(Math.random()<(s?.012*k:.05)*(100-b.d.race)/20){a.t0+=ri(4,14);b.t0+=ri(4,14);ev.push(`L${lap} 💢 Kontak ${b.d.n} dengan ${a.d.n}!`);if(Math.random()<.35){const l=b.d.race<a.d.race?b:a;ko(l,`${l.d.n} keluar (kerusakan fatal).`+dmg(l.t,l.d,'F1'))}}}
 omPass(V.live(),lap,ev,scOn);
 pre.forEach((b,i)=>{const a=pre[i-1];if(i&&!a.x&&!b.x&&b.t0<a.t0&&a.t0-b.t0<1.2&&!scOn&&Math.random()<V.ST*(b.om?.5:1)*(1+(a.d.race-b.d.race)/100))b.t0=a.t0+.25});
 tOrd(V.live(),lap,ev,scOn,s,ns,V.spr);
@@ -1648,7 +1658,7 @@ function runOld(){const C=CAL[S.rd],wet=Math.random()<C[3],w=W[C[2]],sc=Math.ran
  T.forEach(t=>t.dr.forEach(d=>{const c=t.car;let cs=c.aero*w[0]+c.pow*w[1]+c.chas*w[2],ds=d.pace*.5+d.race*.15+d.cons*.15+d.tyre*.2;if(wet)ds=ds*.6+d.wet*.4;const b=cs*.5+ds*.5+(d.mor-70)*.04;A.push({d,t,b,q:b+g()*2})}));
  A.sort((a,b)=>b.q-a.q).forEach((o,i)=>o.g=i+1);A[0].d.pl++;
  A.forEach(o=>{const m=o.t===P,s=m?STR[S.strat]:STR[1],sk=m?(P.st[2].k-70)*.03:0;o.r=o.b+s.p+sk+(o.t.fac.pit-1)*.15+g()*3*s.v*(sc?1.4:1)*(1-o.d.cons/300)-o.g*.25+(o.d.race-80)*.03;
-  o.x=Math.random()<(100-o.t.car.rel)/100*.1+(wet?.025:0)+(s.v>1?.012:0)+(100-o.d.race)/100*.01});
+  const rn=Math.random(),pm=(100-o.t.car.rel)/100*.1;o.x=rn<pm+(wet?.025:0)+(s.v>1?.012:0)+(100-o.d.race)/100*.01;if(o.x&&rn>=pm)dmg(o.t,o.d,'F1')});
  const F=A.filter(o=>!o.x).sort((a,b)=>b.r-a.r),X=A.filter(o=>o.x),R=[...F,...X];
  R.forEach((o,i)=>{o.p=i+1;o.pt=o.x?0:(PTS[i]||0);o.d.pts+=o.pt;o.t.pts+=o.pt;if(!o.x&&i==0)o.d.w++;if(!o.x&&i<3)o.d.pod++});
  const fl=F[ri(0,Math.min(9,F.length-1))];fl.d.fl++;const dd=F.slice(0,10).sort((a,b)=>(b.g-b.p)-(a.g-a.p))[0];
@@ -1931,4 +1941,5 @@ const walk=e=>{if(e.nodeType==3)return fix(e);if(e.nodeType!=1)return;const w=do
 new MutationObserver(l=>l.forEach(x=>x.type=='characterData'?fix(x.target):x.addedNodes.forEach(walk))).observe(document.body,{childList:true,subtree:true,characterData:true});
 walk(document.body)})();
 </script>
+<button onclick="dmgShow()" style="position:fixed;right:12px;bottom:12px;z-index:99999;padding:8px 12px;border-radius:20px">🔧 Kerusakan</button>
 </body></html>
