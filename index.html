@@ -859,21 +859,40 @@ lvInc(V,{t:s*V.n+V.n*.5,v:V.A.indexOf(v),a:V.A.indexOf(w),big:big?1:0});
 if(!big){ev.push(`L${lap} 💢 Senggolan ${b.d.n} dengan ${a.d.n}!`);lvHit(V,v,1,lap,ko);if(Math.random()<.25)lvHit(V,w,1,lap,ko)}
 else{ev.push(`L${lap} 💥 Tabrakan keras ${b.d.n} dengan ${a.d.n}!`);lvHit(V,v,2,lap,ko);if(Math.random()<.5)lvHit(V,w,Math.random()<.35?2:1,lap,ko)}}}
 function lvInc(V,x){(V.inc=V.inc||[]).push(x)}
-function lvPitLog(V,o,dm,from,to,bad){(V.pits=V.pits||[]).push({t:V.s*V.n+.3,i:V.A.indexOf(o),dm,from,to,bad})}
+/* total waktu hilang karena pit (detik, termasuk ganti ban normal ±2,4 dtk); sebagian angka perkiraan */
+const PITLOSS={'Albert Park':19.3,'Shanghai':23,'Suzuka':23.5,'Sakhir':23,'Jeddah':20,'Miami':19.7,'Montréal':18.5,'Monaco':22,'Barcelona':23.8,'Red Bull Ring':21.5,'Silverstone':21,'Spa-Francorchamps':19,'Hungaroring':21,'Zandvoort':21.5,'Monza':25,'Madring':21,'Baku':21,'Marina Bay':28,'COTA':21.2,'Hermanos Rodríguez':22,'Interlagos':21,'Las Vegas':20.5,'Lusail':25.4,'Yas Marina':22};
+function lvPitLog(V,o,dm,from,to,bad,sc){
+const stat=+(Math.max(1.9,2.4-(o.t.fac.pit-1)*.08-(o.t.st[2].k-70)*.008+g()*.18)+(bad?3+Math.random()*4:0)+(dm==2?9:dm?6:0)).toFixed(1);
+/* di bawah Safety Car kerugian di pit lane jauh lebih kecil */
+const L=((PITLOSS[V.C[0]]||22)-2.4)*(sc?.55:1)+stat;
+(V.pits=V.pits||[]).push({t:1e9,s:V.s,i:V.A.indexOf(o),dm,from,to,bad,stat,L});return L}
 function lvHit(V,o,lv,lap,ko){if(o.x)return;const ev=V.ev;
 if(lv==2&&Math.random()<.35){ko(o,`${o.d.n} keluar (kerusakan fatal).`+dmg(o.t,o.d,'F1'));return}
 o.t0+=lv==2?6+Math.random()*6:1+Math.random()*2;o.dm=Math.max(o.dm||0,lv);
 ev.push(`L${lap} ${lv==2?'🔴 Kerusakan BERAT':'🟡 Kerusakan ringan'}: ${o.d.n} (${lv==2?'harus masuk pit':'sayap depan lecet, lebih lambat sampai diperbaiki'})`+dmg(o.t,o.d,'F1',lv==2?.7:.2))}
-function lvFix(V,o,lap){if(!o.dm)return;o.t0+=o.dm==2?8:4;o.dm=0;V.ev.push(`L${lap} 🛠️ Kerusakan ${o.d.n} diperbaiki di pit`)}
+function lvFix(V,o,lap){if(!o.dm)return;o.dm=0;V.ev.push(`L${lap} 🛠️ Kerusakan ${o.d.n} diperbaiki di pit`)}
+/* strategi tim AI: Safety Car, undercut, menutup undercut lawan, overcut. Kecerdikan tergantung kepala strategi */
+function lvStrategy(V,o,pre,s,sc){o.why=null;if(o.m||V.spr||V.wn||s<1||s>=V.ns-1||o.ps>=3||!o.plan)return;
+const at=o.plan.at[o.pi],i=pre.indexOf(o),a=pre[i-1],smart=Math.random()<.45+(o.t.st[2].k-70)/60,left=at==null?99:at-s,cov=o.cover;
+if(sc&&o.w>30&&(left<=3||o.w>55)&&smart)o.why='memanfaatkan Safety Car';
+else if(cov&&cov.s==s&&o.w>28&&left<=3&&left>0&&smart)o.why=`menutup undercut ${cov.n}`;
+else if(a&&!a.x&&o.t0-a.t0<2&&left>0&&left<=2&&o.w>30&&smart&&Math.random()<.6)o.why=`undercut terhadap ${lastN(a.d.n)}`;
+else if(left==0&&o.w<48&&(!a||o.t0-a.t0>3)&&smart&&Math.random()<.5&&at<V.ns-3){o.plan.at[o.pi]=at+1;lvNote(V,o,s*V.n+1,'overcut: perpanjang stint di udara bersih')}
+if(o.why&&at!=null&&at>s)o.plan.at[o.pi]=s}
+function lvNote(V,o,lap,text){(o.notes=o.notes||[]).push({lap,text});V.ev.push(`L${lap} 🧠 ${o.t.n} (${lastN(o.d.n)}): ${text}`)}
+function lvBoxed(V,o,pre,s,d,nc,lap){const i=pre.indexOf(o),a=pre[i-1];
+if(a&&!a.m&&o.t0-a.t0<30)a.cover={s:s+1,n:lastN(d.n)};
+if(!o.m)lvNote(V,o,lap,`${o.why||(o.dm?'perbaikan':'stop terjadwal')} → ban ${CP[nc].n}`)}
 function lvStep(){const V=LV,A=V.A,ev=V.ev,n=V.n,ns=V.ns,s=V.s,lap=s*n+1,le=lap+n-1,k=n/6,L=V.live(),pre=[...L],scOn=V.sc>0;let inc=0;
 aiModes(pre);ersAuto(pre);const ko=(o,t)=>{o.x=lap;o.lp=lap+ri(0,n-1);inc=1;ev.push(`L${o.lp} 💥 ${t}`)};
 if(s==0)L.forEach(o=>o.t0+=g()*.8-(o.d.race-80)*.03);
-if(s==V.rs){V.wn=true;V.wl=V.wl||(Math.random()<.35?2:1);const rc=V.wl==2?'W':'I';ev.push(`L${lap} 🌧️ Hujan ${V.wl==2?'deras':'turun'}! Tim berebut ban ${CP[rc].n}.`);L.forEach(o=>{o.plan=null;const q=o.t.st[2].k,c=o.m&&V.pick&&V.pick[V.A.indexOf(o)];if(c){o.pn=0;o.nx=null;if(c!='stay'){lvPitLog(V,o,o.dm||0,o.cp,c,false);lvFix(V,o,lap);o.ps++;o.t0+=18;o.w=0;o.cp=c;o.us+=c;ev.push(`L${lap} 🔧 ${o.d.n} masuk pit → ban ${CP[c].n}`)}else ev.push(`L${lap} ⚠️ ${o.d.n} bertahan dengan ban kering!`)}else if(Math.random()<.5+(q-70)/100+(o.d.wet-80)/200){o.t0+=18;o.w=0;o.cp=rc;o.us+=rc}else{o.t0+=ri(0,3);if(o.m)ev.push(`L${lap} ⚠️ ${o.d.n} masih di ban kering! Pit untuk ${CP[rc].n}.`)}})}
+if(s==V.rs){V.wn=true;V.wl=V.wl||(Math.random()<.35?2:1);const rc=V.wl==2?'W':'I';ev.push(`L${lap} 🌧️ Hujan ${V.wl==2?'deras':'turun'}! Tim berebut ban ${CP[rc].n}.`);L.forEach(o=>{o.plan=null;const q=o.t.st[2].k,c=o.m&&V.pick&&V.pick[V.A.indexOf(o)];if(c){o.pn=0;o.nx=null;if(c!='stay'){o.t0+=lvPitLog(V,o,o.dm||0,o.cp,c,false,scOn);lvFix(V,o,lap);o.ps++;o.w=0;o.cp=c;o.us+=c;ev.push(`L${lap} 🔧 ${o.d.n} masuk pit → ban ${CP[c].n}`)}else ev.push(`L${lap} ⚠️ ${o.d.n} bertahan dengan ban kering!`)}else if(Math.random()<.5+(q-70)/100+(o.d.wet-80)/200){o.t0+=lvPitLog(V,o,o.dm||0,o.cp,rc,false,scOn);lvFix(V,o,lap);o.ps++;o.w=0;o.cp=rc;o.us+=rc}else{o.t0+=ri(0,3);if(o.m)ev.push(`L${lap} ⚠️ ${o.d.n} masih di ban kering! Pit untuk ${CP[rc].n}.`)}})}
 const tow=new Set(scOn||!s?[]:pre.filter((o,i)=>i&&o.t0-pre[i-1].t0>=.3&&o.t0-pre[i-1].t0<=1));
 L.forEach(o=>{const d=o.d;if(tow.has(o))o.t0-=n*.035;o.w=Math.min(100,o.w+lvWR(o,o.cp));
 if(o.m){o.fk+=n*[.1,0,-.12][o.fu-1];if(o.fk<-1&&o.fu>1){o.fu=1;ev.push(`L${lap} ⛽ ${d.n}: bahan bakar kritis, otomatis mode hemat.`)}}
+lvStrategy(V,o,pre,s,scOn);
 const pl=o.plan&&!V.wn&&o.pi<o.plan.at.length?o.plan.at[o.pi]:-1;
-if(s>0&&s<ns-1&&((!V.spr&&o.ps<3&&(o.w>[78,84,90][o.sg]+ri(-6,6)||scOn&&o.w>40&&Math.random()<.5||pl>=0&&(s>=pl||scOn&&s>=pl-3)))||(!o.m&&lvPen(o)>=3&&o.ps<4)||(o.pn&&(o.ps<4||o.dm))||o.dm==2||(o.dm==1&&!o.m&&!V.spr&&s<ns*.6))){const pdm=o.dm||0,poc=o.cp;lvFix(V,o,lap);o.ps++;o.pn=0;const nc=o.nx||(pl>=0&&o.plan.c[o.pi+1])||lvAI(o,s);o.pi++;o.nx=null;o.cp=nc;o.us+=nc;const bad=Math.random()<.05;lvPitLog(V,o,pdm,poc,nc,bad);o.t0+=20-(o.t.fac.pit-1)*.7-(o.t.st[2].k-70)*.04+g()+(bad?8:0)-(scOn?10:0);o.w=0;if(bad||o.m)ev.push(`L${lap} 🔧 ${bad?'Pit stop lambat':'Pit stop'}: ${d.n} (${o.t.n}) → ban ${CP[nc].n}`)}
+if(s>0&&s<ns-1&&((!V.spr&&o.ps<3&&(o.w>[78,84,90][o.sg]+ri(-6,6)||scOn&&o.w>40&&Math.random()<.5||pl>=0&&(s>=pl||scOn&&s>=pl-3)))||(!o.m&&lvPen(o)>=3&&o.ps<4)||(o.pn&&(o.ps<4||o.dm))||o.dm==2||(o.dm==1&&!o.m&&!V.spr&&s<ns*.6)||o.why)){const pdm=o.dm||0,poc=o.cp;lvFix(V,o,lap);o.ps++;o.pn=0;const nc=o.nx||(pl>=0&&o.plan.c[o.pi+1])||lvAI(o,s);o.pi++;o.nx=null;o.cp=nc;o.us+=nc;const bad=Math.random()<.05;o.t0+=lvPitLog(V,o,pdm,poc,nc,bad,scOn);lvBoxed(V,o,pre,s,d,nc,lap);o.w=0;if(bad||o.m)ev.push(`L${lap} 🔧 ${bad?'Pit stop lambat':'Pit stop'}: ${d.n} (${o.t.n}) → ban ${CP[nc].n}`)}
 const p=V.pc(o),wp=(o.w/100)**2*.8+Math.max(0,o.w-70)/20*1.2+lvPen(o);o.t0+=n*[0,.25,1.2][o.dm||0]+n*((100-p)*.055+wp)+g()*.35*Math.sqrt(k)*(scOn?0:1);o.bl=Math.min(o.bl,(100-p)*.055+wp+Math.random()*.1);
 if(Math.random()<(100-o.t.car.rel-(((o.t.cu&&o.t.cu[o.si])||{}).rel||0))/100*.012*k)ko(o,`${d.n} berhenti: ${['kerusakan mesin','masalah hidrolik','girboks pecah','suspensi patah'][ri(0,3)]} (${o.t.n})`);
 else if(Math.random()<(100-d.cons)/100*.025*k){const ls=ri(4,12);o.t0+=ls;if(Math.random()<.15&&d.cons<85)ko(o,`${d.n} menabrak barrier sendirian!`+dmg(o.t,d,'F1')),lvInc(V,{t:o.lp,v:A.indexOf(o),a:-1,big:1});else ev.push(`L${lap} 🌀 ${d.n} spin/lockup, rugi ${ls} detik`)}
@@ -948,21 +967,42 @@ function carShadow(){if(CARS.s)return CARS.s;if(!CARIMG.complete||!CARIMG.natura
 function carSvg(o){const w=o.m?22:20,h=w*CARH/CARW,at=`x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"`;return `<g><g transform="translate(.9,1.3)" opacity=".5"><g class=carR><image href="${carShadow()}" ${at}/></g></g><g class=carR><g class=wind><path d="M${-w/2-8} -2.5h7M${-w/2-12} 0h11M${-w/2-8} 2.5h7"/></g><image class=body href="${carSrc(o.t.n)}" ${at}/><g class=smoke><circle cx="${-w*.12}" r="1.6"/><circle cx="${-w*.12}" r="1.6"/><circle cx="${-w*.12}" r="1.6"/></g></g></g><circle r="${w/2+1}" fill="transparent" stroke="${o.m?'#fff':'none'}" stroke-width=".8"/>`}
 function carMove(e,path,len,d,side=0){d=((d%len)+len)%len;const p=path.getPointAtLength(d),a=path.getPointAtLength((d-2+len)%len),b=path.getPointAtLength((d+2)%len),rs=e.querySelectorAll('.carR');
 const an=Math.atan2(b.y-a.y,b.x-a.x);e.setAttribute('transform',`translate(${(p.x-Math.sin(an)*side).toFixed(3)},${(p.y+Math.cos(an)*side).toFixed(3)})`);rs.forEach(r=>r.setAttribute('transform',`rotate(${(an*180/Math.PI+180).toFixed(1)})`))}
+const pitSm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},pitSlot=o=>(T.indexOf(o.t)-5)*.0036;
+/* kerugian waktu pit baru dipakai saat mobil benar-benar lewat pit lane, bukan disebar rata */
+function lvPitAdjust(V,R,k,f,a,b){for(const q of V.pits||[]){const r=R[q.i];if(!r)continue;
+ if(q.s==k){const past=q.done||q.Ts!=null&&V.t>=q.Ts+((.12*V.lb+q.L)/V.lb);r.t0=a[q.i].t0+f*(b[q.i].t0-a[q.i].t0-q.L)+(past?q.L:0)}
+ if(q.Ts!=null&&!q.done)r.pe=q}}
+function lvPitDrive(V,run){for(const q of V.pits||[]){if(q.done)continue;const r=run.find(x=>x.i==q.i);if(!r)continue;
+ if(q.Ts==null){const N=q.s*V.n+1;if(V.t<q.s*V.n||r.pr<N-.06)continue;q.Ts=V.t;q.p0=r.pr}
+ const u=(V.t-q.Ts)*V.lb,tin=.06*V.lb+(q.L-q.stat)/2,dur=2*tin+q.stat,box=.06+pitSlot(r.o);
+ if(u>=dur){q.done=1;continue}
+ const x=u<tin?box*u/tin:u<tin+q.stat?box:box+(.12-box)*(u-tin-q.stat)/tin,stopped=u>=tin&&u<tin+q.stat;
+ if(u>=tin&&q.t>V.t)q.t=V.t;
+ r.pit=true;r.pr=q.p0+x;r.gap=Math.max(0,(V.t-r.pr)*V.lb);r.side=17*pitSm(Math.min(x,.12-x)/.022)+(stopped?3.5:0)}}
+/* gambar jalur pit dan kotak tiap tim di samping lintasan start */
+function lvPitLane(){const V=LV,g=document.getElementById('lvg');if(!g||document.getElementById('pitlane'))return;
+ const at=(x,off)=>{const d=(((x%1)+1)%1)*V.len,p=V.path.getPointAtLength(d),a=V.path.getPointAtLength((d-2+V.len)%V.len),b=V.path.getPointAtLength((d+2)%V.len),an=Math.atan2(b.y-a.y,b.x-a.x);return[p.x-Math.sin(an)*off,p.y+Math.cos(an)*off,an*180/Math.PI]};
+ let d='';for(let i=0;i<=70;i++){const x=i/70*.12,q=at(x-.06,17*pitSm(Math.min(x,.12-x)/.022));d+=(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}
+ let h=`<path d="${d}" fill="none" stroke="#d5dbe2" stroke-width="10" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#5a5f69" stroke-width="8.4" stroke-linejoin="round"/>`;
+ T.forEach(t=>{const q=at(pitSlot({t}),23);h+=`<rect x="-4.2" y="-3" width="8.4" height="6" fill="${tcol(t.n)}" stroke="#fff" stroke-width=".5" transform="translate(${q[0]},${q[1]}) rotate(${q[2]})"/>`});
+ g.insertAdjacentHTML('beforebegin',`<g id="pitlane">${h}</g>`)}
 function lvPos(){const V=LV,k=Math.max(0,Math.min(V.snap.length-2,Math.floor(V.t/V.n))),f=Math.min(1,(V.t-k*V.n)/V.n),a=V.snap[k],b=V.snap[k+1]||a;
-const R=V.A.map((o,i)=>({o,i,t0:a[i].t0+f*(b[i].t0-a[i].t0),out:!!(o.x&&V.t>=o.lp),w:a[i].w+f*(b[i].w-a[i].w),ps:f>.5?b[i].ps:a[i].ps,cp:(f>.5?b[i]:a[i]).cp,dm:(f>.5?b[i]:a[i]).dm||0})),run=R.filter(r=>!r.out),t0=Math.min(...run.map(r=>r.t0));
-run.forEach(r=>{r.gap=r.t0-t0;r.pr=V.t-r.gap/V.lb});run.sort((x,y)=>y.pr-x.pr);return[...run,...R.filter(r=>r.out).sort((x,y)=>y.o.lp-x.o.lp)]}
+const R=V.A.map((o,i)=>({o,i,t0:a[i].t0+f*(b[i].t0-a[i].t0),out:!!(o.x&&V.t>=o.lp),w:a[i].w+f*(b[i].w-a[i].w),ps:f>.5?b[i].ps:a[i].ps,cp:(f>.5?b[i]:a[i]).cp,dm:(f>.5?b[i]:a[i]).dm||0})),run=R.filter(r=>!r.out);
+lvPitAdjust(V,R,k,f,a,b);const t0=Math.min(...run.filter(r=>!r.pe).map(r=>r.t0),...(run.every(r=>r.pe)?run.map(r=>r.t0):[]));
+run.forEach(r=>{r.gap=r.t0-t0;r.pr=V.t-r.gap/V.lb});lvPitDrive(V,run);run.sort((x,y)=>y.pr-x.pr);return[...run,...R.filter(r=>r.out).sort((x,y)=>y.o.lp-x.o.lp)]}
 /* Tata letak: jarak < 0,3 dtk = duel berdampingan; 0,3-1 dtk = slipstream (membuntuti di lajur yang sama); start = grid 2 lajur (hanya tampilan) */
-function lvLanes(R,dt){const V=LV,dk=parseFloat($('#lvsvg').style.getPropertyValue('--dk'))||1,L=22*dk,run=R.filter(r=>!r.out),D=run.map(r=>r.pr*V.len),grid=V.t<.3,sc=(V.fl[Math.min(V.fl.length-1,Math.floor(V.t/V.n))]||{}).sc,k=1-Math.exp(-dt/320),k2=1-Math.exp(-dt/450),back=V.t<.25?14*dk*(1-V.t*4):0,side=[],vd=[],end={'-1':1e12,0:1e12,1:1e12};
+function lvLanes(R,dt){const V=LV,dk=parseFloat($('#lvsvg').style.getPropertyValue('--dk'))||1,L=22*dk,run=R.filter(r=>!r.out&&!r.pit),D=run.map(r=>r.pr*V.len),grid=V.t<.3,sc=(V.fl[Math.min(V.fl.length-1,Math.floor(V.t/V.n))]||{}).sc,k=1-Math.exp(-dt/320),k2=1-Math.exp(-dt/450),back=V.t<.25?14*dk*(1-V.t*4):0,side=[],vd=[],end={'-1':1e12,0:1e12,1:1e12};
 run.forEach((r,j)=>{const gs=j?(D[j-1]-D[j])/V.len*V.lb:99;r.tow=!grid&&!sc&&gs>=.3&&gs<=1;let l=0;
 if(grid){l=j%2?1:-1}else if(j&&gs<.3){if(!side[j-1])side[j-1]=-1;l=-side[j-1]}else if(r.tow){l=side[j-1]}else if(j&&D[j-1]-D[j]<L){l=side[j-1]?-side[j-1]:1;if(!side[j-1])side[j-1]=-1}
 side[j]=l});
 run.forEach((r,j)=>{const l=side[j],lim=l?Math.min(end[l],end[0]):Math.min(end[-1],end[0],end[1]);vd[j]=Math.min(D[j],lim-L);end[l]=vd[j];
 const o=r.o,head=V.t*V.len,off=vd[j]-head-back;if(o._s==null){o._s=l;o._off=off}else{o._s+=(l-o._s)*k;o._off+=(off-o._off)*k2}
-r.side=o._s*4.6*dk;r.vd=head+o._off})}
+r.side=o._s*4.6*dk;r.vd=head+o._off});
+R.forEach(r=>{if(r.pit&&!r.out){r.vd=r.pr*V.len;r.tow=false;r.o._s=r.side/(4.6*dk);r.o._off=r.vd-V.t*V.len}})}
 function lvLoop(ts){const V=LV;if(!V||V.stop)return;const dt=V.last?Math.min(ts-V.last,100):0;V.last=ts;if(!V.pause&&!V.done&&!V.ask)V.t+=dt/4000*V.sp;
 while(!(V.s==0&&V.pause)&&!V.ask&&V.s<V.ns&&V.t>=V.s*V.n){if(V.s==V.rs&&!V.pick&&V.A.some(o=>o.m&&!o.x)){rainAsk();break}lvStep();V.s++}
 if(V.t>=V.ns*V.n&&!V.done){V.t=V.ns*V.n;V.done=1;setTimeout(lvFinish,700)}
-const R=lvPos();lvLanes(R,dt);R.forEach((r,i)=>{const e=$('#lc'+r.i);if(!e)return;if(r.out){e.style.display='none';return}e.style.display='';carMove(e,V.path,V.len,r.vd,r.side);const ring=e.querySelector(':scope>circle');ring.setAttribute('stroke',r.dm==2?'#ff2d2d':r.dm?'#ffb703':r.o.m?'#fff':'none');ring.setAttribute('stroke-width',r.dm?1.4:.8);e.classList.toggle('tow',!!r.tow);const hurt=r.dm?carHurt(r.o.t.n,r.dm):carSrc(r.o.t.n);if(hurt&&e._dm!==r.dm){e._dm=r.dm;e.querySelector('image.body').setAttribute('href',hurt);e.classList.toggle('broke',r.dm==2);e.classList.toggle('scuff',r.dm==1)}if(e._n!==i)e.lastChild.textContent=(e._n=i)+1});
+lvPitLane();const R=lvPos();lvLanes(R,dt);R.forEach((r,i)=>{const e=$('#lc'+r.i);if(!e)return;if(r.out){e.style.display='none';return}e.style.display='';carMove(e,V.path,V.len,r.vd,r.side);const ring=e.querySelector(':scope>circle');ring.setAttribute('stroke',r.dm==2?'#ff2d2d':r.dm?'#ffb703':r.o.m?'#fff':'none');ring.setAttribute('stroke-width',r.dm?1.4:.8);e.classList.toggle('tow',!!r.tow);const hurt=r.dm?carHurt(r.o.t.n,r.dm):carSrc(r.o.t.n);if(hurt&&e._dm!==r.dm){e._dm=r.dm;e.querySelector('image.body').setAttribute('href',hurt);e.classList.toggle('broke',r.dm==2);e.classList.toggle('scuff',r.dm==1)}if(e._n!==i)e.lastChild.textContent=(e._n=i)+1});
 window.camSync&&camSync('lv',dt);if(ts-V.hud>250){V.hud=ts;lvHud(R)}requestAnimationFrame(lvLoop)}
 function lvSec(R){const V=LV,A=V.A,n=V.n;if(!V.sx){V.sx={b:V.len*.042*(V.wn?1.08:1),fr:secFr(V.C[0]),sb:[1e9,1e9,1e9],pb:A.map(()=>[1e9,1e9,1e9]),nd:A.map(()=>0),st:A.map(()=>({})),fl:1e9,fm:-1,fo:A.map(()=>[g()*.12,g()*.12,g()*.12]),sd:Math.floor(Math.random()*1e6),msg:null}}
 const X=V.sx,fr=X.fr,sh=[fr[0],fr[1]-fr[0],1-fr[1]],rr=a=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},
@@ -997,7 +1037,7 @@ return `<div class=hcard><div class=hhd style="border-color:${col}"><b>${r.out?'
 function lvHud(R){lvSec(R);const V=LV,tot=V.ns*V.n,lap=Math.min(tot,Math.floor(V.t)+1),fl=V.fl[Math.min(V.fl.length-1,Math.floor(V.t/V.n))]||{},grip=fl.wn?38:Math.min(100,45+lap),
 code=o=>lastN(o.d.n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').slice(0,3).toUpperCase(),lvl=v=>v>85?'Sangat tinggi':v>70?'Tinggi':v>50?'Sedang':'Rendah';
 $('#lvt').innerHTML=`<b>${V.C[1]} ${V.spr?'SPRINT':'GP'} ${V.C[0]}</b>${fl.sc?' <span class=hflag>🚨 SAFETY CAR</span>':''}${V.sx&&V.sx.msg&&performance.now()<V.sx.msg.t?` <span style="background:#a933e6;color:#fff;padding:3px 10px;border-radius:6px;font-weight:700">${V.sx.msg.s}</span>`:''}`;
-$('#lvs').innerHTML=`<div class=htop><b>RACE</b><div>LAP <b>${lap}</b>/${tot}</div><button onpointerdown="LV.iv=!LV.iv;LV.hud=0">‹ ${V.iv?'GAP KE LEADER':'INTERVAL'} ›</button></div>`+R.map((r,i)=>{const c=r.cp||'M',d=r.out?'OUT':!i?'—':V.iv?(Math.floor(r.gap/V.lb)>0?'+'+Math.floor(r.gap/V.lb)+'L':'+'+r.gap.toFixed(3)):'+'+Math.max(0,r.gap-R[i-1].gap).toFixed(3);return `<div data-i="${r.i}" class="lvr${r.o.m?' me':''}"><span>${r.out?'×':i+1}</span><span>${dot(r.o.t.n,13)}</span><b>${code(r.o)}${V.sx&&V.sx.fm==r.i?' <span style="color:#c45cff">⏱</span>':''}${r.dm&&!r.out?(r.dm==2?' 🔴':' 🟡'):''}${r.tow?' 💨':''}</b><i style="background:${CP[c].c};color:${CP[c].tx}">${c}</i><span class=hgap>${d}</span></div>`}).join('');
+$('#lvs').innerHTML=`<div class=htop><b>RACE</b><div>LAP <b>${lap}</b>/${tot}</div><button onpointerdown="LV.iv=!LV.iv;LV.hud=0">‹ ${V.iv?'GAP KE LEADER':'INTERVAL'} ›</button></div>`+R.map((r,i)=>{const c=r.cp||'M',d=r.out?'OUT':r.pit?'PIT':!i?'—':V.iv?(Math.floor(r.gap/V.lb)>0?'+'+Math.floor(r.gap/V.lb)+'L':'+'+r.gap.toFixed(3)):'+'+Math.max(0,r.gap-R[i-1].gap).toFixed(3);return `<div data-i="${r.i}" class="lvr${r.o.m?' me':''}"><span>${r.out?'×':i+1}</span><span>${dot(r.o.t.n,13)}</span><b>${code(r.o)}${V.sx&&V.sx.fm==r.i?' <span style="color:#c45cff">⏱</span>':''}${r.dm&&!r.out?(r.dm==2?' 🔴':' 🟡'):''}${r.tow?' 💨':''}</b><i style="background:${CP[c].c};color:${CP[c].tx}">${c}</i><span class=hgap>${d}</span></div>`}).join('');
 let w=$('#lvw');if(!w){$('#lvc').insertAdjacentHTML('beforeend','<div id=lvw></div>');w=$('#lvw')}
 w.innerHTML=`<div><span>${fl.wn?'🌧️ Basah':'☀️ Cerah'}</span><b>${fl.wn?19:29}°C</b></div><div><span>Ancaman hujan</span><b>${fl.wn?'Sedang hujan':V.rs>0?'Ada':'0%'}</b></div><div><span>Suhu trek</span><b>${fl.wn?24:44}°C</b></div><div><span>Karet</span><b class=hgood>${fl.wn?'Tersapu':lvl(40+lap)}</b></div><div><span>Grip ${grip}%</span><b class=hgood>${lvl(grip)}</b></div>`;
 const mine=V.A.some(o=>o.m),pick=mine?V.A.map(o=>R.find(r=>r.o===o)).filter(r=>r.o.m):R.slice(0,2),card=r=>r?lvCard(r,R.indexOf(r)+1):'<div></div>',n=mine&&!V.wn?V.A.filter(o=>o.m&&!o.x&&(r=>r&&r.k!=o.pk)(lvRec(o))).length:0;
@@ -2119,7 +2159,7 @@ h+=`<path d="${d}" fill="#57752a"/>`+st(d,'#4b6a24',46)+runs.map(r=>st(r,'#c2a36
 /* gedung: ditumpuk ke atas agar terlihat punya tinggi */
 const box=(x,y,w,ht,a,z,top,side)=>{const r=(dy,c)=>`<rect x="${-w/2}" y="${-ht/2}" width="${w}" height="${ht}" fill="${c}" transform="translate(${x.toFixed(1)},${(y-dy).toFixed(1)}) rotate(${a.toFixed(1)})"/>`;let o=r(-4,'#0005');for(let k=0;k<z;k+=1.5)o+=r(k,side);return o+r(z,top)};
 const items=[],a0=ang(0),n0=[-Math.sin(a0),Math.cos(a0)];
-for(const sd of [1,-1]){let c=0;for(let k=-3;k<=3;k++){const i=(k*6+N)%N,a=ang(i),x=P[i].x-Math.sin(a)*27*sd,y=P[i].y+Math.cos(a)*27*sd;if(far(x,y,20)){items.push([y,box(x,y,22,9,a*180/Math.PI,7,'#b9bcc2','#6c7078')]);c++}}if(c>2)break}
+for(const sd of [1,-1]){let c=0;for(let k=-3;k<=3;k++){const i=(k*6+N)%N,a=ang(i),x=P[i].x-Math.sin(a)*40*sd,y=P[i].y+Math.cos(a)*40*sd;if(far(x,y,20)){items.push([y,box(x,y,22,9,a*180/Math.PI,7,'#b9bcc2','#6c7078')]);c++}}if(c>2)break}
 for(let i=0,c=0;i<900&&c<55;i++){const x=rnd()*1000-100,y=rnd()*620-60;if(far(x,y,32)){c++;items.push([y,box(x,y,7+rnd()*16,4+rnd()*7,a0*180/Math.PI+(rnd()<.5?0:90),2+rnd()*5,'#9da0a6','#5a5e66')])}}
 for(let i=0,c=0;i<2500&&c<260;i++){const x=rnd()*1300-250,y=rnd()*820-160;if(far(x,y,27)){c++;const r=1.8+rnd()*2.4;items.push([y,`<ellipse cx="${x}" cy="${y+2}" rx="${r}" ry="${r*.6}" fill="#0006"/><circle cx="${x}" cy="${y-r*.7}" r="${r}" fill="${['#1d3a0d','#254712','#2f5517'][c%3]}"/>`])}}
 for(let i=0,c=0;i<300&&c<4;i++){const x=rnd()*760,y=rnd()*460;if(far(x,y,80)&&far(x+50,y,60)){c++;items.push([y-99,`<rect x="${x}" y="${y}" width="58" height="30" fill="#5d6168"/>`+[0,1,2,3,4,5,6].map(k=>`<path d="M${x+5+k*8} ${y+3}v24" stroke="#cfd3d8" stroke-width="2" stroke-dasharray="4 2"/>`).join('')])}}
@@ -2321,7 +2361,7 @@ function open(q){const box=document.getElementById('lvc'),o=race.A[q.i];if(!box|
  const e=document.createElement('div');e.id='pit';const col=tcol(o.t.n);e.style.setProperty('--tc',col);box.appendChild(e);
  const ev=document.getElementById('lvev');if(ev)ev.style.visibility='hidden';
  /* lama mobil berhenti (detik yang ditampilkan) */
- const stop=+((q.bad?5.5:2.1+Math.random()*.7)+(q.dm==2?7:q.dm?3.5:0)).toFixed(1),hold=2.6+(q.dm==2?2:q.dm?1.2:0)+(q.bad?1:0);
+ const stop=q.stat||2.4,hold=2.6+(q.dm==2?2:q.dm?1.2:0)+(q.bad?1:0);
  if(q.dm)carHurt(o.t.n,q.dm);
  const h=120*CARH/CARW;
  e.innerHTML=`<header><span>🔧 PIT STOP · ${lastN(o.d.n).toUpperCase()} · LAP ${Math.floor(q.t)+1}</span><button title="Tutup">✕</button></header>
@@ -2398,6 +2438,29 @@ function tick(now){const V=typeof LV!='undefined'?LV:null,box=document.getElemen
  if(nodes&&V){const t=ac.currentTime,run=!V.pause&&!V.done&&!V.ask,x=(now/1000*.45+F*.37)%1,
    /* putaran mesin naik per gigi lalu turun saat pindah gigi */ f=run?95+x*130+(Math.floor(now/2222)%3)*14:62;
   nodes.osc.forEach(([o,m])=>o.frequency.setTargetAtTime(f*m,t,run?.05:.3));nodes.lp.frequency.setTargetAtTime(run?900+x*1500:420,t,.1);nodes.master.gain.setTargetAtTime(run?.75:.3,t,.3)}
+ requestAnimationFrame(tick)}
+requestAnimationFrame(tick)})();
+</script>
+
+<style id=stratcss>
+#strat{position:absolute;right:8px;top:48px;bottom:8px;width:min(430px,92%);z-index:10;background:#12141df7;color:#fff;border:1px solid #343a4d;border-radius:10px;overflow:auto;font-size:11px}
+#strat h4{margin:0;padding:7px 10px;background:#242838;position:sticky;top:0;display:flex}#strat h4 span{margin-right:auto}
+#strat table{width:100%;border-collapse:collapse}#strat td,#strat th{padding:3px 6px;border-bottom:1px solid #262b3a;text-align:left;vertical-align:top}#strat tr.me{background:#3a2a10}
+</style>
+<script>
+/* Panel strategi pit semua tim */
+(()=>{let show=false,last=0;
+function tick(now){const V=typeof LV!='undefined'?LV:null,box=document.getElementById('lvc');
+ if(V&&box&&!V.stop){const bar=box.querySelector('.cam');
+  if(bar&&!bar.querySelector('.strb')){const b=document.createElement('button');b.className='strb';b.textContent='🧠 Strategi';b.onclick=e=>{e.stopPropagation();show=!show;last=0};bar.appendChild(b)}
+  let e=document.getElementById('strat');
+  if(!show){e?.remove()}
+  else if(now-last>700){last=now;if(!e){e=document.createElement('div');e.id='strat';box.appendChild(e);e.addEventListener('pointerdown',ev=>{if(ev.target.tagName=='BUTTON')show=false})}
+   const lap=Math.min(V.ns*V.n,Math.floor(V.t)+1),sn=V.snap[Math.max(0,Math.min(V.snap.length-1,Math.floor(V.t/V.n+.5)))];
+   const rows=V.A.map((o,i)=>({o,q:sn[i]})).sort((a,b)=>!!a.q.x-!!b.q.x||a.q.t0-b.q.t0).map(({o,q},p)=>{
+    const next=o.plan&&!V.wn?o.plan.at.map(x=>x*V.n+1).find((x,j)=>x>=lap&&j>=q.ps):null,note=[...(o.notes||[])].reverse().find(x=>x.lap<=lap);
+    return `<tr class="${o.m?'me':''}"><td>${q.x?'×':p+1}</td><td><b style="color:${tcol(o.t.n)}">▍</b>${lastN(o.d.n)}</td><td><i class=htyre style="border-color:${CP[q.cp].c}">${q.cp}</i></td><td>${q.ps}</td><td>${q.x?'DNF':next?'±L'+next:'—'}</td><td>${note?`L${note.lap} ${note.text}`:STRT[o.pk]?STRT[o.pk].n:''}</td></tr>`}).join('');
+   const top=e.scrollTop;e.innerHTML=`<h4><span>🧠 STRATEGI PIT · rugi pit ±${PITLOSS[V.C[0]]||22} dtk</span><button>✕</button></h4><table><tr><th>#</th><th>Pembalap</th><th>Ban</th><th>Stop</th><th>Rencana</th><th>Strategi / keputusan</th></tr>${rows}</table>`;e.scrollTop=top}}
  requestAnimationFrame(tick)}
 requestAnimationFrame(tick)})();
 </script>
