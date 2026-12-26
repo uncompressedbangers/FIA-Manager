@@ -166,7 +166,7 @@ function f2Weekend(s,c,id){id=id||'F2';JRK=id;const FM=JFM[id],C=CAL[Math.min(S.
  s.T.forEach(t=>{if(t.k0==null)t.k0=t.k;t.k=cl(t.k+g()*.3+(t.k0-t.k)*.03,t.k0-8,t.k0+8)})}
 const rcResCard=id=>{const L=(S.lr||{})[id];if(!L)return'';return `<details class=cd open><summary><b>🏁 Hasil ${id} terakhir · ${L.t} (${L.wx}, musim ${L.y})</b></summary><div class=mu>Pole: ${L.pole}${L.nsc?' · 🚨 '+L.nsc+' safety car':''}</div>${L.r.map(r=>`<div style="margin:6px 0"><b>${r.n}</b><table>${r.top.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td class=mu>${x[2]}</td><td class=mu>grid ${x[3]}</td><td class=mu>${x[4]?'+'+x[4]:''}</td></tr>`).join('')}</table>${r.dn.length?`<div class=mu>DNF: ${r.dn.join(', ')}</div>`:''}</div>`).join('')}<div class=mu>${L.ev.join('<br>')}</div></details>`};
 function aiModes(pre){pre.forEach((o,i)=>{if(o.m||o.x)return;const a=pre[i-1],gp=a?o.t0-a.t0:99,lead=i==0&&pre[1]&&pre[1].t0-o.t0>3;o.sg=o.w>72||lead?2:(a&&gp<1.5)||(i>=10&&o.w<55)?0:1})}
-function omPass(L,lap,ev,sc){L.forEach(o=>{o.om=0;o.bat=Math.max(0,Math.min(100,(o.bat==null?70:o.bat)+(o.m?[24,14,-12][o.er]:14)))});if(sc)return;for(let i=1;i<L.length;i++){const b=L[i],a=L[i-1],gap=b.t0-a.t0;if(gap<1&&!(b.m&&b.er==0)&&b.bat>=(b.m&&b.er==2?15:[20,40,65][b.sg])){b.bat=Math.max(0,b.bat-28);b.om=1;b.t0-=Math.max(.05,.3+(b.t.car.pow-70)*.008+[.15,0,-.05][b.sg]);if(b.t0<a.t0&&(b.m||a.m||i<=10))ev.push(`L${lap} ⚡ Overtake Mode: ${b.d.n} melewati ${a.d.n}`)}}}
+function omPass(L,lap,ev,sc){L.forEach(o=>{o.om=0;o.bat=Math.max(0,Math.min(100,(o.bat==null?70:o.bat)+(o.m?[24,14,-12][o.er]:14)))});if(sc)return;for(let i=1;i<L.length;i++){const b=L[i],a=L[i-1],gap=b.t0-a.t0;if(gap<1&&!(b.m&&b.er==0)&&b.bat>=(b.m&&b.er==2?15:[20,40,65][b.sg])){b.bat=Math.max(0,b.bat-28);b.om=1;b.t0-=Math.max(.05,.3+(b.t.car.pow-70)*.008+[.15,0,-.05][b.sg]);if(b.t0<a.t0&&typeof LV!='undefined'&&LV&&LV.A.includes(b))(LV.ots=LV.ots||[]).push({kind:'pass',t:LV.s*LV.n+LV.n*.5,a:LV.A.indexOf(b),v:LV.A.indexOf(a),pos:i,score:22-i+(b.m?9:0)+(a.m?3:0)+(i<=3?10:0)+(i==1?15:0)});if(b.t0<a.t0&&(b.m||a.m||i<=10))ev.push(`L${lap} ⚡ Overtake Mode: ${b.d.n} melewati ${a.d.n}`)}}}
 const STR=[{n:'Agresif',p:1.6,v:1.5,d:'Cepat, Overtake Mode sering dipakai, ban cepat aus'},{n:'Seimbang',p:0,v:1,d:'Stabil, Overtake Mode seimbang'},{n:'Hemat',p:-.8,v:.6,d:'Aman, baterai &amp; ban dihemat'}];
 const W={P:[.25,.5,.25],D:[.5,.2,.3],B:[.34,.33,.33],S:[.4,.15,.45]},TY={P:'Power',D:'Downforce',B:'Seimbang',S:'Jalan kota'};
 const PTS=[25,18,15,12,10,8,6,4,2,1],SPTS=[8,7,6,5,4,3,2,1],sprKey=()=>S.year+'-'+S.rd,SPRQ=()=>SPR.includes(S.rd)&&S.spd!=sprKey(),PART={aero:'Aerodinamika',pow:'Power Unit',chas:'Sasis',rel:'Keandalan'};
@@ -2206,25 +2206,34 @@ requestAnimationFrame(tick)})();
 const DUR=4200;let cur=null,queue=[],race=null;
 const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 const name=o=>lastN(o.d.n).toUpperCase();
-function open(x){const V=race,box=document.getElementById('lvc');if(!box)return;
+function open(x,fin){const V=race,box=fin?document.body:document.getElementById('lvc');if(!box)return;document.getElementById('rpl')?.remove();
  let e=document.getElementById('rpl');if(!e){e=document.createElement('div');e.id='rpl';box.appendChild(e)}
  const v=V.A[x.v],a=x.a<0?null:V.A[x.a],snap=V.snap[Math.max(0,Math.min(V.snap.length-1,Math.floor(x.t/V.n)))];
  /* titik kejadian = posisi korban di lintasan saat insiden */
  const t0=Math.min(...snap.filter(q=>!q.x).map(q=>q.t0),snap[x.v].t0),pr=x.t-(snap[x.v].t0-t0)/V.lb,d=(((pr%1)+1)%1)*V.len;
  const at=k=>V.path.getPointAtLength((((d+k)%V.len)+V.len)%V.len),p=at(0),q=at(3),o=at(-3),ang=Math.atan2(q.y-o.y,q.x-o.x)*180/Math.PI,road=V.path.getAttribute('d');
  const car=(src,id)=>`<g id="${id}"><image href="${src}" x="-11" y="${-11*CARH/CARW}" width="22" height="${22*CARH/CARW}" transform="rotate(180)"/></g>`;
- const solo=!a,title=solo?`${name(v)} menghantam barrier`:`${name(a)} × ${name(v)}`,sub=solo?'Kecelakaan tunggal':x.big?'Tabrakan keras':'Senggolan';
+ const pass=x.kind=='pass',solo=!a,title=pass?`${name(a)} MENYALIP ${name(v)}`:solo?`${name(v)} menghantam barrier`:`${name(a)} × ${name(v)}`,sub=pass?`Merebut P${x.pos}`:solo?'Kecelakaan tunggal':x.big?'Tabrakan keras':'Senggolan';
  /* dunia diputar agar arah balap selalu ke kanan */
- e.innerHTML=`<header><span>⏺ REPLAY · LAP ${Math.min(V.ns*V.n,Math.floor(x.t)+1)}</span><button data-a="again" title="Ulangi">⟲</button><button data-a="close" title="Tutup">✕</button></header>
- <svg viewBox="-34 -19.1 68 38.25"><g class=cam><g transform="rotate(${-ang}) translate(${-p.x} ${-p.y})"><path d="${road}" fill="none" stroke="#6f8c3a" stroke-width="27"/><path d="${road}" fill="none" stroke="#d5dbe2" stroke-width="22"/><path d="${road}" fill="none" stroke="#4a4e57" stroke-width="20"/></g>
+ e.innerHTML=`<header><span>${fin?'⭐ BEST OVERTAKE':pass?'⭐ REPLAY OVERTAKE':'⏺ REPLAY'} · LAP ${Math.min(V.ns*V.n,Math.floor(x.t)+1)}</span><button data-a="again" title="Ulangi">⟲</button><button data-a="close" title="Tutup">✕</button></header>
+ <svg viewBox="-34 -19.1 68 38.25"><g class=cam><g class=road transform="rotate(${-ang}) translate(${-p.x} ${-p.y})"><path d="${road}" fill="none" stroke="#6f8c3a" stroke-width="27"/><path d="${road}" fill="none" stroke="#d5dbe2" stroke-width="22"/><path d="${road}" fill="none" stroke="#4a4e57" stroke-width="20"/></g>
  ${solo?'<path d="M-40 14H40" stroke="#c9ccd2" stroke-width="2.4"/><path d="M-40 14H40" stroke="#d8232f" stroke-width="2.4" stroke-dasharray="4 4"/>':''}
  ${a?car(carSrc(a.t.n),'rpA'):''}${car(carSrc(v.t.n),'rpV')}<g id="rpFx"></g></g></svg>
  <footer><b>${title}</b><br><span style="color:#aab">${sub}</span></footer>`;
  e.onclick=ev=>{const k=ev.target.dataset.a;if(k=='close'){e.remove();cur=null}if(k=='again'&&cur){cur.start=performance.now();cur.hit=0}};
- carHurt(v.t.n,x.big?2:1);
- cur={x,v,a,solo,start:performance.now(),hit:0}}
+ if(pass){e.classList.add('pass');if(fin)e.classList.add('fin')}else carHurt(v.t.n,x.big?2:1);
+ cur={x,v,a,solo,pass,fin,d,start:performance.now(),hit:0}}
 function frame(now){const c=cur,e=document.getElementById('rpl');if(!c||!e)return;
  const t=Math.min(1,(now-c.start)/DUR),H=.42,u=sm((t-H)/(1-H)),big=c.x.big,set=(id,x,y,r)=>{const g=e.querySelector('#'+id);if(g)g.setAttribute('transform',`translate(${x.toFixed(2)},${y.toFixed(2)}) rotate(${r.toFixed(1)})`)};
+ if(c.pass){const V=race,len=V.len,d=c.d+t*90,at=k=>V.path.getPointAtLength((((d+k)%len)+len)%len),p=at(0),q=at(4),o=at(-4);
+  /* kamera ikut melaju menyusuri lintasan */
+  e.querySelector('.road').setAttribute('transform',`rotate(${-Math.atan2(q.y-o.y,q.x-o.x)*180/Math.PI}) translate(${-p.x} ${-p.y})`);
+  const out=sm((t-.22)/.2),back=sm((t-.78)/.18),x=-24+48*sm((t-.05)/.9),y=5*out-5*back;
+  set('rpV',0,-1.2*out+1.2*back,0);set('rpA',x,y,(sm((t-.22)/.1)-sm((t-.34)/.1))*11-(sm((t-.78)/.09)-sm((t-.87)/.09))*11);
+  let fx='';if(t<.3)for(const dy of[-2,0,2])fx+=`<path d="M${x+12} ${y+dy}h9" stroke="#bfe9ff" stroke-width=".6" stroke-dasharray="3 2" stroke-dashoffset="${-now/30}" opacity=".9"/>`;
+  e.querySelector('#rpFx').innerHTML=fx;
+  if(c.fin){if(now-c.start>DUR+1200)c.start=now;return}
+  if(t>=1&&queue.length&&now-c.start>DUR+1500)open(queue.shift());else if(t>=1&&now-c.start>DUR+3500){e.remove();cur=null}return}
  let vx,vy,vr,ax,ay,ar=0,hx,hy;
  if(c.solo){const k=Math.min(1,t/H);vx=-30+32*k;vy=-2+12*k*k;vr=25*k;if(t>H){vx=2+10*u;vy=10-4*u;vr=25+230*u}hx=4;hy=13}
  else{const k=Math.min(1,t/H);vx=-12+14*k;vy=-3.5+1.6*sm(k);vr=0;ax=-34+28*k;ay=4-3*sm(k);ar=-6*k;
@@ -2240,14 +2249,23 @@ function frame(now){const c=cur,e=document.getElementById('rpl');if(!c||!e)retur
  const sh=hit&&t<H+.1?Math.sin(now/18)*(big?1.2:.5):0;e.querySelector('.cam').setAttribute('transform',`translate(${sh},${-sh})`);
  if(t>=1&&queue.length&&now-c.start>DUR+1500)open(queue.shift());
  else if(t>=1&&now-c.start>DUR+7000){e.remove();cur=null}}
+let lastPass=-1e9,best=null;
 function tick(now){const V=typeof LV!='undefined'?LV:null;
- if(V&&V!==race){race=V;cur=null;queue=[];document.getElementById('rpl')?.remove()}
+ if(V&&V!==race){race=V;cur=null;queue=[];best=null;lastPass=-1e9;document.getElementById('rpl')?.remove()}
+ if(V&&!V.stop&&V.ots){for(const x of V.ots)if(!x.seen&&V.t>=x.t){x.seen=1;
+   const record=!best||x.score>best.score;if(record)best=x;
+   /* hanya manuver bagus (depan / tim sendiri), tidak terlalu sering, dan kecelakaan tetap didahulukan */
+   if(x.score>=22&&!cur&&!queue.length&&now-lastPass>(record?9000:22000)){lastPass=now;open(x)}}}
  if(V&&!V.stop&&V.inc){for(const x of V.inc)if(!x.seen&&V.t>=x.t){x.seen=1;
    /* yang keras didahulukan; antrean dibatasi agar replay tidak tertinggal jauh */
    if(x.big)queue.unshift(x);else queue.push(x);queue.length=Math.min(queue.length,2)}
   if(queue.length&&(!cur||now-cur.start>DUR+1500))open(queue.shift())}
  frame(now);requestAnimationFrame(tick)}
-requestAnimationFrame(tick)})();
+requestAnimationFrame(tick);
+/* setelah finis: putar ulang overtake terbaik balapan (lvFinish dibungkus setelah semua skrip dimuat) */
+setTimeout(()=>{const fin1=lvFinish;
+lvFinish=function(){const V=LV,fresh=V&&!V.fin;fin1();if(!fresh)return;
+ const top=(V.ots||[]).reduce((a,b)=>!a||b.score>a.score?b:a,null);if(!top)return;race=V;queue=[];open(top,true)}},0)})();
 </script>
 
 <style id=radiocss>
@@ -2452,7 +2470,7 @@ requestAnimationFrame(tick)})();
 (()=>{let show=false,last=0;
 function tick(now){const V=typeof LV!='undefined'?LV:null,box=document.getElementById('lvc');
  if(V&&box&&!V.stop){const bar=box.querySelector('.cam');
-  if(bar&&!bar.querySelector('.strb')){const b=document.createElement('button');b.className='strb';b.textContent='🧠 Strategi';b.onclick=e=>{e.stopPropagation();show=!show;last=0};bar.appendChild(b)}
+  if(bar&&!bar.querySelector('.strb')){const b=document.createElement('button');b.className='strb';b.textContent='🧠';b.title='Info pit semua tim';b.onclick=e=>{e.stopPropagation();show=!show;last=0};bar.appendChild(b)}
   let e=document.getElementById('strat');
   if(!show){e?.remove()}
   else if(now-last>700){last=now;if(!e){e=document.createElement('div');e.id='strat';box.appendChild(e);e.addEventListener('pointerdown',ev=>{if(ev.target.tagName=='BUTTON')show=false})}
@@ -2460,7 +2478,12 @@ function tick(now){const V=typeof LV!='undefined'?LV:null,box=document.getElemen
    const rows=V.A.map((o,i)=>({o,q:sn[i]})).sort((a,b)=>!!a.q.x-!!b.q.x||a.q.t0-b.q.t0).map(({o,q},p)=>{
     const next=o.plan&&!V.wn?o.plan.at.map(x=>x*V.n+1).find((x,j)=>x>=lap&&j>=q.ps):null,note=[...(o.notes||[])].reverse().find(x=>x.lap<=lap);
     return `<tr class="${o.m?'me':''}"><td>${q.x?'×':p+1}</td><td><b style="color:${tcol(o.t.n)}">▍</b>${lastN(o.d.n)}</td><td><i class=htyre style="border-color:${CP[q.cp].c}">${q.cp}</i></td><td>${q.ps}</td><td>${q.x?'DNF':next?'±L'+next:'—'}</td><td>${note?`L${note.lap} ${note.text}`:STRT[o.pk]?STRT[o.pk].n:''}</td></tr>`}).join('');
-   const top=e.scrollTop;e.innerHTML=`<h4><span>🧠 STRATEGI PIT · rugi pit ±${PITLOSS[V.C[0]]||22} dtk</span><button>✕</button></h4><table><tr><th>#</th><th>Pembalap</th><th>Ban</th><th>Stop</th><th>Rencana</th><th>Strategi / keputusan</th></tr>${rows}</table>`;e.scrollTop=top}}
+   const top=e.scrollTop;e.innerHTML=`<h4><span>🧠 PIT · rugi pit ±${PITLOSS[V.C[0]]||22} dtk</span><button>✕</button></h4><table><tr><th>#</th><th>Pembalap</th><th>Ban</th><th>Stop</th><th>Rencana</th><th>Keputusan</th></tr>${rows}</table>`;e.scrollTop=top}}
  requestAnimationFrame(tick)}
 requestAnimationFrame(tick)})();
 </script>
+
+<style id=otcss>
+#rpl.pass{border-color:#a933e6}#rpl.pass header{background:#a933e6}
+#rpl.fin{position:fixed;right:10px;bottom:10px;z-index:2000;width:min(340px,90vw)}
+</style>
