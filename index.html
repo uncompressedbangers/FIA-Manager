@@ -827,7 +827,7 @@ else if(Q.ph=='brk'){Q.brk-=ds;if(Q.brk<=0)qNext(Q)}
 Q.cars.forEach(c=>{const e=$('#qc'+c.i);if(!e)return;const a=[...c.at].reverse().find(x=>x.s<=Q.t);if(!a||Q.ph!='run'){e.style.display='none';return}const el=Q.t-a.s,tot=a.cr?(a.cs?a.T[0]+a.T[1]*.5:a.T[0]*.5):a.tot;if(el>tot){e.style.display='none';return}e.style.display='';carMove(e,Q.pth,Q.len,Math.min(1,el/a.tot)*Q.len)});
 if(ts-Q.hud>200||Q.ph=='fin'&&!Q.shown){Q.hud=ts;if(Q.ph=='fin')Q.shown=1;qHud(Q)}requestAnimationFrame(qLoop)}
 function qHud(Q){const V=Q.V,sn=o=>o.d.n.split(' ').slice(-1)[0],si=Math.min(Q.si,2),d=Q.defs[si],rem=Math.max(0,Q.dur-Q.t),clk=Math.floor(rem/60)+':'+String(Math.floor(rem%60)).padStart(2,'0'),now=performance.now();
-$('#lqt').innerHTML=`<b>${V.spr?'Kualifikasi Sprint ⚡':'Kualifikasi'} · GP ${V.C[0]}</b> · <b style="color:#e10600">${d[0]}</b> · ${Q.ph=='run'?(rem>0?'⏱ '+clk:'🏁 Bendera finish'):Q.ph=='brk'?'Jeda':'Selesai'} · ${V.wn?'🌧️ Basah':'☀️ Kering'}${Q.msg&&now<Q.msg.t?` <span style="background:#a933e6;color:#fff;padding:3px 10px;border-radius:6px;font-weight:700">${Q.msg.s}</span>`:''}<span style="margin-left:auto">${[1,2,4,12,24].map(x=>`<button class="${Q.sp==x?'p':''}" onpointerdown="QL.sp=${x}">x${x}</button>`).join('')}<button onpointerdown="QL.pause=!QL.pause">${Q.pause?'▶':'⏸'}</button><button onpointerdown="qSkip()">⏭ Lewati</button></span>`;
+$('#lqt').innerHTML=`<b>${V.spr?'Kualifikasi Sprint ⚡':'Kualifikasi'} · GP ${V.C[0]}</b> · <b style="color:#e10600">${d[0]}</b> · ${Q.ph=='run'?(rem>0?'⏱ '+clk:'🏁 Bendera finish'):Q.ph=='brk'?'Jeda':'Selesai'} · ${V.wn?'🌧️ Basah':'☀️ Kering'}${Q.msg&&now<Q.msg.t?` <span style="background:#a933e6;color:#fff;padding:3px 10px;border-radius:6px;font-weight:700">${Q.msg.s}</span>`:''}<span style="margin-left:auto">${[.5,1,2,4,12,24].map(x=>`<button class="${Q.sp==x?'p':''}" onpointerdown="QL.sp=${x}">x${x}</button>`).join('')}<button onpointerdown="QL.pause=!QL.pause">${Q.pause?'▶':'⏸'}</button><button onpointerdown="qSkip()">⏭ Lewati</button></span>`;
 const R=qRank(Q),keep=d[2],lead=R[0]&&R[0].best,W='<u class="sx sw">—</u>',cell=(c,k)=>{const a=[...c.at].reverse().find(x=>x.s<=Q.t);if(!a)return W;const el=Q.t-a.s,T=a.T,ce=[T[0],T[0]+T[1],a.tot];if(k>=(a.cr?a.cs:3)||el<ce[k])return W;const t=T[k],cl=t<=Q.sb[k]+1e-9?'sp':t<=c.pb[k]+1e-9?'sg':'sy';return`<u class="sx ${cl}">${t.toFixed(2)}</u>`},
 row=(c,i)=>`<div data-i="${c.i}" class="lqr${c.o.m?' me':''}${keep&&i==keep-1?' cut':''}"><span>${i+1}</span>${dot(c.o.t.n)}<b>${sn(c.o)}${c.cr?' 💥':''}</b>${cell(c,0)}${cell(c,1)}${cell(c,2)}<span>${c.best==null?'—':qFmt(c.best)}</span><span>${c.best==null||c===R[0]?'':'+'+(c.best-lead).toFixed(3)}</span></div>`,
 off=Q.ph=='fin'?Q.fgrid.slice(Q.grid.length):Q.elim,base0=Q.ph=='fin'?Q.grid.length:Q.A.length-Q.elim.length;
@@ -855,8 +855,10 @@ for(let i=0;i<L.length-1;i++){const a=L[i],b=L[i+1];if(a.x||b.x)continue;if(s&&b
 const hot=o=>o.m?(o.pl||3)>=4:o.sg==0,p=(s?.016*k*(b.om?1.8:1):.03)*Math.max(.3,(100-b.d.race)/20)*(hot(b)?1.5:1);
 if(Math.random()>=p)continue;
 const v=b.d.race<=a.d.race?b:a,w=v===a?b:a,big=Math.random()<.3;
+lvInc(V,{t:s*V.n+V.n*.5,v:V.A.indexOf(v),a:V.A.indexOf(w),big:big?1:0});
 if(!big){ev.push(`L${lap} 💢 Senggolan ${b.d.n} dengan ${a.d.n}!`);lvHit(V,v,1,lap,ko);if(Math.random()<.25)lvHit(V,w,1,lap,ko)}
 else{ev.push(`L${lap} 💥 Tabrakan keras ${b.d.n} dengan ${a.d.n}!`);lvHit(V,v,2,lap,ko);if(Math.random()<.5)lvHit(V,w,Math.random()<.35?2:1,lap,ko)}}}
+function lvInc(V,x){(V.inc=V.inc||[]).push(x)}
 function lvHit(V,o,lv,lap,ko){if(o.x)return;const ev=V.ev;
 if(lv==2&&Math.random()<.35){ko(o,`${o.d.n} keluar (kerusakan fatal).`+dmg(o.t,o.d,'F1'));return}
 o.t0+=lv==2?6+Math.random()*6:1+Math.random()*2;o.dm=Math.max(o.dm||0,lv);
@@ -873,7 +875,7 @@ const pl=o.plan&&!V.wn&&o.pi<o.plan.at.length?o.plan.at[o.pi]:-1;
 if(s>0&&s<ns-1&&((!V.spr&&o.ps<3&&(o.w>[78,84,90][o.sg]+ri(-6,6)||scOn&&o.w>40&&Math.random()<.5||pl>=0&&(s>=pl||scOn&&s>=pl-3)))||(!o.m&&lvPen(o)>=3&&o.ps<4)||(o.pn&&(o.ps<4||o.dm))||o.dm==2||(o.dm==1&&!o.m&&!V.spr&&s<ns*.6))){lvFix(V,o,lap);o.ps++;o.pn=0;const nc=o.nx||(pl>=0&&o.plan.c[o.pi+1])||lvAI(o,s);o.pi++;o.nx=null;o.cp=nc;o.us+=nc;const bad=Math.random()<.05;o.t0+=20-(o.t.fac.pit-1)*.7-(o.t.st[2].k-70)*.04+g()+(bad?8:0)-(scOn?10:0);o.w=0;if(bad||o.m)ev.push(`L${lap} 🔧 ${bad?'Pit stop lambat':'Pit stop'}: ${d.n} (${o.t.n}) → ban ${CP[nc].n}`)}
 const p=V.pc(o),wp=(o.w/100)**2*.8+Math.max(0,o.w-70)/20*1.2+lvPen(o);o.t0+=n*[0,.25,1.2][o.dm||0]+n*((100-p)*.055+wp)+g()*.35*Math.sqrt(k)*(scOn?0:1);o.bl=Math.min(o.bl,(100-p)*.055+wp+Math.random()*.1);
 if(Math.random()<(100-o.t.car.rel-(((o.t.cu&&o.t.cu[o.si])||{}).rel||0))/100*.012*k)ko(o,`${d.n} berhenti: ${['kerusakan mesin','masalah hidrolik','girboks pecah','suspensi patah'][ri(0,3)]} (${o.t.n})`);
-else if(Math.random()<(100-d.cons)/100*.025*k){const ls=ri(4,12);o.t0+=ls;if(Math.random()<.15&&d.cons<85)ko(o,`${d.n} menabrak barrier sendirian!`+dmg(o.t,d,'F1'));else ev.push(`L${lap} 🌀 ${d.n} spin/lockup, rugi ${ls} detik`)}
+else if(Math.random()<(100-d.cons)/100*.025*k){const ls=ri(4,12);o.t0+=ls;if(Math.random()<.15&&d.cons<85)ko(o,`${d.n} menabrak barrier sendirian!`+dmg(o.t,d,'F1')),lvInc(V,{t:o.lp,v:A.indexOf(o),a:-1,big:1});else ev.push(`L${lap} 🌀 ${d.n} spin/lockup, rugi ${ls} detik`)}
 else if(Math.random()<.012*k){o.t0+=8;ev.push(`L${lap} ⚠️ ${d.n} overheating`)}
 else if(Math.random()<.012*k){o.t0+=5;ev.push(`L${lap} 🟨 Penalti 5 detik untuk ${d.n}`)}});
 lvContact(V,lap,k,ko,scOn);
@@ -979,7 +981,7 @@ e.innerHTML=`<div class=hcard><h3>🌧️ Hujan ${V.wl==2?'deras':'turun'}! Pili
 function rainGo(){const V=LV;V.ask=0;V.pause=false;V.hud=0;$('#lvrain').remove()}
 function lvSet(i,k,v){const o=LV.A[i];if(!o||!o.m)return;o[k]=v;if(k=='pl')o.sg=v>=4?0:v<=2?2:1;LV.hud=0}
 function lvCam(i){const s=document.querySelector("#lvc .cam select");if(s){s.value=i;s.onchange()}}
-function lvSpd(d){const a=[1,2,4,12,24];LV.sp=a[Math.max(0,Math.min(4,a.indexOf(LV.sp)+d))];LV.hud=0}
+function lvSpd(d){const a=[.5,1,2,4,12,24];LV.sp=a[Math.max(0,Math.min(5,a.indexOf(LV.sp)+d))];LV.hud=0}
 function lvDots(i,k,v,max,off){return `<div class=hdots>${Array.from({length:max},(_,j)=>`<button title="${k=='pl'?'Pace':'Fuel'} ${j+1}" class="${j<v?'on':''}" onpointerdown="lvSet(${i},'${k}',${j+1})" ${off?'disabled':''}></button>`).join('')}</div>`}
 function lvCard(r,pos){const V=LV,o=r.o,i=r.i,off=r.out||!o.m,c=r.cp||'M',bat=Math.round(o.bat==null?70:o.bat),tab=o.tab||0,col=tcol(o.t.n),
 tt=Math.round(84+(o.pl||[4,3,2][o.sg])*7+r.w*.12),et=Math.round(106+o.fu*6+(o.pl||3)*2),used=[...new Set(o.us.split(''))].join('/'),rc=o.m?lvRec(o):null;
@@ -2140,5 +2142,62 @@ const html=done.map(q=>`<b class="${q.o.m?'me':''}" style="left:${q.x.toFixed(0)
 if(L._h!==html)L.innerHTML=L._h=html;
 if(k=='lv')banner(box)}
 requestAnimationFrame(tick)}
+requestAnimationFrame(tick)})();
+</script>
+
+<style id=rpcss>
+#rpl{position:absolute;right:8px;bottom:8px;width:min(340px,46%);background:#12141d;border:2px solid #e10600;border-radius:10px;overflow:hidden;z-index:8;color:#fff;box-shadow:0 8px 24px #000a}
+#rpl header{display:flex;align-items:center;gap:6px;padding:3px 8px;font-size:11px;font-weight:800;background:#e10600}
+#rpl header span{margin-right:auto}#rpl header button{background:#0006!important;margin:0;padding:1px 8px;width:auto;border:0;border-radius:5px;color:#fff;font:inherit;cursor:pointer}
+#rpl svg{display:block;width:100%;aspect-ratio:16/9;background:#3f5a24}#rpl footer{padding:5px 8px;font-size:11px;line-height:1.35}
+@media(max-width:900px){#lvev{display:none}#rpl{width:230px}}
+</style>
+<script>
+/* Layar replay kecil: rekonstruksi kecelakaan dalam gerak lambat di titik kejadian */
+(()=>{
+const DUR=4200;let cur=null,queue=[],race=null;
+const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+const name=o=>lastN(o.d.n).toUpperCase();
+function open(x){const V=race,box=document.getElementById('lvc');if(!box)return;
+ let e=document.getElementById('rpl');if(!e){e=document.createElement('div');e.id='rpl';box.appendChild(e)}
+ const v=V.A[x.v],a=x.a<0?null:V.A[x.a],snap=V.snap[Math.max(0,Math.min(V.snap.length-1,Math.floor(x.t/V.n)))];
+ /* titik kejadian = posisi korban di lintasan saat insiden */
+ const t0=Math.min(...snap.filter(q=>!q.x).map(q=>q.t0),snap[x.v].t0),pr=x.t-(snap[x.v].t0-t0)/V.lb,d=(((pr%1)+1)%1)*V.len;
+ const at=k=>V.path.getPointAtLength((((d+k)%V.len)+V.len)%V.len),p=at(0),q=at(3),o=at(-3),ang=Math.atan2(q.y-o.y,q.x-o.x)*180/Math.PI,road=V.path.getAttribute('d');
+ const car=(src,id)=>`<g id="${id}"><image href="${src}" x="-11" y="${-11*CARH/CARW}" width="22" height="${22*CARH/CARW}" transform="rotate(180)"/></g>`;
+ const solo=!a,title=solo?`${name(v)} menghantam barrier`:`${name(a)} × ${name(v)}`,sub=solo?'Kecelakaan tunggal':x.big?'Tabrakan keras':'Senggolan';
+ /* dunia diputar agar arah balap selalu ke kanan */
+ e.innerHTML=`<header><span>⏺ REPLAY · LAP ${Math.min(V.ns*V.n,Math.floor(x.t)+1)}</span><button data-a="again" title="Ulangi">⟲</button><button data-a="close" title="Tutup">✕</button></header>
+ <svg viewBox="-34 -19.1 68 38.25"><g class=cam><g transform="rotate(${-ang}) translate(${-p.x} ${-p.y})"><path d="${road}" fill="none" stroke="#6f8c3a" stroke-width="27"/><path d="${road}" fill="none" stroke="#d5dbe2" stroke-width="22"/><path d="${road}" fill="none" stroke="#4a4e57" stroke-width="20"/></g>
+ ${solo?'<path d="M-40 14H40" stroke="#c9ccd2" stroke-width="2.4"/><path d="M-40 14H40" stroke="#d8232f" stroke-width="2.4" stroke-dasharray="4 4"/>':''}
+ ${a?car(carSrc(a.t.n),'rpA'):''}${car(carSrc(v.t.n),'rpV')}<g id="rpFx"></g></g></svg>
+ <footer><b>${title}</b><br><span style="color:#aab">${sub}</span></footer>`;
+ e.onclick=ev=>{const k=ev.target.dataset.a;if(k=='close'){e.remove();cur=null}if(k=='again'&&cur){cur.start=performance.now();cur.hit=0}};
+ carHurt(v.t.n,x.big?2:1);
+ cur={x,v,a,solo,start:performance.now(),hit:0}}
+function frame(now){const c=cur,e=document.getElementById('rpl');if(!c||!e)return;
+ const t=Math.min(1,(now-c.start)/DUR),H=.42,u=sm((t-H)/(1-H)),big=c.x.big,set=(id,x,y,r)=>{const g=e.querySelector('#'+id);if(g)g.setAttribute('transform',`translate(${x.toFixed(2)},${y.toFixed(2)}) rotate(${r.toFixed(1)})`)};
+ let vx,vy,vr,ax,ay,ar=0,hx,hy;
+ if(c.solo){const k=Math.min(1,t/H);vx=-30+32*k;vy=-2+12*k*k;vr=25*k;if(t>H){vx=2+10*u;vy=10-4*u;vr=25+230*u}hx=4;hy=13}
+ else{const k=Math.min(1,t/H);vx=-12+14*k;vy=-3.5+1.6*sm(k);vr=0;ax=-34+28*k;ay=4-3*sm(k);ar=-6*k;
+  if(t>H){vx=2+(big?18:14)*u;vy=-1.9-(big?9:3)*u;vr=(big?-320:-35)*u;ax=-6+(big?9:16)*u;ay=1+(big?7:2)*u;ar=-6+(big?75:14)*u}hx=-2;hy=-.5;set('rpA',ax,ay,ar)}
+ set('rpV',vx,vy,vr);
+ const hit=t>=H;if(hit!=!!c.hit){c.hit=hit;const src=hit?carHurt(c.v.t.n,big?2:1):carSrc(c.v.t.n),img=e.querySelector('#rpV image');if(src)img.setAttribute('href',src)}
+ let fx='';if(hit){const q=(t-H)/(1-H),n=big?14:6;
+  if(q<.25)fx+=`<circle cx="${hx}" cy="${hy}" r="${2+q*(big?40:18)}" fill="#ffd34d" opacity="${1-q*4}"/>`;
+  for(let i=0;i<n;i++){const an=i*2.4,r=(5+(i*7)%11)*sm(q*1.5);fx+=`<path d="M0 0l1.6 .5l-1 1z" fill="${i%3?'#111':tcol(c.v.t.n)}" transform="translate(${(hx+Math.cos(an)*r+4*q).toFixed(1)},${(hy+Math.sin(an)*r*.7).toFixed(1)}) rotate(${(i*67+q*400)%360})"/>`}
+  if(big)for(let i=0;i<7;i++){const s=(q*1.6+i/7)%1;fx+=`<circle cx="${(vx-s*9).toFixed(1)}" cy="${(vy-s*(3+i%3)).toFixed(1)}" r="${(1+s*4).toFixed(1)}" fill="#b8bcc4" opacity="${(.6*(1-s)*sm(q*4)).toFixed(2)}"/>`}}
+ e.querySelector('#rpFx').innerHTML=fx;
+ /* guncangan kamera saat benturan */
+ const sh=hit&&t<H+.1?Math.sin(now/18)*(big?1.2:.5):0;e.querySelector('.cam').setAttribute('transform',`translate(${sh},${-sh})`);
+ if(t>=1&&queue.length&&now-c.start>DUR+1500)open(queue.shift());
+ else if(t>=1&&now-c.start>DUR+7000){e.remove();cur=null}}
+function tick(now){const V=typeof LV!='undefined'?LV:null;
+ if(V&&V!==race){race=V;cur=null;queue=[];document.getElementById('rpl')?.remove()}
+ if(V&&!V.stop&&V.inc){for(const x of V.inc)if(!x.seen&&V.t>=x.t){x.seen=1;
+   /* yang keras didahulukan; antrean dibatasi agar replay tidak tertinggal jauh */
+   if(x.big)queue.unshift(x);else queue.push(x);queue.length=Math.min(queue.length,2)}
+  if(queue.length&&(!cur||now-cur.start>DUR+1500))open(queue.shift())}
+ frame(now);requestAnimationFrame(tick)}
 requestAnimationFrame(tick)})();
 </script>
