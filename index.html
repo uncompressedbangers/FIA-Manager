@@ -821,7 +821,7 @@ function qClose(Q){const R=qRank(Q),keep=Q.defs[Q.si][2];R.forEach((c,i)=>c.rk=i
 if(keep){const el=R.slice(keep);Q.elim.unshift(...el.map(c=>c.o));Q.evl.push(`🏁 ${Q.defs[Q.si][0]} selesai. Tersingkir: ${el.map(c=>c.o.d.n.split(' ').slice(-1)[0]).join(', ')}`);Q.ph='brk';Q.brk=90}
 else{Q.grid=R.map(c=>c.o);Q.ph='fin';qDone(Q)}}
 function qDone(Q){const gr=Q.grid.concat(Q.elim),V=Q.V;gr.forEach((o,i)=>o.q=1000-i);Q.crash.forEach(x=>V.ev.push(`Q: ${x.c.o.d.n} (${x.c.o.t.n}) menabrak di ${Q.defs[x.s][0]}, tanpa waktu!`+dmg(x.c.o.t,x.c.o.d,'F1')));Q.fgrid=gr;Q.fin=1}
-function qLoop(ts){const Q=window.QL;if(!Q||Q.stop)return;const dt=Q.last?Math.min(ts-Q.last,100):0;Q.last=ts;const ds=Q.pause?0:dt/1000*40*Q.sp;
+function qLoop(ts){const Q=window.QL;if(!Q||Q.stop)return;const dt=Q.last?Math.min(ts-Q.last,100):0;Q.last=ts;const ds=Q.pause?0:dt/1000*40*(Q.sp<1?.2:Q.sp);
 if(Q.ph=='run'){Q.t+=ds;qProc(Q);if(Q.t>=Q.end){Q.t=Q.end;qProc(Q);qClose(Q)}}
 else if(Q.ph=='brk'){Q.brk-=ds;if(Q.brk<=0)qNext(Q)}
 Q.cars.forEach(c=>{const e=$('#qc'+c.i);if(!e)return;const a=[...c.at].reverse().find(x=>x.s<=Q.t);if(!a||Q.ph!='run'){e.style.display='none';return}const el=Q.t-a.s,tot=a.cr?(a.cs?a.T[0]+a.T[1]*.5:a.T[0]*.5):a.tot;if(el>tot){e.style.display='none';return}e.style.display='';carMove(e,Q.pth,Q.len,Math.min(1,el/a.tot)*Q.len)});
@@ -859,6 +859,7 @@ lvInc(V,{t:s*V.n+V.n*.5,v:V.A.indexOf(v),a:V.A.indexOf(w),big:big?1:0});
 if(!big){ev.push(`L${lap} 💢 Senggolan ${b.d.n} dengan ${a.d.n}!`);lvHit(V,v,1,lap,ko);if(Math.random()<.25)lvHit(V,w,1,lap,ko)}
 else{ev.push(`L${lap} 💥 Tabrakan keras ${b.d.n} dengan ${a.d.n}!`);lvHit(V,v,2,lap,ko);if(Math.random()<.5)lvHit(V,w,Math.random()<.35?2:1,lap,ko)}}}
 function lvInc(V,x){(V.inc=V.inc||[]).push(x)}
+function lvPitLog(V,o,dm,from,to,bad){(V.pits=V.pits||[]).push({t:V.s*V.n+.3,i:V.A.indexOf(o),dm,from,to,bad})}
 function lvHit(V,o,lv,lap,ko){if(o.x)return;const ev=V.ev;
 if(lv==2&&Math.random()<.35){ko(o,`${o.d.n} keluar (kerusakan fatal).`+dmg(o.t,o.d,'F1'));return}
 o.t0+=lv==2?6+Math.random()*6:1+Math.random()*2;o.dm=Math.max(o.dm||0,lv);
@@ -867,12 +868,12 @@ function lvFix(V,o,lap){if(!o.dm)return;o.t0+=o.dm==2?8:4;o.dm=0;V.ev.push(`L${l
 function lvStep(){const V=LV,A=V.A,ev=V.ev,n=V.n,ns=V.ns,s=V.s,lap=s*n+1,le=lap+n-1,k=n/6,L=V.live(),pre=[...L],scOn=V.sc>0;let inc=0;
 aiModes(pre);ersAuto(pre);const ko=(o,t)=>{o.x=lap;o.lp=lap+ri(0,n-1);inc=1;ev.push(`L${o.lp} 💥 ${t}`)};
 if(s==0)L.forEach(o=>o.t0+=g()*.8-(o.d.race-80)*.03);
-if(s==V.rs){V.wn=true;V.wl=V.wl||(Math.random()<.35?2:1);const rc=V.wl==2?'W':'I';ev.push(`L${lap} 🌧️ Hujan ${V.wl==2?'deras':'turun'}! Tim berebut ban ${CP[rc].n}.`);L.forEach(o=>{o.plan=null;const q=o.t.st[2].k,c=o.m&&V.pick&&V.pick[V.A.indexOf(o)];if(c){o.pn=0;o.nx=null;if(c!='stay'){lvFix(V,o,lap);o.ps++;o.t0+=18;o.w=0;o.cp=c;o.us+=c;ev.push(`L${lap} 🔧 ${o.d.n} masuk pit → ban ${CP[c].n}`)}else ev.push(`L${lap} ⚠️ ${o.d.n} bertahan dengan ban kering!`)}else if(Math.random()<.5+(q-70)/100+(o.d.wet-80)/200){o.t0+=18;o.w=0;o.cp=rc;o.us+=rc}else{o.t0+=ri(0,3);if(o.m)ev.push(`L${lap} ⚠️ ${o.d.n} masih di ban kering! Pit untuk ${CP[rc].n}.`)}})}
+if(s==V.rs){V.wn=true;V.wl=V.wl||(Math.random()<.35?2:1);const rc=V.wl==2?'W':'I';ev.push(`L${lap} 🌧️ Hujan ${V.wl==2?'deras':'turun'}! Tim berebut ban ${CP[rc].n}.`);L.forEach(o=>{o.plan=null;const q=o.t.st[2].k,c=o.m&&V.pick&&V.pick[V.A.indexOf(o)];if(c){o.pn=0;o.nx=null;if(c!='stay'){lvPitLog(V,o,o.dm||0,o.cp,c,false);lvFix(V,o,lap);o.ps++;o.t0+=18;o.w=0;o.cp=c;o.us+=c;ev.push(`L${lap} 🔧 ${o.d.n} masuk pit → ban ${CP[c].n}`)}else ev.push(`L${lap} ⚠️ ${o.d.n} bertahan dengan ban kering!`)}else if(Math.random()<.5+(q-70)/100+(o.d.wet-80)/200){o.t0+=18;o.w=0;o.cp=rc;o.us+=rc}else{o.t0+=ri(0,3);if(o.m)ev.push(`L${lap} ⚠️ ${o.d.n} masih di ban kering! Pit untuk ${CP[rc].n}.`)}})}
 const tow=new Set(scOn||!s?[]:pre.filter((o,i)=>i&&o.t0-pre[i-1].t0>=.3&&o.t0-pre[i-1].t0<=1));
 L.forEach(o=>{const d=o.d;if(tow.has(o))o.t0-=n*.035;o.w=Math.min(100,o.w+lvWR(o,o.cp));
 if(o.m){o.fk+=n*[.1,0,-.12][o.fu-1];if(o.fk<-1&&o.fu>1){o.fu=1;ev.push(`L${lap} ⛽ ${d.n}: bahan bakar kritis, otomatis mode hemat.`)}}
 const pl=o.plan&&!V.wn&&o.pi<o.plan.at.length?o.plan.at[o.pi]:-1;
-if(s>0&&s<ns-1&&((!V.spr&&o.ps<3&&(o.w>[78,84,90][o.sg]+ri(-6,6)||scOn&&o.w>40&&Math.random()<.5||pl>=0&&(s>=pl||scOn&&s>=pl-3)))||(!o.m&&lvPen(o)>=3&&o.ps<4)||(o.pn&&(o.ps<4||o.dm))||o.dm==2||(o.dm==1&&!o.m&&!V.spr&&s<ns*.6))){lvFix(V,o,lap);o.ps++;o.pn=0;const nc=o.nx||(pl>=0&&o.plan.c[o.pi+1])||lvAI(o,s);o.pi++;o.nx=null;o.cp=nc;o.us+=nc;const bad=Math.random()<.05;o.t0+=20-(o.t.fac.pit-1)*.7-(o.t.st[2].k-70)*.04+g()+(bad?8:0)-(scOn?10:0);o.w=0;if(bad||o.m)ev.push(`L${lap} 🔧 ${bad?'Pit stop lambat':'Pit stop'}: ${d.n} (${o.t.n}) → ban ${CP[nc].n}`)}
+if(s>0&&s<ns-1&&((!V.spr&&o.ps<3&&(o.w>[78,84,90][o.sg]+ri(-6,6)||scOn&&o.w>40&&Math.random()<.5||pl>=0&&(s>=pl||scOn&&s>=pl-3)))||(!o.m&&lvPen(o)>=3&&o.ps<4)||(o.pn&&(o.ps<4||o.dm))||o.dm==2||(o.dm==1&&!o.m&&!V.spr&&s<ns*.6))){const pdm=o.dm||0,poc=o.cp;lvFix(V,o,lap);o.ps++;o.pn=0;const nc=o.nx||(pl>=0&&o.plan.c[o.pi+1])||lvAI(o,s);o.pi++;o.nx=null;o.cp=nc;o.us+=nc;const bad=Math.random()<.05;lvPitLog(V,o,pdm,poc,nc,bad);o.t0+=20-(o.t.fac.pit-1)*.7-(o.t.st[2].k-70)*.04+g()+(bad?8:0)-(scOn?10:0);o.w=0;if(bad||o.m)ev.push(`L${lap} 🔧 ${bad?'Pit stop lambat':'Pit stop'}: ${d.n} (${o.t.n}) → ban ${CP[nc].n}`)}
 const p=V.pc(o),wp=(o.w/100)**2*.8+Math.max(0,o.w-70)/20*1.2+lvPen(o);o.t0+=n*[0,.25,1.2][o.dm||0]+n*((100-p)*.055+wp)+g()*.35*Math.sqrt(k)*(scOn?0:1);o.bl=Math.min(o.bl,(100-p)*.055+wp+Math.random()*.1);
 if(Math.random()<(100-o.t.car.rel-(((o.t.cu&&o.t.cu[o.si])||{}).rel||0))/100*.012*k)ko(o,`${d.n} berhenti: ${['kerusakan mesin','masalah hidrolik','girboks pecah','suspensi patah'][ri(0,3)]} (${o.t.n})`);
 else if(Math.random()<(100-d.cons)/100*.025*k){const ls=ri(4,12);o.t0+=ls;if(Math.random()<.15&&d.cons<85)ko(o,`${d.n} menabrak barrier sendirian!`+dmg(o.t,d,'F1')),lvInc(V,{t:o.lp,v:A.indexOf(o),a:-1,big:1});else ev.push(`L${lap} 🌀 ${d.n} spin/lockup, rugi ${ls} detik`)}
@@ -958,7 +959,7 @@ side[j]=l});
 run.forEach((r,j)=>{const l=side[j],lim=l?Math.min(end[l],end[0]):Math.min(end[-1],end[0],end[1]);vd[j]=Math.min(D[j],lim-L);end[l]=vd[j];
 const o=r.o,lag=D[j]-vd[j];if(o._s==null){o._s=l;o._l=lag}else{o._s+=(l-o._s)*k;o._l+=(lag-o._l)*k}
 r.side=o._s*4.6*dk;r.vd=D[j]-o._l-back})}
-function lvLoop(ts){const V=LV;if(!V||V.stop)return;const dt=V.last?Math.min(ts-V.last,100):0;V.last=ts;if(!V.pause&&!V.done&&!V.ask)V.t+=dt/4000*V.sp;
+function lvLoop(ts){const V=LV;if(!V||V.stop)return;const dt=V.last?Math.min(ts-V.last,100):0;V.last=ts;if(!V.pause&&!V.done&&!V.ask)V.t+=dt/4000*(V.sp<1?.2:V.sp);
 while(!(V.s==0&&V.pause)&&!V.ask&&V.s<V.ns&&V.t>=V.s*V.n){if(V.s==V.rs&&!V.pick&&V.A.some(o=>o.m&&!o.x)){rainAsk();break}lvStep();V.s++}
 if(V.t>=V.ns*V.n&&!V.done){V.t=V.ns*V.n;V.done=1;setTimeout(lvFinish,700)}
 const R=lvPos();lvLanes(R,dt);R.forEach((r,i)=>{const e=$('#lc'+r.i);if(!e)return;if(r.out){e.style.display='none';return}e.style.display='';carMove(e,V.path,V.len,r.vd,r.side);const ring=e.querySelector(':scope>circle');ring.setAttribute('stroke',r.dm==2?'#ff2d2d':r.dm?'#ffb703':r.o.m?'#fff':'none');ring.setAttribute('stroke-width',r.dm?1.4:.8);e.classList.toggle('tow',!!r.tow);const hurt=r.dm?carHurt(r.o.t.n,r.dm):carSrc(r.o.t.n);if(hurt&&e._dm!==r.dm){e._dm=r.dm;e.querySelector('image.body').setAttribute('href',hurt);e.classList.toggle('broke',r.dm==2);e.classList.toggle('scuff',r.dm==1)}e.lastChild.textContent=i+1});
@@ -2198,6 +2199,154 @@ function tick(now){const V=typeof LV!='undefined'?LV:null;
    /* yang keras didahulukan; antrean dibatasi agar replay tidak tertinggal jauh */
    if(x.big)queue.unshift(x);else queue.push(x);queue.length=Math.min(queue.length,2)}
   if(queue.length&&(!cur||now-cur.start>DUR+1500))open(queue.shift())}
+ frame(now);requestAnimationFrame(tick)}
+requestAnimationFrame(tick)})();
+</script>
+
+<style id=radiocss>
+#rad{position:absolute;left:8px;top:48px;width:min(300px,62%);z-index:9}
+#rad.fin{position:fixed;left:50%;top:10px;transform:translateX(-50%);width:min(420px,94%);z-index:2000}
+#rad .box{background:#12141df5;color:#fff;border-radius:10px;border-left:5px solid var(--tc);overflow:hidden;box-shadow:0 8px 24px #000a;font-size:12px}
+#rad header{display:flex;align-items:center;gap:8px;padding:5px 9px;background:#242838;font-weight:800}
+#rad header span{margin-right:auto}#rad header small{display:block;font-size:9px;color:#aab;letter-spacing:2px}
+#rad header button{background:#0006;color:#fff;border:0;border-radius:5px;padding:1px 8px;margin:0;width:auto;cursor:pointer}
+#rad .wave{display:flex;gap:2px;align-items:center;height:16px}#rad .wave i{width:3px;background:var(--tc);height:4px;animation:wv .5s ease-in-out infinite alternate}
+@keyframes wv{to{height:16px}}
+#rad p{margin:0;padding:5px 10px;line-height:1.4}#rad p b{color:var(--tc);font-size:10px;display:block}#rad p.eng b{color:#aab}
+#rad .bip{background:#e10600;color:#fff;border-radius:3px;padding:0 5px;font-weight:800;letter-spacing:1px}
+</style>
+<script>
+/* Team radio: pembalap <-> race engineer, umpatan disensor, ucapan selamat team principal */
+(()=>{
+let mode=0;try{mode=+localStorage.getItem('f1radio')||0}catch(e){} /* 0 suara+teks, 1 teks saja, 2 mati */
+const ICON=['📻🔊','📻💬','📻✖'],seen=new Set();let race=null,queue=[],busy=0,timers=[],ac=null;
+const pick=a=>a[Math.floor(Math.random()*a.length)],first=o=>o.d.n.split(' ')[0];
+/* D = pembalap, E = engineer; [bip] = kata yang disensor */
+const L={
+start:[[['E','Oke {n}, start yang bersih. Jaga posisi di tikungan pertama.'],['D','Siap. Ayo kita gas.']]],
+hit:[[['D','Apa-apaan itu?! Dia nabrak saya! [bip]!'],['E','Kami lihat, {n}. Tetap tenang, cek mobilnya.']],[['D','[bip]! Dia tidak kasih ruang sama sekali!'],['E','Diterima. Kami laporkan ke steward.']]],
+minor:[[['D','Sayap depan saya kena. Mobilnya understeer.'],['E','Data menunjukkan kerusakan ringan. Bilang kalau mau box.']],[['D','Ada yang rusak di depan, [bip].'],['E','Diterima, {n}. Bisa lanjut, tapi hati-hati.']]],
+big:[[['D','Mobilnya rusak parah! [bip]! [bip]!'],['E','Box, box! Pelan-pelan saja ke pit.']]],
+dnf:[[['D','[bip]... selesai sudah. Maaf, teman-teman.'],['E','Yang penting kamu tidak apa-apa, {n}. Matikan mesin.']],[['D','Tidak, tidak, tidak! [bip]!'],['E','Kami mengerti. Keluar dari mobil dengan aman.']]],
+pass:[[['E','Bagus, {n}! Posisinya sudah milikmu.'],['D','Gampang. Siapa berikutnya?']],[['D','Lewat! Yes!'],['E','Manuver cantik. Terus dorong.']]],
+passed:[[['D','Dia lewat saya. Saya tidak punya tenaga, [bip].'],['E','Diterima. Isi baterai, serang balik di lap depan.']]],
+pit:[[['E','Box, box, {n}. Box sekarang.'],['D','Oke, masuk.']],[['D','Bannya sudah habis.'],['E','Box lap ini. Ban baru sudah siap.']]],
+sc:[[['E','Safety car, safety car. Jaga delta.'],['D','Diterima. Ban saya mulai dingin.']]],
+green:[[['E','Safety car masuk. Siap-siap restart.'],['D','Siap. Jangan ganggu saya dulu.']]],
+rain:[[['D','Mulai hujan! Licin sekali di sini.'],['E','Diterima. Kami pantau, siapkan ban basah.']]],
+spin:[[['D','Aduh! [bip]! Saya kehilangan bagian belakang.'],['E','Tidak apa-apa, {n}. Fokus, lanjutkan.']]],
+pen:[[['D','Penalti?! Kalian bercanda? [bip]!'],['E','Kepala dingin, {n}. Kita kejar waktunya.']]],
+hot:[[['E','Suhu mesin tinggi. Angkat gas sedikit di lintasan lurus.'],['D','Oke, oke.']]],
+lead:[[['E','P1, {n}. Kamu memimpin balapan.'],['D','Bagus. Kasih tahu jarak ke belakang.']]],
+fast:[[['E','Fastest lap, {n}. Kerja bagus.'],['D','Mobilnya terasa enak sekali!']]]};
+const RULES=[[/🔴 Kerusakan BERAT: (.+?) \(/,'big',5,1.5],[/🟡 Kerusakan ringan: (.+?) \(/,'minor',4,1.5],[/(?:Senggolan|Tabrakan keras) (.+?) dengan .+!/,'hit',3,1.5],
+[/💥 (.+?) (?:berhenti|menabrak|keluar)/,'dnf',6,0],[/🌀 (.+?) spin/,'spin',3,1],[/Penalti \d+ detik(?: untuk|:) (.+?)(?: tidak|$)/,'pen',3,1],[/⚠️ (.+?) overheating/,'hot',2,1],
+[/(?:Pit stop(?: lambat)?: (.+?) \()|(?:🔧 (.+?) masuk pit)/,'pit',2,1],[/Overtake Mode: (.+?) melewati (.+)$/,'pass',1,1],[/👑 (.+?) merebut/,'lead',4,2],[/FASTEST LAP: (.+?) \(/,'fast',1,0],
+[/🚨 SAFETY CAR keluar/,'sc',2,1],[/🟢 Safety Car masuk/,'green',2,1],[/🌧️ Hujan/,'rain',3,0]];
+function beep(){try{ac=ac||new (window.AudioContext||webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=1000;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.35)}catch(e){}}
+/* suara: potong kalimat di [bip], bunyikan bip di antaranya */
+function say(lines){if(mode||!window.speechSynthesis)return;speechSynthesis.cancel();const parts=[];
+lines.forEach(([w,t])=>t.split(/(\[bip\])/).forEach(s=>{if(/[a-z\[]/i.test(s))parts.push([w,s])}));
+let i=0;const next=()=>{const p=parts[i++];if(!p||mode)return;if(p[1]=='[bip]'){beep();timers.push(setTimeout(next,420));return}
+const u=new SpeechSynthesisUtterance(p[1]);u.lang='id-ID';u.pitch=p[0]=='D'?1.15:p[0]=='E'?.85:.7;u.rate=p[0]=='P'?1:1.12;u.onend=next;speechSynthesis.speak(u)};next()}
+function hide(){timers.forEach(clearTimeout);timers=[];busy=0;window.speechSynthesis&&speechSynthesis.cancel();document.getElementById('rad')?.remove()}
+const esc=t=>t.replace(/</g,'&lt;').replace(/\[bip\]/g,'<span class=bip>#@$%</span>');
+function show(o,lines,fin){hide();if(mode==2)return;const host=fin?document.body:document.getElementById('lvc');if(!host)return;
+const e=document.createElement('div');e.id='rad';if(fin)e.className='fin';e.style.setProperty('--tc',tcol(o.t.n));
+const who={D:o.d.n,E:'Race Engineer',P:'Team Principal · '+o.t.n};
+e.innerHTML=`<div class=box><header><span><small>TEAM RADIO</small>${o.d.n}</span><div class=wave>${[0,1,2,3,4,5,6].map(i=>`<i style="animation-delay:${i*.07}s"></i>`).join('')}</div><button title="Tutup">✕</button></header>${lines.map(([w,t])=>`<p class="${w=='D'?'':'eng'}" hidden><b>${who[w]}</b>${esc(t)}</p>`).join('')}</div>`;
+e.querySelector('button').onclick=()=>hide();host.appendChild(e);
+const ps=e.querySelectorAll('p');ps.forEach((p,i)=>timers.push(setTimeout(()=>p.hidden=false,i*(fin?2600:1600))));
+say(lines);busy=performance.now()+(fin?22000:6000);timers.push(setTimeout(hide,fin?22000:7500))}
+function scan(V){const lap=Math.floor(V.t)+1;
+for(const ev of V.ev){if(seen.has(ev))continue;const m0=/^L(\d+) /.exec(ev);if(!m0)continue;
+ for(const [re,key,pr,delay] of RULES){const m=re.exec(ev);if(!m)continue;if(V.t<+m0[1]-1+delay)break;seen.add(ev);if(+m0[1]<lap-4)break;
+  const find=n=>n&&V.A.find(o=>o.d.n==n);let o=find(m[1]||m[2]),k=key;
+  if(key=='pass'&&!(o&&o.m)){o=find(m[2]);k='passed'}
+  if(!m[1]&&!m[2]){o=pick(V.A.filter(a=>a.m&&!a.x))}
+  /* radio tim sendiri diutamakan; tim lain hanya untuk kejadian besar */
+  if(!o||!(o.m||(pr>=5&&Math.random()<.6)||(!V.A.some(a=>a.m)&&pr>=3)))break;
+  queue.push({o,k,pr:pr+(o.m?3:0),at:performance.now()});break}
+ if(!RULES.some(r=>r[0].test(ev)))seen.add(ev)}
+queue=queue.filter(q=>performance.now()-q.at<9000).sort((a,b)=>b.pr-a.pr).slice(0,3);
+if(queue.length&&performance.now()>busy){const q=queue.shift();show(q.o,pick(L[q.k]).map(([w,t])=>[w,t.replace('{n}',first(q.o))]))}}
+function tick(){const V=typeof LV!='undefined'?LV:null;
+ if(V){if(V!==race){race=V;seen.clear();queue=[];hide();V._rs=0}
+  const bar=document.querySelector('#lvc .cam');
+  if(bar&&!bar.querySelector('.radb')){const b=document.createElement('button');b.className='radb';b.title='Team radio: suara / teks / mati';b.textContent=ICON[mode];
+   b.onclick=e=>{e.stopPropagation();mode=(mode+1)%3;try{localStorage.setItem('f1radio',mode)}catch(x){}b.textContent=ICON[mode];if(mode)window.speechSynthesis&&speechSynthesis.cancel();if(mode==2)hide()};bar.appendChild(b)}
+  if(!V.stop&&!V.done){if(!V._rs&&!V.pause&&V.t>0){V._rs=1;const o=pick(V.A.filter(a=>a.m));if(o)queue.push({o,k:'start',pr:9,at:performance.now()})}scan(V)}}
+ requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+/* setelah finis: team principal memberi selamat bila podium / menang */
+const fin0=lvFinish;
+lvFinish=function(){const V=LV,fresh=V&&!V.fin;fin0();if(!fresh)return;hide();queue=[];
+ const F=V.live(),top=F.slice(0,3),o=top.find(a=>a.m)||F[0];if(!o)return;const p=F.indexOf(o)+1,n=first(o),ev=V.spr?'Sprint':'Grand Prix '+V.C[0];
+ const boss=p==1?pick([`Congratulations, ${n}! Kamu memenangkan ${ev}! Balapan yang luar biasa!`,`YES! ${n}, congratulations! P1! Kamu brilian hari ini, seluruh tim bangga!`]):`Congratulations, ${n}! P${p} dan naik podium di ${ev}. Kerja yang fantastis!`;
+ const drv=p==1?pick(['YEEES! [bip], kita menang! Terima kasih semuanya!','Woooo! Luar biasa! Mobilnya sempurna, terima kasih!']):pick(['Yes! Podium! Terima kasih, tim!','Hasil bagus! Kerja hebat di pit wall, terima kasih!']);
+ const mate=top.find(a=>a!==o&&a.t===o.t),lines=[['E',`Itu bendera finis, ${n}. P${p}!`],['P',boss+(mate?` Dan dua mobil kita di podium!`:'')],['D',drv]];
+ setTimeout(()=>show(o,lines,1),400)};
+})();
+</script>
+
+<style id=pitcss>
+#pit{position:absolute;left:8px;bottom:8px;width:min(360px,48%);z-index:8;background:#12141d;color:#fff;border:2px solid var(--tc);border-radius:10px;overflow:hidden;box-shadow:0 8px 24px #000a}
+#pit header{display:flex;gap:6px;align-items:center;padding:3px 8px;background:#242838;font-size:11px;font-weight:800}
+#pit header span{margin-right:auto}#pit header button{background:#0006;margin:0;padding:1px 8px;width:auto;border:0;border-radius:5px;color:#fff;cursor:pointer}
+#pit svg{display:block;width:100%}#pit footer{display:flex;justify-content:space-between;gap:8px;padding:5px 9px;font-size:11px}#pit footer b{font-size:16px;font-variant-numeric:tabular-nums}
+</style>
+<script>
+/* Animasi pit stop: masuk box, ganti ban (dan sayap depan bila rusak), keluar */
+(()=>{
+let race=null,cur=null,queue=[];
+const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t;
+/* posisi roda pada mobil selebar 120 (hidung ke kanan) */
+const WH=[[34.8,-16.6],[34.8,16.6],[-39.6,-16.6],[-39.6,16.6]];
+const tyre=(id,c)=>`<g class="${id}"><rect x="-8.5" y="-5" width="17" height="10" rx="3" fill="#141517" stroke="#000"/><rect x="-6" y="-1.3" width="12" height="2.6" rx="1" fill="${CP[c].c}"/></g>`;
+const man=(c)=>`<ellipse rx="5.2" ry="7" fill="${c}" stroke="#000" stroke-width=".8"/><circle r="3.6" fill="#f2f2f2" stroke="#000" stroke-width=".8"/>`;
+function close(){document.getElementById('pit')?.remove();cur=null;const ev=document.getElementById('lvev');if(ev)ev.style.visibility=''}
+function open(q){const box=document.getElementById('lvc'),o=race.A[q.i];if(!box||!o)return;close();
+ const e=document.createElement('div');e.id='pit';const col=tcol(o.t.n);e.style.setProperty('--tc',col);box.appendChild(e);
+ const ev=document.getElementById('lvev');if(ev)ev.style.visibility='hidden';
+ /* lama mobil berhenti (detik yang ditampilkan) */
+ const stop=+((q.bad?5.5:2.1+Math.random()*.7)+(q.dm==2?7:q.dm?3.5:0)).toFixed(1),hold=2.6+(q.dm==2?2:q.dm?1.2:0)+(q.bad?1:0);
+ if(q.dm)carHurt(o.t.n,q.dm);
+ const h=120*CARH/CARW;
+ e.innerHTML=`<header><span>🔧 PIT STOP · ${lastN(o.d.n).toUpperCase()} · LAP ${Math.floor(q.t)+1}</span><button title="Tutup">✕</button></header>
+ <svg viewBox="-110 -62 220 124"><rect x="-110" y="-62" width="220" height="124" fill="#3a3e47"/><rect x="-110" y="-62" width="220" height="20" fill="#1d2030"/><rect x="-60" y="-62" width="120" height="20" fill="${col}"/><text y="-48" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" stroke="#000" stroke-width="2" paint-order="stroke">${o.t.n.toUpperCase()}</text>
+ <path d="M-110 46H110" stroke="#fff" stroke-width="2"/><rect x="-66" y="-30" width="132" height="60" fill="none" stroke="#ffd400" stroke-width="1.5" stroke-dasharray="7 4"/>
+ <g class="car"><image href="${q.dm?'':carSrc(o.t.n)}" x="-60" y="${-h/2}" width="120" height="${h}" transform="rotate(180)"/></g>
+ <g class="fx">${WH.map((w,i)=>tyre('old'+i,q.from)+tyre('new'+i,q.to)).join('')}${q.dm?`<g class="wing"><rect x="-3" y="-20" width="7" height="40" rx="2" fill="${liv(o.t.n)[3]}" stroke="#000"/></g>`:''}${WH.map((w,i)=>`<g class="m${i}">${man(col)}</g>`).join('')}<g class="jf">${man('#e8e8e8')}</g><g class="jr">${man('#e8e8e8')}</g></g>
+ <circle class="lamp" cx="96" cy="-30" r="7" stroke="#000" stroke-width="2"/></svg>
+ <footer><span><span class="job"></span><br><i style="color:#aab;font-style:normal">${CP[q.from].n} → ${CP[q.to].n}</i></span><b class="clk">0.0s</b></footer>`;
+ e.querySelector('button').onclick=close;
+ cur={q,o,stop,hold,start:performance.now()}}
+function frame(now){const c=cur,e=document.getElementById('pit');if(!c)return;if(!e){close();return}
+ const t=(now-c.start)/1000,IN=1.5,H=c.hold,OUT=1.3,dm=c.q.dm,u=(t-IN)/H;
+ const $1=s=>e.querySelector(s),put=(s,x,y,op=1,r=0)=>{const g=$1('.'+s);if(!g)return;g.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${r})`);g.style.opacity=op};
+ const x=t<IN?-190*(1-sm(t/IN)):t<IN+H?0:220*((t-IN-H)/OUT)**2;
+ put('car',x,0);
+ const img=$1('.car image'),want=dm&&u<.7?carHurt(c.o.t.n,dm):carSrc(c.o.t.n);if(want&&img.getAttribute('href')!==want)img.setAttribute('href',want);
+ const arrive=sm((t-IN*.5)/(IN*.5)),leave=sm((u-.9)/.25),swap=dm?.5:.8;
+ WH.forEach(([wx,wy],i)=>{const sd=Math.sign(wy),off=sm((u-.08-i*.015)/(swap*.32)),on=sm((u-swap*.5-i*.015)/(swap*.32));
+  /* ban lama ditarik keluar, ban baru dipasang */
+  put('old'+i,wx+x*0-off*12,wy+sd*off*24,u>0&&u<1&&off<1?1:0);
+  put('new'+i,wx+(1-on)*12,wy+sd*(1-on)*26,u>0&&on<.999?1:0);
+  put('m'+i,wx+2,sd*lerp(60,lerp(31,54,leave),arrive),t>IN+H+.2?.0:1)});
+ put('jf',lerp(96,lerp(68,82,leave),arrive),lerp(0,34,leave));put('jr',lerp(-96,-68,arrive),lerp(0,-34,leave));
+ if(dm){const k=sm((u-.4)/.3);put('wing',lerp(92,52,k),lerp(38,0,k),u>.35&&u<.7?1:0)}
+ $1('.lamp').setAttribute('fill',u>=1?'#22c55e':'#e10600');
+ $1('.clk').textContent=(Math.max(0,Math.min(1,u))*c.stop).toFixed(1)+'s';
+ const job=u<0?'Masuk pit lane…':u>=1?'✅ GO! GO! GO!':dm&&u>.35&&u<.75?'Ganti sayap depan':u<.1?'Dongkrak naik':'Ganti ban';
+ $1('.job').textContent=job+(c.q.bad&&u>.5&&u<1?' — ada masalah di mur roda!':'');
+ if(t>IN+H+OUT+1.2){close();if(queue.length)open(queue.shift())}}
+function tick(now){const V=typeof LV!='undefined'?LV:null;
+ if(V){if(V!==race){race=V;queue=[];close()}
+  if(!V.stop&&!V.done&&V.pits){for(const q of V.pits)if(!q.seen&&V.t>=q.t){q.seen=1;const o=V.A[q.i];
+     /* tim sendiri selalu; tim lain hanya kalau masuk karena rusak */
+     if(o.m||q.dm||!V.A.some(a=>a.m)){if(o.m)queue.unshift(q);else queue.push(q);queue.length=Math.min(queue.length,3)}}
+   if(!cur&&queue.length)open(queue.shift())}
+  if(V.stop||V.done){queue=[];if(cur)close()}}
  frame(now);requestAnimationFrame(tick)}
 requestAnimationFrame(tick)})();
 </script>
