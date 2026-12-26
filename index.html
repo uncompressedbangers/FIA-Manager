@@ -821,7 +821,7 @@ function qClose(Q){const R=qRank(Q),keep=Q.defs[Q.si][2];R.forEach((c,i)=>c.rk=i
 if(keep){const el=R.slice(keep);Q.elim.unshift(...el.map(c=>c.o));Q.evl.push(`🏁 ${Q.defs[Q.si][0]} selesai. Tersingkir: ${el.map(c=>c.o.d.n.split(' ').slice(-1)[0]).join(', ')}`);Q.ph='brk';Q.brk=90}
 else{Q.grid=R.map(c=>c.o);Q.ph='fin';qDone(Q)}}
 function qDone(Q){const gr=Q.grid.concat(Q.elim),V=Q.V;gr.forEach((o,i)=>o.q=1000-i);Q.crash.forEach(x=>V.ev.push(`Q: ${x.c.o.d.n} (${x.c.o.t.n}) menabrak di ${Q.defs[x.s][0]}, tanpa waktu!`+dmg(x.c.o.t,x.c.o.d,'F1')));Q.fgrid=gr;Q.fin=1}
-function qLoop(ts){const Q=window.QL;if(!Q||Q.stop)return;const dt=Q.last?Math.min(ts-Q.last,100):0;Q.last=ts;const ds=Q.pause?0:dt/1000*40*(Q.sp<1?.2:Q.sp);
+function qLoop(ts){const Q=window.QL;if(!Q||Q.stop)return;const dt=Q.last?Math.min(ts-Q.last,100):0;Q.last=ts;const ds=Q.pause?0:dt/1000*40*Q.sp;
 if(Q.ph=='run'){Q.t+=ds;qProc(Q);if(Q.t>=Q.end){Q.t=Q.end;qProc(Q);qClose(Q)}}
 else if(Q.ph=='brk'){Q.brk-=ds;if(Q.brk<=0)qNext(Q)}
 Q.cars.forEach(c=>{const e=$('#qc'+c.i);if(!e)return;const a=[...c.at].reverse().find(x=>x.s<=Q.t);if(!a||Q.ph!='run'){e.style.display='none';return}const el=Q.t-a.s,tot=a.cr?(a.cs?a.T[0]+a.T[1]*.5:a.T[0]*.5):a.tot;if(el>tot){e.style.display='none';return}e.style.display='';carMove(e,Q.pth,Q.len,Math.min(1,el/a.tot)*Q.len)});
@@ -947,23 +947,23 @@ function carShadow(){if(CARS.s)return CARS.s;if(!CARIMG.complete||!CARIMG.natura
 /* hidung mobil di gambar menghadap kiri, jadi diputar 180° dari arah jalan */
 function carSvg(o){const w=o.m?22:20,h=w*CARH/CARW,at=`x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"`;return `<g><g transform="translate(.9,1.3)" opacity=".5"><g class=carR><image href="${carShadow()}" ${at}/></g></g><g class=carR><g class=wind><path d="M${-w/2-8} -2.5h7M${-w/2-12} 0h11M${-w/2-8} 2.5h7"/></g><image class=body href="${carSrc(o.t.n)}" ${at}/><g class=smoke><circle cx="${-w*.12}" r="1.6"/><circle cx="${-w*.12}" r="1.6"/><circle cx="${-w*.12}" r="1.6"/></g></g></g><circle r="${w/2+1}" fill="transparent" stroke="${o.m?'#fff':'none'}" stroke-width=".8"/>`}
 function carMove(e,path,len,d,side=0){d=((d%len)+len)%len;const p=path.getPointAtLength(d),a=path.getPointAtLength((d-2+len)%len),b=path.getPointAtLength((d+2)%len),rs=e.querySelectorAll('.carR');
-const an=Math.atan2(b.y-a.y,b.x-a.x);e.setAttribute('transform',`translate(${(p.x-Math.sin(an)*side).toFixed(1)},${(p.y+Math.cos(an)*side).toFixed(1)})`);rs.forEach(r=>r.setAttribute('transform',`rotate(${(an*180/Math.PI+180).toFixed(1)})`))}
+const an=Math.atan2(b.y-a.y,b.x-a.x);e.setAttribute('transform',`translate(${(p.x-Math.sin(an)*side).toFixed(3)},${(p.y+Math.cos(an)*side).toFixed(3)})`);rs.forEach(r=>r.setAttribute('transform',`rotate(${(an*180/Math.PI+180).toFixed(1)})`))}
 function lvPos(){const V=LV,k=Math.max(0,Math.min(V.snap.length-2,Math.floor(V.t/V.n))),f=Math.min(1,(V.t-k*V.n)/V.n),a=V.snap[k],b=V.snap[k+1]||a;
 const R=V.A.map((o,i)=>({o,i,t0:a[i].t0+f*(b[i].t0-a[i].t0),out:!!(o.x&&V.t>=o.lp),w:a[i].w+f*(b[i].w-a[i].w),ps:f>.5?b[i].ps:a[i].ps,cp:(f>.5?b[i]:a[i]).cp,dm:(f>.5?b[i]:a[i]).dm||0})),run=R.filter(r=>!r.out),t0=Math.min(...run.map(r=>r.t0));
 run.forEach(r=>{r.gap=r.t0-t0;r.pr=V.t-r.gap/V.lb});run.sort((x,y)=>y.pr-x.pr);return[...run,...R.filter(r=>r.out).sort((x,y)=>y.o.lp-x.o.lp)]}
 /* Tata letak: jarak < 0,3 dtk = duel berdampingan; 0,3-1 dtk = slipstream (membuntuti di lajur yang sama); start = grid 2 lajur (hanya tampilan) */
-function lvLanes(R,dt){const V=LV,dk=parseFloat($('#lvsvg').style.getPropertyValue('--dk'))||1,L=22*dk,run=R.filter(r=>!r.out),D=run.map(r=>r.pr*V.len),grid=V.t<.3,sc=(V.fl[Math.min(V.fl.length-1,Math.floor(V.t/V.n))]||{}).sc,k=1-Math.exp(-dt/220),back=V.t<.25?14*dk*(1-V.t*4):0,side=[],vd=[],end={'-1':1e12,0:1e12,1:1e12};
+function lvLanes(R,dt){const V=LV,dk=parseFloat($('#lvsvg').style.getPropertyValue('--dk'))||1,L=22*dk,run=R.filter(r=>!r.out),D=run.map(r=>r.pr*V.len),grid=V.t<.3,sc=(V.fl[Math.min(V.fl.length-1,Math.floor(V.t/V.n))]||{}).sc,k=1-Math.exp(-dt/320),k2=1-Math.exp(-dt/450),back=V.t<.25?14*dk*(1-V.t*4):0,side=[],vd=[],end={'-1':1e12,0:1e12,1:1e12};
 run.forEach((r,j)=>{const gs=j?(D[j-1]-D[j])/V.len*V.lb:99;r.tow=!grid&&!sc&&gs>=.3&&gs<=1;let l=0;
 if(grid){l=j%2?1:-1}else if(j&&gs<.3){if(!side[j-1])side[j-1]=-1;l=-side[j-1]}else if(r.tow){l=side[j-1]}else if(j&&D[j-1]-D[j]<L){l=side[j-1]?-side[j-1]:1;if(!side[j-1])side[j-1]=-1}
 side[j]=l});
 run.forEach((r,j)=>{const l=side[j],lim=l?Math.min(end[l],end[0]):Math.min(end[-1],end[0],end[1]);vd[j]=Math.min(D[j],lim-L);end[l]=vd[j];
-const o=r.o,lag=D[j]-vd[j];if(o._s==null){o._s=l;o._l=lag}else{o._s+=(l-o._s)*k;o._l+=(lag-o._l)*k}
-r.side=o._s*4.6*dk;r.vd=D[j]-o._l-back})}
-function lvLoop(ts){const V=LV;if(!V||V.stop)return;const dt=V.last?Math.min(ts-V.last,100):0;V.last=ts;if(!V.pause&&!V.done&&!V.ask)V.t+=dt/4000*(V.sp<1?.2:V.sp);
+const o=r.o,head=V.t*V.len,off=vd[j]-head-back;if(o._s==null){o._s=l;o._off=off}else{o._s+=(l-o._s)*k;o._off+=(off-o._off)*k2}
+r.side=o._s*4.6*dk;r.vd=head+o._off})}
+function lvLoop(ts){const V=LV;if(!V||V.stop)return;const dt=V.last?Math.min(ts-V.last,100):0;V.last=ts;if(!V.pause&&!V.done&&!V.ask)V.t+=dt/4000*V.sp;
 while(!(V.s==0&&V.pause)&&!V.ask&&V.s<V.ns&&V.t>=V.s*V.n){if(V.s==V.rs&&!V.pick&&V.A.some(o=>o.m&&!o.x)){rainAsk();break}lvStep();V.s++}
 if(V.t>=V.ns*V.n&&!V.done){V.t=V.ns*V.n;V.done=1;setTimeout(lvFinish,700)}
-const R=lvPos();lvLanes(R,dt);R.forEach((r,i)=>{const e=$('#lc'+r.i);if(!e)return;if(r.out){e.style.display='none';return}e.style.display='';carMove(e,V.path,V.len,r.vd,r.side);const ring=e.querySelector(':scope>circle');ring.setAttribute('stroke',r.dm==2?'#ff2d2d':r.dm?'#ffb703':r.o.m?'#fff':'none');ring.setAttribute('stroke-width',r.dm?1.4:.8);e.classList.toggle('tow',!!r.tow);const hurt=r.dm?carHurt(r.o.t.n,r.dm):carSrc(r.o.t.n);if(hurt&&e._dm!==r.dm){e._dm=r.dm;e.querySelector('image.body').setAttribute('href',hurt);e.classList.toggle('broke',r.dm==2);e.classList.toggle('scuff',r.dm==1)}e.lastChild.textContent=i+1});
-if(ts-V.hud>250){V.hud=ts;lvHud(R)}requestAnimationFrame(lvLoop)}
+const R=lvPos();lvLanes(R,dt);R.forEach((r,i)=>{const e=$('#lc'+r.i);if(!e)return;if(r.out){e.style.display='none';return}e.style.display='';carMove(e,V.path,V.len,r.vd,r.side);const ring=e.querySelector(':scope>circle');ring.setAttribute('stroke',r.dm==2?'#ff2d2d':r.dm?'#ffb703':r.o.m?'#fff':'none');ring.setAttribute('stroke-width',r.dm?1.4:.8);e.classList.toggle('tow',!!r.tow);const hurt=r.dm?carHurt(r.o.t.n,r.dm):carSrc(r.o.t.n);if(hurt&&e._dm!==r.dm){e._dm=r.dm;e.querySelector('image.body').setAttribute('href',hurt);e.classList.toggle('broke',r.dm==2);e.classList.toggle('scuff',r.dm==1)}if(e._n!==i)e.lastChild.textContent=(e._n=i)+1});
+window.camSync&&camSync('lv',dt);if(ts-V.hud>250){V.hud=ts;lvHud(R)}requestAnimationFrame(lvLoop)}
 function lvSec(R){const V=LV,A=V.A,n=V.n;if(!V.sx){V.sx={b:V.len*.042*(V.wn?1.08:1),fr:secFr(V.C[0]),sb:[1e9,1e9,1e9],pb:A.map(()=>[1e9,1e9,1e9]),nd:A.map(()=>0),st:A.map(()=>({})),fl:1e9,fm:-1,fo:A.map(()=>[g()*.12,g()*.12,g()*.12]),sd:Math.floor(Math.random()*1e6),msg:null}}
 const X=V.sx,fr=X.fr,sh=[fr[0],fr[1]-fr[0],1-fr[1]],rr=a=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},
 fmt=T=>Math.floor(T/60)+':'+(T%60).toFixed(3).padStart(6,'0'),
@@ -2031,6 +2031,8 @@ function setup(k,svg){const old=Z[k],c=Z[k]=state();c.svg=svg;if(k=='lq'&&!old)F
   c.pts.set(e.pointerId,b)});
  const up=e=>{if(!c.pts.delete(e.pointerId))return;if(e.type=='pointerup'&&c.moved<=6&&c.hit>=0)follow(k,c.hit)};
  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);apply(k)}
+window.camSync=(k,dt)=>{const c=Z[k];if(!c||F<0||!c.svg.isConnected)return;const p=pos(k,F);if(!p)return;const d=Math.exp(-dt/220);c.ox*=d;c.oy*=d;c.x=p.x+c.ox;c.y=p.y+c.oy;apply(k)};
+window.camWho=()=>F;
 /* klik baris klasemen untuk mengikuti */
 document.addEventListener('pointerdown',e=>{const r=e.target.closest('.lvr[data-i],.lqr[data-i]');if(r)follow(r.classList.contains('lvr')?'lv':'lq',+r.dataset.i)});
 let last=0;
@@ -2041,7 +2043,7 @@ function tick(ts){const dt=Math.min(ts-last,100);last=ts;
   if(c.names!=n){c.names=n;c.sel.innerHTML='<option value="-1">🎥 Kamera bebas</option>'+A.map((o,i)=>[o,i]).sort((a,b)=>!!b[0].m-!!a[0].m||a[0].d.n.localeCompare(b[0].d.n)).map(([o,i])=>`<option value="${i}">${o.m?'★ ':''}${o.d.n}</option>`).join('')}
   if(document.activeElement!==c.sel)c.sel.value=F;
   c.bar.querySelector('span').textContent=c.z.toFixed(1)+'×';
-  if(F>=0){const p=pos(k,F),d=Math.exp(-dt/150);c.ox*=d;c.oy*=d;if(p){c.x=p.x+c.ox;c.y=p.y+c.oy}}
+  if(F>=0){const p=pos(k,F),d=k=='lv'?1:Math.exp(-dt/220);c.ox*=d;c.oy*=d;if(p){c.x=p.x+c.ox;c.y=p.y+c.oy}}
   apply(k);
   svg.querySelectorAll('g[id^="'+(k=='lv'?'lc':'qc')+'"]').forEach(g=>{const on=+g.id.slice(2)==F;g.classList.toggle('fw',on);if(on&&g.nextSibling)g.parentNode.appendChild(g)});
   document.querySelectorAll('.'+k+'r[data-i]').forEach(r=>r.classList.toggle('fw',+r.dataset.i==F))}
@@ -2091,7 +2093,7 @@ walk(document.body)})();
 .dotm circle{stroke:#0009;stroke-width:1.2}
 .v3.far #lvg>g>:not(.dotm),.v3.far #lqg>g>:not(.dotm){display:none}.v3:not(.far) .dotm{display:none}
 .lbls{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
-.lbls b{position:absolute;transform:translate(-50%,-100%);background:#12141de6;color:#fff;padding:2px 7px;border-radius:4px;font-size:12px;white-space:nowrap;line-height:16px}
+.lbls b{position:absolute;left:0;top:0;will-change:transform;background:#12141de6;color:#fff;padding:2px 7px;border-radius:4px;font-size:12px;white-space:nowrap;line-height:16px}
 .lbls b i{display:inline-block;width:3px;height:11px;margin:0 5px;vertical-align:-1px}
 .lbls b.me{background:#f1f3f6;color:#12141d;z-index:2}
 #lvc .cam,#lqc .cam{z-index:6}#lvw,#lvev,#lqev,#lvban{z-index:5}
@@ -2119,9 +2121,9 @@ const box=(x,y,w,ht,a,z,top,side)=>{const r=(dy,c)=>`<rect x="${-w/2}" y="${-ht/
 const items=[],a0=ang(0),n0=[-Math.sin(a0),Math.cos(a0)];
 for(const sd of [1,-1]){let c=0;for(let k=-3;k<=3;k++){const i=(k*6+N)%N,a=ang(i),x=P[i].x-Math.sin(a)*27*sd,y=P[i].y+Math.cos(a)*27*sd;if(far(x,y,20)){items.push([y,box(x,y,22,9,a*180/Math.PI,7,'#b9bcc2','#6c7078')]);c++}}if(c>2)break}
 for(let i=0,c=0;i<900&&c<55;i++){const x=rnd()*1000-100,y=rnd()*620-60;if(far(x,y,32)){c++;items.push([y,box(x,y,7+rnd()*16,4+rnd()*7,a0*180/Math.PI+(rnd()<.5?0:90),2+rnd()*5,'#9da0a6','#5a5e66')])}}
-for(let i=0,c=0;i<2500&&c<520;i++){const x=rnd()*1300-250,y=rnd()*820-160;if(far(x,y,27)){c++;const r=1.8+rnd()*2.4;items.push([y,`<ellipse cx="${x}" cy="${y+2}" rx="${r}" ry="${r*.6}" fill="#0006"/><circle cx="${x}" cy="${y-r*.7}" r="${r}" fill="${['#1d3a0d','#254712','#2f5517'][c%3]}"/>`])}}
+for(let i=0,c=0;i<2500&&c<260;i++){const x=rnd()*1300-250,y=rnd()*820-160;if(far(x,y,27)){c++;const r=1.8+rnd()*2.4;items.push([y,`<ellipse cx="${x}" cy="${y+2}" rx="${r}" ry="${r*.6}" fill="#0006"/><circle cx="${x}" cy="${y-r*.7}" r="${r}" fill="${['#1d3a0d','#254712','#2f5517'][c%3]}"/>`])}}
 for(let i=0,c=0;i<300&&c<4;i++){const x=rnd()*760,y=rnd()*460;if(far(x,y,80)&&far(x+50,y,60)){c++;items.push([y-99,`<rect x="${x}" y="${y}" width="58" height="30" fill="#5d6168"/>`+[0,1,2,3,4,5,6].map(k=>`<path d="M${x+5+k*8} ${y+3}v24" stroke="#cfd3d8" stroke-width="2" stroke-dasharray="4 2"/>`).join('')])}}
-const g=document.createElementNS(NS,'g');g.setAttribute('class','scene');g.innerHTML=h+items.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');svg.insertBefore(g,svg.firstChild)}
+const g=document.createElementNS(NS,'g');g.setAttribute('class','scene');g.setAttribute('shape-rendering','optimizeSpeed');g.innerHTML=h+items.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');svg.insertBefore(g,svg.firstChild)}
 let banKey='',banT=0;
 function banner(box){const V=LV;let e=document.getElementById('lvban');const lap=Math.floor(V.t)+1;
 for(let i=V.ev.length-1;i>=0;i--){const m=/^L(\d+) ⚡ Overtake Mode: (.+) melewati (.+)$/.exec(V.ev[i]);if(m&&+m[1]<=lap){if(m[0]!=banKey){banKey=m[0];banT=performance.now()+4500;if(!e){e=document.createElement('div');e.id='lvban';box.appendChild(e)}e.innerHTML=`<b>${lastN(m[2]).toUpperCase()}</b> <span>— MENYALIP ${lastN(m[3]).toUpperCase()}</span>`}break}}
@@ -2136,11 +2138,16 @@ const base=box.getBoundingClientRect(),list=[];
 svg.querySelectorAll('#'+k+'g>g').forEach(g=>{const i=+g.id.slice(2),o=k=='lv'?V.A[i]:(V.cars.find(c=>c.i==i)||{}).o;if(!o)return;
  if(!g.querySelector('.dotm'))g.insertAdjacentHTML('afterbegin',`<g class=dotm><circle r="4.5" fill="${tcol(o.t.n)}" style="${o.m?'stroke:#fff;stroke-width:1.8':''}"/></g>`);
  if(!V3||g.style.display=='none')return;const t=g.querySelector(zoom<2.4?'.dotm circle':':scope>circle');if(!t)return;const r=t.getBoundingClientRect(),x=r.x+r.width/2-base.x,y=r.y-base.y;
- if(x<0||y<0||x>base.width||y>base.height+20)return;list.push({x,y:y-3,o,p:k=='lv'?+g.lastElementChild.textContent||99:0})});
+ if(x<0||y<0||x>base.width||y>base.height+20)return;list.push({x,y:y-3,y0:y-3,o,p:k=='lv'?+g.lastElementChild.textContent||99:0})});
 /* geser label yang bertumpuk ke atas */
-const done=[];list.sort((a,b)=>b.o.m-a.o.m||a.p-b.p).forEach(q=>{let n=0;while(n++<14&&done.some(d=>Math.abs(d.x-q.x)<66&&Math.abs(d.y-q.y)<19))q.y-=19;done.push(q)});
-const html=done.map(q=>`<b class="${q.o.m?'me':''}" style="left:${q.x.toFixed(0)}px;top:${q.y.toFixed(0)}px">${q.p?q.p:''}<i style="background:${tcol(q.o.t.n)}"></i>${lastN(q.o.d.n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').slice(0,3).toUpperCase()}</b>`).join('');
-if(L._h!==html)L.innerHTML=L._h=html;
+const done=[];list.sort((a,b)=>b.o.m-a.o.m||a.p-b.p).forEach(q=>{let n=0;while(n++<5&&done.some(d=>Math.abs(d.x-q.x)<66&&Math.abs(d.y-q.y)<19))q.y-=19;if(n<6||q.o.m)done.push(q)});
+const M=L._m||(L._m=new Map()),live=new Set();
+for(const q of done){const key=q.o.d.n;live.add(key);let e=M.get(key);if(!e){e=document.createElement('b');M.set(key,e);L.appendChild(e)}
+ const txt=`${q.p||''}<i style="background:${tcol(q.o.t.n)}"></i>${lastN(q.o.d.n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').slice(0,3).toUpperCase()}`;
+ if(e._t!==txt)e.innerHTML=e._t=txt;e.className=q.o.m?'me':'';
+ const up=q.y0-q.y;e._up=e._up==null?up:e._up+(up-e._up)*.18;
+ e.style.transform=`translate(${q.x.toFixed(2)}px,${(q.y0-e._up).toFixed(2)}px) translate(-50%,-100%)`}
+for(const [key,e] of M)if(!live.has(key)){e.remove();M.delete(key)}
 if(k=='lv')banner(box)}
 requestAnimationFrame(tick)}
 requestAnimationFrame(tick)})();
@@ -2223,32 +2230,37 @@ const ICON=['📻🔊','📻💬','📻✖'],seen=new Set();let race=null,queue=
 const pick=a=>a[Math.floor(Math.random()*a.length)],first=o=>o.d.n.split(' ')[0];
 /* D = pembalap, E = engineer; [bip] = kata yang disensor */
 const L={
-start:[[['E','Oke {n}, start yang bersih. Jaga posisi di tikungan pertama.'],['D','Siap. Ayo kita gas.']]],
-hit:[[['D','Apa-apaan itu?! Dia nabrak saya! [bip]!'],['E','Kami lihat, {n}. Tetap tenang, cek mobilnya.']],[['D','[bip]! Dia tidak kasih ruang sama sekali!'],['E','Diterima. Kami laporkan ke steward.']]],
-minor:[[['D','Sayap depan saya kena. Mobilnya understeer.'],['E','Data menunjukkan kerusakan ringan. Bilang kalau mau box.']],[['D','Ada yang rusak di depan, [bip].'],['E','Diterima, {n}. Bisa lanjut, tapi hati-hati.']]],
-big:[[['D','Mobilnya rusak parah! [bip]! [bip]!'],['E','Box, box! Pelan-pelan saja ke pit.']]],
-dnf:[[['D','[bip]... selesai sudah. Maaf, teman-teman.'],['E','Yang penting kamu tidak apa-apa, {n}. Matikan mesin.']],[['D','Tidak, tidak, tidak! [bip]!'],['E','Kami mengerti. Keluar dari mobil dengan aman.']]],
-pass:[[['E','Bagus, {n}! Posisinya sudah milikmu.'],['D','Gampang. Siapa berikutnya?']],[['D','Lewat! Yes!'],['E','Manuver cantik. Terus dorong.']]],
-passed:[[['D','Dia lewat saya. Saya tidak punya tenaga, [bip].'],['E','Diterima. Isi baterai, serang balik di lap depan.']]],
-pit:[[['E','Box, box, {n}. Box sekarang.'],['D','Oke, masuk.']],[['D','Bannya sudah habis.'],['E','Box lap ini. Ban baru sudah siap.']]],
-sc:[[['E','Safety car, safety car. Jaga delta.'],['D','Diterima. Ban saya mulai dingin.']]],
-green:[[['E','Safety car masuk. Siap-siap restart.'],['D','Siap. Jangan ganggu saya dulu.']]],
-rain:[[['D','Mulai hujan! Licin sekali di sini.'],['E','Diterima. Kami pantau, siapkan ban basah.']]],
-spin:[[['D','Aduh! [bip]! Saya kehilangan bagian belakang.'],['E','Tidak apa-apa, {n}. Fokus, lanjutkan.']]],
-pen:[[['D','Penalti?! Kalian bercanda? [bip]!'],['E','Kepala dingin, {n}. Kita kejar waktunya.']]],
-hot:[[['E','Suhu mesin tinggi. Angkat gas sedikit di lintasan lurus.'],['D','Oke, oke.']]],
-lead:[[['E','P1, {n}. Kamu memimpin balapan.'],['D','Bagus. Kasih tahu jarak ke belakang.']]],
-fast:[[['E','Fastest lap, {n}. Kerja bagus.'],['D','Mobilnya terasa enak sekali!']]]};
+start:[[['E',"Okay {n}, clean start. Hold your position into turn one."],['D',"Copy. Let's go."]]],
+hit:[[['D',"What is he doing?! He just hit me! [bip]!"],['E',"We saw it, {n}. Stay calm and check the car."]],[['D',"[bip]! He gave me no room at all!"],['E',"Copy that. We'll report it to the stewards."]]],
+minor:[[['D',"I've got front wing damage. The car is understeering."],['E',"Data shows minor damage. Tell us if you want to box."]],[['D',"Something's broken at the front, [bip]."],['E',"Understood, {n}. You can carry on, but be careful."]]],
+big:[[['D',"The car is badly damaged! [bip]! [bip]!"],['E',"Box, box! Bring it back slowly."]]],
+dnf:[[['D',"[bip]... that's it, we're done. Sorry, guys."],['E',"As long as you're okay, {n}. Switch off the engine."]],[['D',"No, no, no! [bip]!"],['E',"We understand. Get out of the car safely."]]],
+pass:[[['E',"Nice one, {n}! That position is yours."],['D',"Easy. Who's next?"]],[['D',"Done him! Yes!"],['E',"Lovely move. Keep pushing."]]],
+passed:[[['D',"He's gone past me. I had no power, [bip]."],['E',"Copy. Recharge and go back at him next lap."]]],
+pit:[[['E',"Box, box, {n}. Box now."],['D',"Okay, coming in."]],[['D',"These tyres are gone."],['E',"Box this lap. New tyres are ready."]]],
+sc:[[['E',"Safety car, safety car. Stay positive on the delta."],['D',"Copy. My tyres are getting cold."]]],
+green:[[['E',"Safety car in this lap. Get ready for the restart."],['D',"Ready. Leave me to it."]]],
+rain:[[['D',"It's starting to rain! Very slippery out here."],['E',"Copy. We're watching it. Wet tyres are ready."]]],
+spin:[[['D',"Ah, [bip]! I lost the rear."],['E',"It's okay, {n}. Focus and carry on."]]],
+pen:[[['D',"A penalty?! Are you joking? [bip]!"],['E',"Head down, {n}. We'll get that time back."]]],
+hot:[[['E',"Engine temperature is high. Lift a little on the straights."],['D',"Okay, okay."]]],
+lead:[[['E',"P1, {n}. You are leading the race."],['D',"Great. Give me the gap behind."]]],
+fast:[[['E',"Fastest lap, {n}. Great job."],['D',"The car feels amazing!"]]]};
 const RULES=[[/🔴 Kerusakan BERAT: (.+?) \(/,'big',5,1.5],[/🟡 Kerusakan ringan: (.+?) \(/,'minor',4,1.5],[/(?:Senggolan|Tabrakan keras) (.+?) dengan .+!/,'hit',3,1.5],
 [/💥 (.+?) (?:berhenti|menabrak|keluar)/,'dnf',6,0],[/🌀 (.+?) spin/,'spin',3,1],[/Penalti \d+ detik(?: untuk|:) (.+?)(?: tidak|$)/,'pen',3,1],[/⚠️ (.+?) overheating/,'hot',2,1],
 [/(?:Pit stop(?: lambat)?: (.+?) \()|(?:🔧 (.+?) masuk pit)/,'pit',2,1],[/Overtake Mode: (.+?) melewati (.+)$/,'pass',1,1],[/👑 (.+?) merebut/,'lead',4,2],[/FASTEST LAP: (.+?) \(/,'fast',1,0],
 [/🚨 SAFETY CAR keluar/,'sc',2,1],[/🟢 Safety Car masuk/,'green',2,1],[/🌧️ Hujan/,'rain',3,0]];
 function beep(){try{ac=ac||new (window.AudioContext||webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=1000;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.35)}catch(e){}}
-/* suara: potong kalimat di [bip], bunyikan bip di antaranya */
+/* suara pria bahasa Inggris: pilih dari daftar suara pria bawaan perangkat; bip untuk kata yang disensor */
+const MALE=[/google uk english male/i,/^daniel/i,/^arthur/i,/^aaron/i,/^alex\b/i,/microsoft (guy|ryan|david|mark|george)/i,/^rishi/i,/^gordon/i,/^reed.*english/i,/^eddy.*english/i,/^fred/i,/\bmale\b/i];
+function males(){const v=speechSynthesis.getVoices().filter(x=>/^en[-_]/i.test(x.lang)),out=[];MALE.forEach(re=>v.forEach(x=>{if(re.test(x.name)&&!/female/i.test(x.name)&&!out.includes(x))out.push(x)}));return{out,any:v[0]}}
+window.speechSynthesis&&speechSynthesis.getVoices();
 function say(lines){if(mode||!window.speechSynthesis)return;speechSynthesis.cancel();const parts=[];
 lines.forEach(([w,t])=>t.split(/(\[bip\])/).forEach(s=>{if(/[a-z\[]/i.test(s))parts.push([w,s])}));
 let i=0;const next=()=>{const p=parts[i++];if(!p||mode)return;if(p[1]=='[bip]'){beep();timers.push(setTimeout(next,420));return}
-const u=new SpeechSynthesisUtterance(p[1]);u.lang='id-ID';u.pitch=p[0]=='D'?1.15:p[0]=='E'?.85:.7;u.rate=p[0]=='P'?1:1.12;u.onend=next;speechSynthesis.speak(u)};next()}
+const u=new SpeechSynthesisUtterance(p[1]),m=males(),n={D:0,E:1,P:2}[p[0]],vc=m.out.length?m.out[n%m.out.length]:m.any;if(vc)u.voice=vc;u.lang=vc?vc.lang:'en-GB';
+/* bila tidak ada suara pria di perangkat, nada direndahkan */
+u.pitch=(m.out.length?[1,.85,.7]:[.6,.45,.35])[n];u.rate=p[0]=='P'?1:1.08;u.onend=next;speechSynthesis.speak(u)};next()}
 function hide(){timers.forEach(clearTimeout);timers=[];busy=0;window.speechSynthesis&&speechSynthesis.cancel();document.getElementById('rad')?.remove()}
 const esc=t=>t.replace(/</g,'&lt;').replace(/\[bip\]/g,'<span class=bip>#@$%</span>');
 function show(o,lines,fin){hide();if(mode==2)return;const host=fin?document.body:document.getElementById('lvc');if(!host)return;
@@ -2281,10 +2293,10 @@ requestAnimationFrame(tick);
 /* setelah finis: team principal memberi selamat bila podium / menang */
 const fin0=lvFinish;
 lvFinish=function(){const V=LV,fresh=V&&!V.fin;fin0();if(!fresh)return;hide();queue=[];
- const F=V.live(),top=F.slice(0,3),o=top.find(a=>a.m)||F[0];if(!o)return;const p=F.indexOf(o)+1,n=first(o),ev=V.spr?'Sprint':'Grand Prix '+V.C[0];
- const boss=p==1?pick([`Congratulations, ${n}! Kamu memenangkan ${ev}! Balapan yang luar biasa!`,`YES! ${n}, congratulations! P1! Kamu brilian hari ini, seluruh tim bangga!`]):`Congratulations, ${n}! P${p} dan naik podium di ${ev}. Kerja yang fantastis!`;
- const drv=p==1?pick(['YEEES! [bip], kita menang! Terima kasih semuanya!','Woooo! Luar biasa! Mobilnya sempurna, terima kasih!']):pick(['Yes! Podium! Terima kasih, tim!','Hasil bagus! Kerja hebat di pit wall, terima kasih!']);
- const mate=top.find(a=>a!==o&&a.t===o.t),lines=[['E',`Itu bendera finis, ${n}. P${p}!`],['P',boss+(mate?` Dan dua mobil kita di podium!`:'')],['D',drv]];
+ const F=V.live(),top=F.slice(0,3),o=top.find(a=>a.m)||F[0];if(!o)return;const p=F.indexOf(o)+1,n=first(o),ev=V.spr?'the Sprint':'the '+V.C[0]+' Grand Prix';
+ const boss=p==1?pick([`Congratulations, ${n}! You've won ${ev}! What an incredible drive!`,`YES! Congratulations, ${n}! P1! You were brilliant today, the whole team is so proud!`]):`Congratulations, ${n}! P${p} and on the podium at ${ev}. Fantastic job!`;
+ const drv=p==1?pick(["YEEES! [bip], we won! Thank you so much, everyone!","Woooo! Unbelievable! The car was perfect, thank you!"]):pick(["Yes! Podium! Thank you, team!","Great result! Amazing work on the pit wall, thank you!"]);
+ const mate=top.find(a=>a!==o&&a.t===o.t),lines=[['E',`That's the chequered flag, ${n}. P${p}!`],['P',boss+(mate?` And we've got both cars on the podium!`:'')],['D',drv]];
  setTimeout(()=>show(o,lines,1),400)};
 })();
 </script>
@@ -2348,5 +2360,44 @@ function tick(now){const V=typeof LV!='undefined'?LV:null;
    if(!cur&&queue.length)open(queue.shift())}
   if(V.stop||V.done){queue=[];if(cur)close()}}
  frame(now);requestAnimationFrame(tick)}
+requestAnimationFrame(tick)})();
+</script>
+
+<style id=ambcss>
+#vig{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .7s;box-shadow:inset 0 0 90px 30px #000c}
+#vig.on{opacity:1}
+#focus{position:absolute;left:50%;bottom:14px;transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:7;background:#12141de8;color:#fff;border-left:5px solid var(--tc);border-radius:8px;padding:7px 18px;text-align:center;white-space:nowrap;transition:transform .45s cubic-bezier(.2,.9,.3,1.3),opacity .45s}
+#focus.on{opacity:1;transform:translate(-50%,0)}#focus small{display:block;color:#aab;font-size:10px;letter-spacing:2px}#focus b{font-size:16px}
+#ring{position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px;border:3px solid var(--tc);border-radius:50%;pointer-events:none;z-index:4;opacity:0}
+#ring.on{animation:ping .9s ease-out 2}@keyframes ping{0%{transform:scale(2.4);opacity:0}40%{opacity:.9}100%{transform:scale(.7);opacity:0}}
+</style>
+<script>
+/* Suasana saat mengikuti pembalap: suara mesin, angin & penonton + efek layar */
+(()=>{
+let off=0;try{off=+localStorage.getItem('f1amb')||0}catch(e){}
+let ac=null,nodes=null,last=-1,hideT=0,gear=0;
+function build(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+ const master=ac.createGain();master.gain.value=0;master.connect(ac.destination);
+ const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;const eg=ac.createGain();eg.gain.value=.05;lp.connect(eg);eg.connect(master);
+ const osc=[['sawtooth',1],['square',.5],['sawtooth',2.01]].map(([t,m])=>{const o=ac.createOscillator();o.type=t;o.frequency.value=110*m;o.connect(lp);o.start();return[o,m]});
+ /* desis angin dan gemuruh penonton dari derau */
+ const buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=buf.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){b=b*.97+(Math.random()*2-1)*.17;d[i]=b}
+ const noise=(f,q,v)=>{const s=ac.createBufferSource();s.buffer=buf;s.loop=true;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;const g=ac.createGain();g.gain.value=v;s.connect(bp);bp.connect(g);g.connect(master);s.start();return[s,g]};
+ const wind=noise(1800,.6,.09),crowd=noise(600,.8,.11),lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=.23;lg.gain.value=.05;lfo.connect(lg);lg.connect(crowd[1].gain);lfo.start();
+ nodes={master,lp,osc,all:[...osc.map(o=>o[0]),wind[0],crowd[0],lfo]}}
+function stop(){if(!nodes)return;const n=nodes;nodes=null;n.master.gain.setTargetAtTime(0,ac.currentTime,.25);setTimeout(()=>{n.all.forEach(o=>{try{o.stop()}catch(e){}});n.master.disconnect()},1200)}
+function announce(box,o){let v=document.getElementById('focus');if(!v||v.parentNode!==box){v?.remove();v=document.createElement('div');v.id='focus';box.appendChild(v)}
+ let r=document.getElementById('ring');if(!r||r.parentNode!==box){r?.remove();r=document.createElement('div');r.id='ring';box.appendChild(r)}
+ v.style.setProperty('--tc',tcol(o.t.n));r.style.setProperty('--tc',tcol(o.t.n));v.innerHTML=`<small>ONBOARD</small><b>${o.d.n}</b><br>${o.t.n}`;
+ r.classList.remove('on');void r.offsetWidth;r.classList.add('on');requestAnimationFrame(()=>v.classList.add('on'));clearTimeout(hideT);hideT=setTimeout(()=>v.classList.remove('on'),3200)}
+function tick(now){const V=typeof LV!='undefined'?LV:null,box=document.getElementById('lvc'),on=V&&!V.stop&&box&&box.getClientRects().length,F=on&&window.camWho?camWho():-1;
+ if(box){let g=document.getElementById('vig');if(!g||g.parentNode!==box){g?.remove();g=document.createElement('div');g.id='vig';box.appendChild(g)}g.classList.toggle('on',F>=0)}
+ if(on){const bar=box.querySelector('.cam');if(bar&&!bar.querySelector('.ambb')){const b=document.createElement('button');b.className='ambb';b.title='Suara suasana saat mengikuti pembalap';b.textContent=off?'🔇':'🎧';
+   b.onclick=e=>{e.stopPropagation();off=off?0:1;try{localStorage.setItem('f1amb',off)}catch(x){}b.textContent=off?'🔇':'🎧';if(off)stop();else last=-2};bar.appendChild(b)}}
+ if(F!==last){last=F;if(F>=0&&V.A[F]){announce(box,V.A[F]);if(!off){try{if(!nodes)build();ac.resume()}catch(e){}}}else{stop();document.getElementById('focus')?.classList.remove('on')}}
+ if(nodes&&V){const t=ac.currentTime,run=!V.pause&&!V.done&&!V.ask,x=(now/1000*.45+F*.37)%1,
+   /* putaran mesin naik per gigi lalu turun saat pindah gigi */ f=run?95+x*130+(Math.floor(now/2222)%3)*14:62;
+  nodes.osc.forEach(([o,m])=>o.frequency.setTargetAtTime(f*m,t,run?.05:.3));nodes.lp.frequency.setTargetAtTime(run?900+x*1500:420,t,.1);nodes.master.gain.setTargetAtTime(run?.75:.3,t,.3)}
+ requestAnimationFrame(tick)}
 requestAnimationFrame(tick)})();
 </script>
