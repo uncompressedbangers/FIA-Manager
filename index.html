@@ -866,7 +866,8 @@ function lvStep(){const V=LV,A=V.A,ev=V.ev,n=V.n,ns=V.ns,s=V.s,lap=s*n+1,le=lap+
 aiModes(pre);ersAuto(pre);const ko=(o,t)=>{o.x=lap;o.lp=lap+ri(0,n-1);inc=1;ev.push(`L${o.lp} 💥 ${t}`)};
 if(s==0)L.forEach(o=>o.t0+=g()*.8-(o.d.race-80)*.03);
 if(s==V.rs){V.wn=true;V.wl=V.wl||(Math.random()<.35?2:1);const rc=V.wl==2?'W':'I';ev.push(`L${lap} 🌧️ Hujan ${V.wl==2?'deras':'turun'}! Tim berebut ban ${CP[rc].n}.`);L.forEach(o=>{o.plan=null;const q=o.t.st[2].k,c=o.m&&V.pick&&V.pick[V.A.indexOf(o)];if(c){o.pn=0;o.nx=null;if(c!='stay'){lvFix(V,o,lap);o.ps++;o.t0+=18;o.w=0;o.cp=c;o.us+=c;ev.push(`L${lap} 🔧 ${o.d.n} masuk pit → ban ${CP[c].n}`)}else ev.push(`L${lap} ⚠️ ${o.d.n} bertahan dengan ban kering!`)}else if(Math.random()<.5+(q-70)/100+(o.d.wet-80)/200){o.t0+=18;o.w=0;o.cp=rc;o.us+=rc}else{o.t0+=ri(0,3);if(o.m)ev.push(`L${lap} ⚠️ ${o.d.n} masih di ban kering! Pit untuk ${CP[rc].n}.`)}})}
-L.forEach(o=>{const d=o.d;o.w=Math.min(100,o.w+lvWR(o,o.cp));
+const tow=new Set(scOn||!s?[]:pre.filter((o,i)=>i&&o.t0-pre[i-1].t0>=.3&&o.t0-pre[i-1].t0<=1));
+L.forEach(o=>{const d=o.d;if(tow.has(o))o.t0-=n*.035;o.w=Math.min(100,o.w+lvWR(o,o.cp));
 if(o.m){o.fk+=n*[.1,0,-.12][o.fu-1];if(o.fk<-1&&o.fu>1){o.fu=1;ev.push(`L${lap} ⛽ ${d.n}: bahan bakar kritis, otomatis mode hemat.`)}}
 const pl=o.plan&&!V.wn&&o.pi<o.plan.at.length?o.plan.at[o.pi]:-1;
 if(s>0&&s<ns-1&&((!V.spr&&o.ps<3&&(o.w>[78,84,90][o.sg]+ri(-6,6)||scOn&&o.w>40&&Math.random()<.5||pl>=0&&(s>=pl||scOn&&s>=pl-3)))||(!o.m&&lvPen(o)>=3&&o.ps<4)||(o.pn&&(o.ps<4||o.dm))||o.dm==2||(o.dm==1&&!o.m&&!V.spr&&s<ns*.6))){lvFix(V,o,lap);o.ps++;o.pn=0;const nc=o.nx||(pl>=0&&o.plan.c[o.pi+1])||lvAI(o,s);o.pi++;o.nx=null;o.cp=nc;o.us+=nc;const bad=Math.random()<.05;o.t0+=20-(o.t.fac.pit-1)*.7-(o.t.st[2].k-70)*.04+g()+(bad?8:0)-(scOn?10:0);o.w=0;if(bad||o.m)ev.push(`L${lap} 🔧 ${bad?'Pit stop lambat':'Pit stop'}: ${d.n} (${o.t.n}) → ban ${CP[nc].n}`)}
@@ -922,25 +923,43 @@ else{const front=u>.14&&u<.278&&(v<.21||v>.79),rear=u>.762&&u<.9&&(v<.22||v>.78)
 if((front||rear)&&l>12){const t=(v<.5?v:v-(front?.79:.78))/(front?.21:.22),add=58*bell(t,.45,.22)-8;set([r,g,b],1,add)}
 else if(l>12)set([r,g,b],1,22*bell(v,.45,.12))}}
 x.putImageData(im,0,0);return CARC[n]=c.toDataURL()}
+/* versi rusak dari gambar mobil: 1 = sayap depan patah sebagian + goresan, 2 = hidung hancur, sayap hilang, roda miring */
+function carHurt(n,dm){const key=n+'#'+dm;if(CARC[key])return CARC[key];const src=carSrc(n);let base=CARS[n];
+if(!base){if(!CARIMG.complete)return src;base=CARS[n]=new Image();base.src=src}if(!base.complete||!base.naturalWidth)return'';
+const W=CARW,H=CARH,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(base,0,0);
+const path=p=>{x.beginPath();p.forEach(([u,v],i)=>x[i?'lineTo':'moveTo'](u*W,v*H))},cut=(...p)=>{x.globalCompositeOperation='destination-out';x.fillStyle='#000';path(p);x.fill();x.globalCompositeOperation='source-over'},
+line=(col,w,...p)=>{x.globalCompositeOperation='source-atop';x.strokeStyle=col;x.lineWidth=w;path(p);x.stroke();x.globalCompositeOperation='source-over'},
+burn=(u,v,r)=>{x.globalCompositeOperation='source-atop';const g=x.createRadialGradient(u*W,v*H,0,u*W,v*H,r);g.addColorStop(0,'#000e');g.addColorStop(.6,'#1a1208aa');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(u*W-r,v*H-r,2*r,2*r);x.globalCompositeOperation='source-over'},
+shard=(u,v,col,k)=>{x.fillStyle=col;path([[u,v],[u+.035*k,v+.03],[u+.008,v+.085*k]]);x.fill()},col=liv(n)[3];
+if(dm==1){cut([0,0],[.14,0],[.14,.2],[.09,.17],[.11,.27],[.05,.23],[.075,.36],[0,.34]);shard(.01,.02,col,1);shard(.06,.09,'#17181a',.8);
+line('#111',4,[.1,.46],[.2,.52],[.25,.47]);line('#fff',2,[.11,.5],[.22,.56]);line('#111',3,[.45,.2],[.56,.27],[.6,.24]);burn(.09,.28,34)}
+else{cut([0,0],[.14,0],[.14,.22],[.08,.3],[.12,.4],[.055,.45],[.1,.52],[.05,.6],[.12,.66],[.07,.76],[.14,.8],[.14,1],[0,1]);
+const sx=.14*W,sy=.76*H,sw=.14*W,sh=.24*H,t=document.createElement('canvas');t.width=sw;t.height=sh;t.getContext('2d').drawImage(c,sx,sy,sw,sh,0,0,sw,sh);x.clearRect(sx,sy,sw,sh);x.save();x.translate(sx+sw/2,sy+sh/2-5);x.rotate(.55);x.drawImage(t,-sw/2,-sh/2);x.restore();
+shard(.0,.08,col,1.6);shard(.035,.82,col,-1.4);shard(.005,.55,'#17181a',1.2);shard(.08,.03,'#17181a',1);
+burn(.13,.5,62);burn(.5,.78,56);burn(.7,.3,38);
+line('#050505',6,[.12,.45],[.22,.55],[.27,.44],[.36,.53]);line('#050505',5,[.42,.82],[.5,.7],[.56,.8],[.66,.68]);line('#ddd',2,[.13,.47],[.22,.58],[.28,.46]);line('#050505',4,[.62,.18],[.7,.33],[.8,.28])}
+return CARC[key]=c.toDataURL()}
 /* bayangan lembut di bawah mobil */
 function carShadow(){if(CARS.s)return CARS.s;if(!CARIMG.complete||!CARIMG.naturalWidth)return'';const s=document.createElement('canvas');s.width=96;s.height=Math.round(96*CARH/CARW);const y=s.getContext('2d');y.drawImage(CARIMG,0,0,s.width,s.height);y.globalCompositeOperation='source-in';y.fillStyle='#000';y.fillRect(0,0,s.width,s.height);return CARS.s=s.toDataURL()}
 /* hidung mobil di gambar menghadap kiri, jadi diputar 180° dari arah jalan */
-function carSvg(o){const w=o.m?44:38,h=w*CARH/CARW,at=`x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"`;return `<g><g transform="translate(1.8,2.6)" opacity=".5"><g class=carR><image href="${carShadow()}" ${at}/></g></g><g class=carR><image href="${carSrc(o.t.n)}" ${at}/></g></g><circle r="${w/2+2}" fill="transparent" stroke="${o.m?'#fff':'none'}" stroke-width="1.5"/>`}
+function carSvg(o){const w=o.m?44:38,h=w*CARH/CARW,at=`x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"`;return `<g><g transform="translate(1.8,2.6)" opacity=".5"><g class=carR><image href="${carShadow()}" ${at}/></g></g><g class=carR><g class=wind><path d="M${-w/2-15} -5h13M${-w/2-22} 0h19M${-w/2-15} 5h13"/></g><image class=body href="${carSrc(o.t.n)}" ${at}/><g class=smoke><circle cx="${-w*.12}" r="3"/><circle cx="${-w*.12}" r="3"/><circle cx="${-w*.12}" r="3"/></g></g></g><circle r="${w/2+2}" fill="transparent" stroke="${o.m?'#fff':'none'}" stroke-width="1.5"/>`}
 function carMove(e,path,len,d,side=0){d=((d%len)+len)%len;const p=path.getPointAtLength(d),a=path.getPointAtLength((d-2+len)%len),b=path.getPointAtLength((d+2)%len),rs=e.querySelectorAll('.carR');
 const an=Math.atan2(b.y-a.y,b.x-a.x);e.setAttribute('transform',`translate(${(p.x-Math.sin(an)*side).toFixed(1)},${(p.y+Math.cos(an)*side).toFixed(1)})`);rs.forEach(r=>r.setAttribute('transform',`rotate(${(an*180/Math.PI+180).toFixed(1)})`))}
 function lvPos(){const V=LV,k=Math.max(0,Math.min(V.snap.length-2,Math.floor(V.t/V.n))),f=Math.min(1,(V.t-k*V.n)/V.n),a=V.snap[k],b=V.snap[k+1]||a;
 const R=V.A.map((o,i)=>({o,i,t0:a[i].t0+f*(b[i].t0-a[i].t0),out:!!(o.x&&V.t>=o.lp),w:a[i].w+f*(b[i].w-a[i].w),ps:f>.5?b[i].ps:a[i].ps,cp:(f>.5?b[i]:a[i]).cp,dm:(f>.5?b[i]:a[i]).dm||0})),run=R.filter(r=>!r.out),t0=Math.min(...run.map(r=>r.t0));
 run.forEach(r=>{r.gap=r.t0-t0;r.pr=V.t-r.gap/V.lb});run.sort((x,y)=>y.pr-x.pr);return[...run,...R.filter(r=>r.out).sort((x,y)=>y.o.lp-x.o.lp)]}
-/* Tata letak 2 lajur: mobil yang berdekatan berjajar/berselang-seling seperti grid asli (hanya tampilan, waktu balapan tidak berubah) */
-function lvLanes(R,dt){const V=LV,dk=parseFloat($('#lvsvg').style.getPropertyValue('--dk'))||1,L=42*dk,run=R.filter(r=>!r.out),D=run.map(r=>r.pr*V.len),end=[1e12,1e12],k=1-Math.exp(-dt/150),back=V.t<.25?26*dk*(1-V.t*4):0;
-run.forEach((r,j)=>{const alone=!(j&&D[j-1]-D[j]<L)&&!(j<run.length-1&&D[j]-D[j+1]<L);let side=0,vd=D[j];
-if(alone){end[0]=end[1]=vd}else{const l=end[0]>=end[1]?0:1;vd=Math.min(vd,end[l]-L);end[l]=vd;side=l?1:-1}
-const o=r.o,lag=D[j]-vd;if(o._s==null){o._s=side;o._l=lag}else{o._s+=(side-o._s)*k;o._l+=(lag-o._l)*k}
+/* Tata letak: jarak < 0,3 dtk = duel berdampingan; 0,3-1 dtk = slipstream (membuntuti di lajur yang sama); start = grid 2 lajur (hanya tampilan) */
+function lvLanes(R,dt){const V=LV,dk=parseFloat($('#lvsvg').style.getPropertyValue('--dk'))||1,L=42*dk,run=R.filter(r=>!r.out),D=run.map(r=>r.pr*V.len),grid=V.t<.3,sc=(V.fl[Math.min(V.fl.length-1,Math.floor(V.t/V.n))]||{}).sc,k=1-Math.exp(-dt/220),back=V.t<.25?26*dk*(1-V.t*4):0,side=[],vd=[],end={'-1':1e12,0:1e12,1:1e12};
+run.forEach((r,j)=>{const gs=j?(D[j-1]-D[j])/V.len*V.lb:99;r.tow=!grid&&!sc&&gs>=.3&&gs<=1;let l=0;
+if(grid){l=j%2?1:-1}else if(j&&gs<.3){if(!side[j-1])side[j-1]=-1;l=-side[j-1]}else if(r.tow){l=side[j-1]}else if(j&&D[j-1]-D[j]<L){l=side[j-1]?-side[j-1]:1;if(!side[j-1])side[j-1]=-1}
+side[j]=l});
+run.forEach((r,j)=>{const l=side[j],lim=l?Math.min(end[l],end[0]):Math.min(end[-1],end[0],end[1]);vd[j]=Math.min(D[j],lim-L);end[l]=vd[j];
+const o=r.o,lag=D[j]-vd[j];if(o._s==null){o._s=l;o._l=lag}else{o._s+=(l-o._s)*k;o._l+=(lag-o._l)*k}
 r.side=o._s*9*dk;r.vd=D[j]-o._l-back})}
 function lvLoop(ts){const V=LV;if(!V||V.stop)return;const dt=V.last?Math.min(ts-V.last,100):0;V.last=ts;if(!V.pause&&!V.done&&!V.ask)V.t+=dt/4000*V.sp;
 while(!(V.s==0&&V.pause)&&!V.ask&&V.s<V.ns&&V.t>=V.s*V.n){if(V.s==V.rs&&!V.pick&&V.A.some(o=>o.m&&!o.x)){rainAsk();break}lvStep();V.s++}
 if(V.t>=V.ns*V.n&&!V.done){V.t=V.ns*V.n;V.done=1;setTimeout(lvFinish,700)}
-const R=lvPos();lvLanes(R,dt);R.forEach((r,i)=>{const e=$('#lc'+r.i);if(!e)return;if(r.out){e.style.display='none';return}e.style.display='';carMove(e,V.path,V.len,r.vd,r.side);const ring=e.querySelector(':scope>circle');ring.setAttribute('stroke',r.dm==2?'#ff2d2d':r.dm?'#ffb703':r.o.m?'#fff':'none');ring.setAttribute('stroke-width',r.dm?2.5:1.5);e.lastChild.textContent=i+1});
+const R=lvPos();lvLanes(R,dt);R.forEach((r,i)=>{const e=$('#lc'+r.i);if(!e)return;if(r.out){e.style.display='none';return}e.style.display='';carMove(e,V.path,V.len,r.vd,r.side);const ring=e.querySelector(':scope>circle');ring.setAttribute('stroke',r.dm==2?'#ff2d2d':r.dm?'#ffb703':r.o.m?'#fff':'none');ring.setAttribute('stroke-width',r.dm?2.5:1.5);e.classList.toggle('tow',!!r.tow);const hurt=r.dm?carHurt(r.o.t.n,r.dm):carSrc(r.o.t.n);if(hurt&&e._dm!==r.dm){e._dm=r.dm;e.querySelector('image.body').setAttribute('href',hurt);e.classList.toggle('broke',r.dm==2);e.classList.toggle('scuff',r.dm==1)}e.lastChild.textContent=i+1});
 if(ts-V.hud>250){V.hud=ts;lvHud(R)}requestAnimationFrame(lvLoop)}
 function lvSec(R){const V=LV,A=V.A,n=V.n;if(!V.sx){V.sx={b:V.len*.042*(V.wn?1.08:1),fr:secFr(V.C[0]),sb:[1e9,1e9,1e9],pb:A.map(()=>[1e9,1e9,1e9]),nd:A.map(()=>0),st:A.map(()=>({})),fl:1e9,fm:-1,fo:A.map(()=>[g()*.12,g()*.12,g()*.12]),sd:Math.floor(Math.random()*1e6),msg:null}}
 const X=V.sx,fr=X.fr,sh=[fr[0],fr[1]-fr[0],1-fr[1]],rr=a=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},
@@ -975,7 +994,7 @@ return `<div class=hcard><div class=hhd style="border-color:${col}"><b>${r.out?'
 function lvHud(R){lvSec(R);const V=LV,tot=V.ns*V.n,lap=Math.min(tot,Math.floor(V.t)+1),fl=V.fl[Math.min(V.fl.length-1,Math.floor(V.t/V.n))]||{},grip=fl.wn?38:Math.min(100,45+lap),
 code=o=>lastN(o.d.n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').slice(0,3).toUpperCase(),lvl=v=>v>85?'Sangat tinggi':v>70?'Tinggi':v>50?'Sedang':'Rendah';
 $('#lvt').innerHTML=`<b>${V.C[1]} ${V.spr?'SPRINT':'GP'} ${V.C[0]}</b>${fl.sc?' <span class=hflag>🚨 SAFETY CAR</span>':''}${V.sx&&V.sx.msg&&performance.now()<V.sx.msg.t?` <span style="background:#a933e6;color:#fff;padding:3px 10px;border-radius:6px;font-weight:700">${V.sx.msg.s}</span>`:''}`;
-$('#lvs').innerHTML=`<div class=htop><b>RACE</b><div>LAP <b>${lap}</b>/${tot}</div><button onpointerdown="LV.iv=!LV.iv;LV.hud=0">‹ ${V.iv?'GAP KE LEADER':'INTERVAL'} ›</button></div>`+R.map((r,i)=>{const c=r.cp||'M',d=r.out?'OUT':!i?'—':V.iv?(Math.floor(r.gap/V.lb)>0?'+'+Math.floor(r.gap/V.lb)+'L':'+'+r.gap.toFixed(3)):'+'+Math.max(0,r.gap-R[i-1].gap).toFixed(3);return `<div data-i="${r.i}" class="lvr${r.o.m?' me':''}"><span>${r.out?'×':i+1}</span><span>${dot(r.o.t.n,13)}</span><b>${code(r.o)}${V.sx&&V.sx.fm==r.i?' <span style="color:#c45cff">⏱</span>':''}${r.dm&&!r.out?(r.dm==2?' 🔴':' 🟡'):''}</b><i style="background:${CP[c].c};color:${CP[c].tx}">${c}</i><span class=hgap>${d}</span></div>`}).join('');
+$('#lvs').innerHTML=`<div class=htop><b>RACE</b><div>LAP <b>${lap}</b>/${tot}</div><button onpointerdown="LV.iv=!LV.iv;LV.hud=0">‹ ${V.iv?'GAP KE LEADER':'INTERVAL'} ›</button></div>`+R.map((r,i)=>{const c=r.cp||'M',d=r.out?'OUT':!i?'—':V.iv?(Math.floor(r.gap/V.lb)>0?'+'+Math.floor(r.gap/V.lb)+'L':'+'+r.gap.toFixed(3)):'+'+Math.max(0,r.gap-R[i-1].gap).toFixed(3);return `<div data-i="${r.i}" class="lvr${r.o.m?' me':''}"><span>${r.out?'×':i+1}</span><span>${dot(r.o.t.n,13)}</span><b>${code(r.o)}${V.sx&&V.sx.fm==r.i?' <span style="color:#c45cff">⏱</span>':''}${r.dm&&!r.out?(r.dm==2?' 🔴':' 🟡'):''}${r.tow?' 💨':''}</b><i style="background:${CP[c].c};color:${CP[c].tx}">${c}</i><span class=hgap>${d}</span></div>`}).join('');
 let w=$('#lvw');if(!w){$('#lvc').insertAdjacentHTML('beforeend','<div id=lvw></div>');w=$('#lvw')}
 w.innerHTML=`<div><span>${fl.wn?'🌧️ Basah':'☀️ Cerah'}</span><b>${fl.wn?19:29}°C</b></div><div><span>Ancaman hujan</span><b>${fl.wn?'Sedang hujan':V.rs>0?'Ada':'0%'}</b></div><div><span>Suhu trek</span><b>${fl.wn?24:44}°C</b></div><div><span>Karet</span><b class=hgood>${fl.wn?'Tersapu':lvl(40+lap)}</b></div><div><span>Grip ${grip}%</span><b class=hgood>${lvl(grip)}</b></div>`;
 const mine=V.A.some(o=>o.m),pick=mine?V.A.map(o=>R.find(r=>r.o===o)).filter(r=>r.o.m):R.slice(0,2),card=r=>r?lvCard(r,R.indexOf(r)+1):'<div></div>',n=mine&&!V.wn?V.A.filter(o=>o.m&&!o.x&&(r=>r&&r.k!=o.pk)(lvRec(o))).length:0;
@@ -1967,6 +1986,11 @@ render();
 .cam select{max-width:190px}.cam span{min-width:38px;text-align:center}
 #lvsvg,#lqsvg{touch-action:none;cursor:grab}
 #lvg>g>*,#lqg>g>*{transform:scale(var(--dk,1))}
+.wind,.smoke{display:none;pointer-events:none}
+.tow .wind{display:inline}.wind path{fill:none;stroke:#bfe9ff;stroke-width:1.3;stroke-linecap:round;stroke-dasharray:6 5;opacity:.85;animation:wind .35s linear infinite}
+@keyframes wind{to{stroke-dashoffset:-11}}
+.broke .smoke{display:inline}.smoke circle{fill:#9a9da5;opacity:0;animation:puff 1.2s ease-out infinite}.smoke circle:nth-child(2){animation-delay:.4s}.smoke circle:nth-child(3){animation-delay:.8s}
+@keyframes puff{0%{transform:translate(0,0) scale(.5);opacity:.85}100%{transform:translate(24px,-5px) scale(2.4);opacity:0}}
 #lvg>g,#lqg>g,.lvr[data-i],.lqr[data-i]{cursor:pointer}
 #lvg>g.fw>circle,#lqg>g.fw>circle{stroke:#fff!important;stroke-width:4!important}
 .lvr.fw,.lqr.fw{outline:1px solid #fff;outline-offset:-1px}
@@ -1981,7 +2005,7 @@ function follow(k,i){const c=Z[k];if(!c)return;F=i;if(i<0){c.ox=c.oy=0;return}
  if(c.z<2)c.z=3;const p=pos(k,i);if(p){c.ox=c.x-p.x;c.oy=c.y-p.y}}
 function pos(k,i){const e=document.getElementById((k=='lv'?'lc':'qc')+i);if(!e||e.style.display=='none')return null;
  const m=/translate\(([-\d.]+),([-\d.]+)\)/.exec(e.getAttribute('transform')||'');return m?{x:+m[1],y:+m[2]}:null}
-function toSvg(svg,x,y){return new DOMPoint(x,y).matrixTransform(svg.getScreenCTM().inverse())}
+function toSvg(svg,x,y){if(window.V3!==false){const r=svg.parentNode.getBoundingClientRect(),b=svg.viewBox.baseVal,k=Math.min(r.width/b.width,r.height/b.height)*1.08;return{x:b.x+b.width/2+(x-r.x-r.width/2)/k,y:b.y+b.height/2+(y-r.y-r.height/2)/(k*.66)}}return new DOMPoint(x,y).matrixTransform(svg.getScreenCTM().inverse())}
 function apply(k){const c=Z[k],s=c.svg,w=800/c.z,h=500/c.z;
  c.x=Math.max(0,Math.min(800,c.x));c.y=Math.max(0,Math.min(500,c.y));
  s.setAttribute('viewBox',`${c.x-w/2} ${c.y-h/2} ${w} ${h}`);s.style.setProperty('--dk',Math.pow(c.z,-.65))}
@@ -2052,4 +2076,69 @@ walk(document.body)})();
 .hctl{display:flex;flex-direction:column;align-items:center;gap:5px}.hctl>div{display:flex;align-items:center;gap:4px}
 @media(max-width:900px){#lvs{width:175px!important}#lvw{display:none}#lvb{grid-template-columns:1fr;max-height:48vh;overflow:auto}}
 #lvrain{position:absolute;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:20}#lvrain .hcard{padding:16px;width:min(520px,94%)}.hrain{margin:10px 0}
-@media(max-width:900px){#lvs{width:175px</html>
+@media(max-width:900px){#lvs{width:175px!important}}
+</style>
+<style id=v3css>
+.v3 #lvg>g>text{display:none}
+#lvc.v3,#lqc.v3{overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#2f4a14,#16260a 75%)!important}
+.v3 #lvsvg,.v3 #lqsvg{overflow:visible;transform:perspective(1300px) rotateX(48deg) scale(1.08);transform-origin:50% 50%}
+.v3:not(.far) #lvsvg,.v3:not(.far) #lqsvg{overflow:hidden;transform:perspective(1300px) rotateX(48deg) scale(1.32)}
+.v3 #lvp,.v3 #lqp{stroke:#4a4e57!important}
+.v3 #lvg>rect,.scene{pointer-events:none}.v2 .scene,.v2 .lbls,.v2 .dotm{display:none}
+.dotm circle{stroke:#0009;stroke-width:2}
+.v3.far #lvg>g>:not(.dotm),.v3.far #lqg>g>:not(.dotm){display:none}.v3:not(.far) .dotm{display:none}
+.lbls{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.lbls b{position:absolute;transform:translate(-50%,-100%);background:#12141de6;color:#fff;padding:2px 7px;border-radius:4px;font-size:12px;white-space:nowrap;line-height:16px}
+.lbls b i{display:inline-block;width:3px;height:11px;margin:0 5px;vertical-align:-1px}
+.lbls b.me{background:#f1f3f6;color:#12141d;z-index:2}
+#lvc .cam,#lqc .cam{z-index:6}#lvw,#lvev,#lqev,#lvban{z-index:5}
+#lvban{position:absolute;left:50%;top:0;transform:translateX(-50%);background:linear-gradient(90deg,#3a1020,#171a2b 25%,#171a2b 75%,#3a1020);color:#fff;padding:8px 46px 6px;border-radius:0 0 12px 12px;text-align:center;font-size:13px;white-space:nowrap;border-bottom:3px solid #e10600;pointer-events:none}
+#lvban span{color:#aab}
+#lvw{background:#171a2bee!important;border:1px solid #343a4d}#lvw::before{content:'RACE VIEW';display:block;text-align:center;font-weight:800;border-bottom:1px solid #343a4d;padding:2px 0 5px}
+#lvs,#lqs{background:#12141d!important}.htop{border-bottom:2px solid #343a4d}
+.hcard{background:linear-gradient(#1d2033,#14162400),#161929}.hhd{background:#262a40}
+</style>
+<script>
+/* Tampilan 3D ala manajer F1: peta dimiringkan, lanskap, kerb, gedung, label pembalap */
+window.V3=true;
+(()=>{
+const NS='http://www.w3.org/2000/svg';
+function scenery(svg,road){const d=road.getAttribute('d'),len=road.getTotalLength(),N=420,P=[...Array(N)].map((_,i)=>road.getPointAtLength(i*len/N));
+let seed=0;for(const ch of d.slice(0,80))seed=(seed*31+ch.charCodeAt(0))%2147483647;const rnd=()=>(seed=(seed*48271+11)%2147483647)/2147483647;
+const far=(x,y,m)=>P.every(p=>(p.x-x)**2+(p.y-y)**2>m*m),ang=i=>Math.atan2(P[(i+2)%N].y-P[(i+N-2)%N].y,P[(i+2)%N].x-P[(i+N-2)%N].x);
+const bend=P.map((_,i)=>Math.abs(Math.atan2(Math.sin(ang((i+4)%N)-ang((i+N-4)%N)),Math.cos(ang((i+4)%N)-ang((i+N-4)%N))))>.38);
+const runs=[];for(let i=0;i<N;i++)if(bend[i]){let j=i;while(j<N&&bend[j])j++;runs.push('M'+P.slice(Math.max(0,i-2),j+2).map(p=>p.x.toFixed(1)+' '+p.y.toFixed(1)).join('L'));i=j}
+const st=(dd,c,w,x='')=>`<path d="${dd}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${x}/>`;
+let h='';for(let i=0;i<46;i++)h+=`<ellipse cx="${rnd()*1300-250}" cy="${rnd()*800-150}" rx="${40+rnd()*110}" ry="${20+rnd()*60}" fill="${['#263f10','#35521a','#1f340c','#3d5a1c'][i%4]}" opacity=".7"/>`;
+h+=`<path d="${d}" fill="#57752a"/>`+st(d,'#4b6a24',84)+runs.map(r=>st(r,'#c2a36a',70,'stroke-linecap="round"')).join('')+st(d,'#6f8c3a',48)+st(d,'#d5dbe2',40)+runs.map(r=>st(r,'#f4f4f4',48)+st(r,'#d8232f',48,'stroke-dasharray="7 7"')).join('');
+/* gedung: ditumpuk ke atas agar terlihat punya tinggi */
+const box=(x,y,w,ht,a,z,top,side)=>{const r=(dy,c)=>`<rect x="${-w/2}" y="${-ht/2}" width="${w}" height="${ht}" fill="${c}" transform="translate(${x.toFixed(1)},${(y-dy).toFixed(1)}) rotate(${a.toFixed(1)})"/>`;let o=r(-4,'#0005');for(let k=0;k<z;k+=1.5)o+=r(k,side);return o+r(z,top)};
+const items=[],a0=ang(0),n0=[-Math.sin(a0),Math.cos(a0)];
+for(const sd of [1,-1]){let c=0;for(let k=-3;k<=3;k++){const i=(k*9+N)%N,a=ang(i),x=P[i].x-Math.sin(a)*48*sd,y=P[i].y+Math.cos(a)*48*sd;if(far(x,y,36)){items.push([y,box(x,y,36,15,a*180/Math.PI,13,'#b9bcc2','#6c7078')]);c++}}if(c>2)break}
+for(let i=0,c=0;i<900&&c<34;i++){const x=rnd()*1000-100,y=rnd()*620-60;if(far(x,y,55)){c++;items.push([y,box(x,y,12+rnd()*30,7+rnd()*12,a0*180/Math.PI+(rnd()<.5?0:90),4+rnd()*9,'#9da0a6','#5a5e66')])}}
+for(let i=0,c=0;i<2500&&c<230;i++){const x=rnd()*1300-250,y=rnd()*820-160;if(far(x,y,46)){c++;const r=3+rnd()*4;items.push([y,`<ellipse cx="${x}" cy="${y+2}" rx="${r}" ry="${r*.6}" fill="#0006"/><circle cx="${x}" cy="${y-r*.7}" r="${r}" fill="${['#1d3a0d','#254712','#2f5517'][c%3]}"/>`])}}
+for(let i=0,c=0;i<300&&c<4;i++){const x=rnd()*760,y=rnd()*460;if(far(x,y,80)&&far(x+50,y,60)){c++;items.push([y-99,`<rect x="${x}" y="${y}" width="58" height="30" fill="#5d6168"/>`+[0,1,2,3,4,5,6].map(k=>`<path d="M${x+5+k*8} ${y+3}v24" stroke="#cfd3d8" stroke-width="2" stroke-dasharray="4 2"/>`).join('')])}}
+const g=document.createElementNS(NS,'g');g.setAttribute('class','scene');g.innerHTML=h+items.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');svg.insertBefore(g,svg.firstChild)}
+let banKey='',banT=0;
+function banner(box){const V=LV;let e=document.getElementById('lvban');const lap=Math.floor(V.t)+1;
+for(let i=V.ev.length-1;i>=0;i--){const m=/^L(\d+) ⚡ Overtake Mode: (.+) melewati (.+)$/.exec(V.ev[i]);if(m&&+m[1]<=lap){if(m[0]!=banKey){banKey=m[0];banT=performance.now()+4500;if(!e){e=document.createElement('div');e.id='lvban';box.appendChild(e)}e.innerHTML=`<b>${lastN(m[2]).toUpperCase()}</b> <span>— MENYALIP ${lastN(m[3]).toUpperCase()}</span>`}break}}
+if(e)e.style.display=performance.now()<banT?'':'none'}
+function tick(){for(const k of ['lv','lq']){const svg=document.getElementById(k+'svg'),V=k=='lv'?(typeof LV!='undefined'?LV:null):window.QL;if(!svg||!V||!svg.getClientRects().length)continue;
+const box=svg.parentNode,road=document.getElementById(k+'p'),m=/^\S+ \S+ (\S+)/.exec(svg.getAttribute('viewBox')||''),zoom=m?800/+m[1]:1;
+box.classList.toggle('v3',V3);box.classList.toggle('v2',!V3);box.classList.toggle('far',zoom<2.4);
+if(!svg.querySelector('.scene'))scenery(svg,road);
+let L=box.querySelector('.lbls');if(!L){L=document.createElement('div');L.className='lbls';box.appendChild(L)}
+const bar=box.querySelector('.cam');if(bar&&!bar.querySelector('.v3b')){const b=document.createElement('button');b.className='v3b';b.textContent=V3?'2D':'3D';b.onclick=e=>{e.stopPropagation();window.V3=!V3;document.querySelectorAll('.v3b').forEach(x=>x.textContent=V3?'2D':'3D')};bar.appendChild(b)}
+const base=box.getBoundingClientRect(),list=[];
+svg.querySelectorAll('#'+k+'g>g').forEach(g=>{const i=+g.id.slice(2),o=k=='lv'?V.A[i]:(V.cars.find(c=>c.i==i)||{}).o;if(!o)return;
+ if(!g.querySelector('.dotm'))g.insertAdjacentHTML('afterbegin',`<g class=dotm><circle r="7" fill="${tcol(o.t.n)}" style="${o.m?'stroke:#fff;stroke-width:3':''}"/></g>`);
+ if(!V3||g.style.display=='none')return;const t=g.querySelector(zoom<2.4?'.dotm circle':':scope>circle');if(!t)return;const r=t.getBoundingClientRect(),x=r.x+r.width/2-base.x,y=r.y-base.y;
+ if(x<0||y<0||x>base.width||y>base.height+20)return;list.push({x,y:y-3,o,p:k=='lv'?+g.lastElementChild.textContent||99:0})});
+/* geser label yang bertumpuk ke atas */
+const done=[];list.sort((a,b)=>b.o.m-a.o.m||a.p-b.p).forEach(q=>{let n=0;while(n++<14&&done.some(d=>Math.abs(d.x-q.x)<66&&Math.abs(d.y-q.y)<19))q.y-=19;done.push(q)});
+const html=done.map(q=>`<b class="${q.o.m?'me':''}" style="left:${q.x.toFixed(0)}px;top:${q.y.toFixed(0)}px">${q.p?q.p:''}<i style="background:${tcol(q.o.t.n)}"></i>${lastN(q.o.d.n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').slice(0,3).toUpperCase()}</b>`).join('');
+if(L._h!==html)L.innerHTML=L._h=html;
+if(k=='lv')banner(box)}
+requestAnimationFrame(tick)}
+requestAnimationFrame(tick)})();
+</script>
