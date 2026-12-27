@@ -2663,3 +2663,59 @@ requestAnimationFrame(tick)})();
 .hers{display:flex;gap:2px;justify-content:center}#lv .hers button{margin:0;padding:1px 6px;font-size:11px}
 @media(max-width:900px){.hpop{position:static;margin-bottom:6px}}
 </style>
+<style id=fmnav>
+#nav{justify-content:flex-start;gap:0;background:#0c0d12!important;border-top:1px solid #2b2f38!important;padding:6px 8px;align-items:center;scrollbar-width:thin}
+#nav>button{position:relative;flex:none;min-width:0!important;width:40px;height:44px;margin:0;padding:0!important;border-radius:0!important;background:#23263a!important;color:#e9ebf2!important;justify-content:center;border-left:1px solid #343850!important}
+#nav>button:first-child{border-radius:9px 0 0 9px!important;border-left:0!important}
+#nav>button.fm-last{border-radius:0 9px 9px 0!important}
+#nav>button:hover{background:#d10000!important;color:#fff!important}
+#nav>button.on{background:#f1f2f4!important;color:#171a2b!important}
+#nav>button svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#nav>button[data-k]::after{display:none!important}
+#nav #go{order:1;width:auto!important;height:44px!important;border-radius:9px!important;background:#2fb344!important;color:#fff!important;padding:0 14px!important;margin:0 0 0 10px!important;box-shadow:none;border:0!important;font-size:12px}
+#nav>button.fm-gear{order:2;margin-left:10px!important;border-radius:9px!important;border:0!important}
+#fminfo{order:3;margin-left:auto;flex:none;display:flex;align-items:center;gap:2px;padding-left:12px;color:#eef0f5;font-size:13px;white-space:nowrap}
+#fminfo>*{background:#1c1f2e;padding:7px 10px}
+#fminfo b{font-size:19px;font-style:italic;color:#6d7286;border-radius:8px 0 0 8px}
+#fminfo span:last-child{border-radius:0 8px 8px 0}
+@media(max-width:900px){#nav>button{width:40px;height:40px}#nav #go{height:40px!important}}
+</style>
+<script>
+/* bar menu bergaya game manajer: ikon satu warna + info musim di kanan */
+(()=>{
+const C=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`,Q=d=>`<path d="${d}"/>`;
+const I={home:Q('M3 11.5 12 4l9 7.5M6 10v10h4v-5h4v5h4V10'),
+kar:Q('M4 8h16v11H4zM9 8V5h6v3M4 13h16'),
+drv:Q('M3 17v-4a9 9 0 0 1 18 1v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM11 11h10v4h-8a2 2 0 0 1-2-2z'),
+car:Q('M14.5 6a4 4 0 0 0 4.9 5L11 19.5 7 15.5 15.5 7M14.5 6a4 4 0 0 1 4.5-2.5L16.500 6l1.5 2 3-2.5a4 4 0 0 1-1.6 5.5'),
+stf:C(9,8,3)+C(17,9,2.5)+Q('M3 20c0-8 12-8 12 0M15 14c4-1 6 2 6 5'),
+rel:Q('M3 8l4-2 5 3 5-3 4 2v7l-4 2-5 4-5-4-4-2zM12 9l-3 4 2 1 3-2 4 4'),
+spn:C(12,12,9)+Q('M15 8.5C13 7 9 7.5 9.500 10s6 1.500 5.500 4-4 2.500-6 1M12 5.500v13'),
+acd:Q('M2 9l10-5 10 5-10 5zM6 11.500V17c3 3 9 3 12 0v-5.500M22 9v7'),
+prm:Q('M12 20V4M5 11l7-7 7 7'),
+bnd:Q('M12 4v16M7 20h10M4 7h16M4 7l-2 7h6L6 7M18 7l-2 7h6l-2-7'),
+upg:Q('M2 15h3m14 0h3M5 15l2-4h5l3 3h5M8 11V7M5 7h6')+C(7,17,2.500)+C(17,17,2.500),
+fpx:Q('M9 3h6M10 3v6l-6 10a1.500 1.500 0 0 0 1.300 2h13.400a1.500 1.500 0 0 0 1.300-2L14 9V3M7 15h10'),
+ktr:Q('M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7'),
+trf:Q('M4 8h14l-4-4M20 16H6l4 4'),
+lin:Q('M9 4h6v5h5v6h-5v5H9v-5H4V9h5z'),
+src:C(7,15,4)+C(17,15,4)+Q('M7 11l2-6h2v9M17 11l-2-6h-2v9M11 14h2'),
+std:Q('M4 20V11h4v9M10 20V4h4v16M16 20v-6h4v6M3 20h18'),
+cal:Q('M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M8 14h2M14 14h2M8 17h2'),
+awd:Q('M8 4h8v5a4 4 0 0 1-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 13v4M8 20h8M10 17h4'),
+dmg:Q('M12 3l10 18H2zM12 10v5M12 18v.2'),
+edt:C(12,12,3)+Q('M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900 7 7M17 17l2.100 2.100M19.100 4.900 17 7M7 17l-2.100 2.100')+C(12,12,7),
+jun:Q('M5 21V4M5 5h13l-3 4 3 4H5')};
+/* perkiraan tanggal balapan per seri (bulan, tanggal) */
+const D=[[3,8],[3,15],[3,29],[4,12],[4,19],[5,3],[5,24],[6,7],[6,14],[6,28],[7,5],[7,19],[7,26],[8,23],[9,6],[9,13],[9,26],[10,11],[10,25],[11,1],[11,8],[11,21],[11,29],[12,6]],M=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function deco(){const nav=document.getElementById('nav');if(!nav||typeof S=='undefined'||!S)return;
+ const bs=[...nav.querySelectorAll(':scope>button:not(#go)')];
+ bs.forEach(b=>{if(b._fm)return;b._fm=1;const sp=b.querySelector('span'),name=b.textContent.replace(sp?sp.textContent:'','').trim(),k=(/tab='(\w+)'/.exec(b.getAttribute('onclick')||'')||[])[1];
+  if(!I[k])return;b.title=name+(b.dataset.k?' (tekan '+b.dataset.k+')':'');b.setAttribute('aria-label',name);b.innerHTML=`<svg viewBox="0 0 24 24">${I[k]}</svg>`;if(k=='edt')b.classList.add('fm-gear')});
+ const main=bs.filter(b=>!b.classList.contains('fm-gear'));main.forEach((b,i)=>b.classList.toggle('fm-last',i==main.length-1));
+ let e=document.getElementById('fminfo');if(!e){e=document.createElement('div');e.id='fminfo';nav.appendChild(e)}
+ const rd=Math.min(S.rd,D.length-1),C0=CAL[rd],race=Date.UTC(S.year,D[rd][0]-1,D[rd][1]),now=rd?Date.UTC(S.year,D[rd-1][0]-1,D[rd-1][1]+1):race-11*864e5,t=new Date(now),days=Math.round((race-now)/864e5);
+ const h=`<b>${S.year}</b><span>${C0[1]} ${S.rd>=CAL.length?'Musim selesai':C0[0]+' dalam '+days+' hari'}</span><span>📅 ${t.getUTCDate()} ${M[t.getUTCMonth()]} ${S.year}</span>${S.spec?'<span>👁️ Penonton</span>':`<span>💰 $${Math.round(P.cash*1e6).toLocaleString('en-US')}</span>`}`;
+ if(e._h!==h){e._h=h;e.innerHTML=h}}
+new MutationObserver(deco).observe(document.getElementById('app')||document.body,{childList:true,subtree:true});deco()})();
+</script>
