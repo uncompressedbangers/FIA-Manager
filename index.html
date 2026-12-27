@@ -1090,6 +1090,8 @@ function trk(nm){const p=TRK[nm];if(!p)return trk0(nm);const xs=[],ys=[];for(let
 Object.assign(TRK,{'Suzuka':[547,152,580,192,620,245,660,295,684,330,688,355,668,385,645,390,612,365,588,340,572,312,548,298,522,282,505,255,495,225,488,198,470,182,440,177,412,185,392,205,380,228,365,242,340,238,308,242,298,205,297,160,300,115,307,92,293,105,270,135,240,155,205,160,165,142,130,115,105,85,88,58,62,60,45,78,58,95,95,115,140,148,190,175,250,193,305,208,330,213,352,200,380,178,405,155,425,150,445,148,470,128,495,125,520,140],
 'Yas Marina':[568,293,566,400,562,500,555,560,565,578,620,572,700,562,742,540,765,500,795,465,835,448,885,448,930,458,975,470,1020,488,1075,497,1150,500,1200,492,1212,478,1190,455,1150,430,1100,405,1000,358,900,305,800,252,700,200,620,158,565,125,520,100,500,100,495,128,492,155,440,158,380,168,320,190,260,240,200,310,140,380,80,450,35,515,22,550,35,582,75,597,115,580,140,540,152,480,162,425,190,395,215,365,240,340,310,335,325,350,320,395,345,422,390,428,408,410,412,330,415,250,440,215,500,190,548,180,570,200,572,250]});
 Object.assign(SEC,{'Suzuka':[20,41],'Yas Marina':[15,39]});
+/* Jeddah Corniche Circuit (bentuk dari gambar pemilik game) */
+TRK['Jeddah']=[1905,329,1886,345,1870,363,1851,379,1831,395,1812,411,1793,427,1774,443,1755,459,1736,475,1717,491,1698,507,1678,523,1659,539,1640,554,1621,570,1602,586,1583,602,1564,618,1545,634,1526,651,1507,667,1493,687,1490,711,1501,733,1490,743,1465,745,1441,745,1416,748,1392,756,1369,766,1348,778,1326,791,1305,804,1284,817,1262,829,1241,842,1219,854,1198,867,1176,878,1153,889,1134,904,1127,928,1127,953,1122,977,1107,996,1087,1011,1063,1018,1038,1017,1014,1010,989,1007,965,1011,942,1019,920,1032,900,1046,881,1063,867,1083,858,1106,853,1131,836,1147,813,1156,790,1165,766,1173,742,1174,721,1160,705,1142,685,1126,663,1116,638,1114,614,1118,590,1125,565,1128,540,1129,515,1129,491,1130,466,1135,442,1141,418,1148,395,1157,372,1166,349,1175,326,1185,303,1195,280,1205,257,1215,235,1225,212,1235,189,1245,166,1255,143,1265,121,1275,98,1285,76,1297,59,1314,46,1336,41,1360,44,1385,54,1408,70,1426,90,1440,114,1446,139,1446,163,1442,187,1433,208,1420,226,1403,242,1384,257,1364,272,1344,290,1327,309,1311,330,1298,353,1288,377,1280,401,1276,426,1274,451,1275,475,1278,500,1280,525,1279,550,1276,573,1269,597,1261,617,1273,633,1292,653,1307,675,1317,700,1320,725,1320,749,1315,773,1307,796,1298,819,1288,841,1276,862,1263,881,1247,899,1230,917,1213,934,1195,952,1178,970,1161,990,1145,1010,1131,1033,1121,1056,1112,1080,1104,1103,1096,1126,1086,1148,1074,1169,1061,1188,1045,1207,1029,1225,1011,1240,992,1254,972,1269,952,1286,933,1303,916,1323,900,1344,886,1365,874,1387,863,1410,853,1434,845,1458,838,1482,833,1507,829,1531,826,1555,821,1576,808,1592,788,1603,766,1609,742,1621,720,1641,705,1661,691,1682,677,1705,668,1730,668,1755,671,1779,674,1804,677,1829,680,1853,683,1878,684,1903,684,1928,682,1952,678,1976,671,2000,663,2023,653,2045,642,2066,628,2086,614,2106,600,2127,585,2146,570,2166,555,2185,538,2203,521,2220,503,2236,485,2252,465,2266,445,2280,424,2293,403,2305,381,2316,359,2325,336,2334,312,2342,289,2348,265,2355,241,2362,217,2368,193,2374,169,2380,144,2378,120,2367,98,2349,80,2326,72,2301,72,2279,83,2259,97,2238,111,2217,125,2196,138,2175,152,2154,165,2133,179,2113,192,2092,206,2071,219,2050,233,2029,246,2008,260,1987,274,1967,287,1947,302,1925,314];
 const LP25={'Mercedes':1,'Scuderia Ferrari':2,'McLaren':3,'Red Bull Racing':4,'Racing Bulls':5,'Alpine':6,'Haas':7,'Audi':8,'Williams':9,'Aston Martin':10,'Cadillac':11};
 const lp=n=>{const p=S.past&&S.past[S.year-1];let r=0;if(p)r=p.t.findIndex(x=>x[0]==n)+1;else if(S.year==2027)r=LP25[n]||0;if(!r)return S.year==2027&&!LP25[n]?'tim baru':'-';return 'P'+r+(r==1?' (juara)':r==2?' (runner-up)':'')};
 const ltp=(si,n)=>{const p=S.past&&S.past[S.year-1];if(!p||!p.st)return'';const i=p.st[si].t.findIndex(x=>x[0]==n);return i<0?'':'musim lalu P'+(i+1)};
@@ -2048,7 +2050,7 @@ function follow(k,i){const c=Z[k];if(!c)return;F=i;if(i<0){c.ox=c.oy=0;return}
  if(c.z<2)c.z=3;const p=pos(k,i);if(p){c.ox=c.x-p.x;c.oy=c.y-p.y}}
 function pos(k,i){const e=document.getElementById((k=='lv'?'lc':'qc')+i);if(!e||e.style.display=='none')return null;
  const m=/translate\(([-\d.]+),([-\d.]+)\)/.exec(e.getAttribute('transform')||'');return m?{x:+m[1],y:+m[2]}:null}
-function toSvg(svg,x,y){if(window.V3!==false){const r=svg.parentNode.getBoundingClientRect(),b=svg.viewBox.baseVal,k=Math.min(r.width/b.width,r.height/b.height)*.96;return{x:b.x+b.width/2+(x-r.x-r.width/2)/k,y:b.y+b.height/2+(y-r.y-r.height/2)/(k*.66)}}return new DOMPoint(x,y).matrixTransform(svg.getScreenCTM().inverse())}
+function toSvg(svg,x,y){const r=svg.parentNode.getBoundingClientRect(),b=svg.viewBox.baseVal,k=Math.min(r.width/b.width,r.height/b.height);return{x:b.x+b.width/2+(x-r.x-r.width/2)/k,y:b.y+b.height/2+(y-r.y-r.height/2)/(k*.906)}}
 function apply(k){const c=Z[k],s=c.svg,w=800/c.z,h=500/c.z;
  c.x=Math.max(0,Math.min(800,c.x));c.y=Math.max(0,Math.min(500,c.y));
  s.setAttribute('viewBox',`${c.x-w/2} ${c.y-h/2} ${w} ${h}`);s.style.setProperty('--dk',Math.pow(c.z,-.35))}
@@ -2124,6 +2126,9 @@ walk(document.body)})();
 @media(max-width:900px){#lvs{width:175px!important}}
 </style>
 <style id=v3css>
+/* peta 2D miring: sudut pandang 65 derajat dari permukaan (rebah 25 derajat) */
+#lvc.v2,#lqc.v2{overflow:hidden}
+.v2 #lvsvg,.v2 #lqsvg{transform:perspective(1300px) rotateX(25deg);transform-origin:50% 50%}
 .v3 #lvg>g>text{display:none}
 #lvc.v3,#lqc.v3{overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#2f4a14,#16260a 75%)!important}
 .v3 #lvsvg,.v3 #lqsvg{overflow:visible;transform:perspective(1300px) rotateX(48deg) scale(.96);transform-origin:50% 50%}
@@ -2145,7 +2150,7 @@ walk(document.body)})();
 </style>
 <script>
 /* Tampilan 3D ala manajer F1: peta dimiringkan, lanskap, kerb, gedung, label pembalap */
-window.V3=true;
+window.V3=false;
 (()=>{
 const NS='http://www.w3.org/2000/svg';
 function scenery(svg,road){const d=road.getAttribute('d'),len=road.getTotalLength(),N=420,P=[...Array(N)].map((_,i)=>road.getPointAtLength(i*len/N));
@@ -2171,9 +2176,8 @@ if(e)e.style.display=performance.now()<banT?'':'none'}
 function tick(){for(const k of ['lv','lq']){const svg=document.getElementById(k+'svg'),V=k=='lv'?(typeof LV!='undefined'?LV:null):window.QL;if(!svg||!V||!svg.getClientRects().length)continue;
 const box=svg.parentNode,road=document.getElementById(k+'p'),m=/^\S+ \S+ (\S+)/.exec(svg.getAttribute('viewBox')||''),zoom=m?800/+m[1]:1;
 box.classList.toggle('v3',V3);box.classList.toggle('v2',!V3);box.classList.toggle('far',zoom<2.4);
-if(!svg.querySelector('.scene'))scenery(svg,road);
+if(!svg.querySelector('.slab')){const e=road.cloneNode(false),cs=getComputedStyle(road);e.removeAttribute('id');e.setAttribute('class','slab');e.setAttribute('transform','translate(0 4)');e.style.cssText='fill:none;stroke:#12151b;stroke-linejoin:round;stroke-width:'+cs.strokeWidth;road.parentNode.insertBefore(e,road)}
 let L=box.querySelector('.lbls');if(!L){L=document.createElement('div');L.className='lbls';box.appendChild(L)}
-const bar=box.querySelector('.cam');if(bar&&!bar.querySelector('.v3b')){const b=document.createElement('button');b.className='v3b';b.textContent=V3?'2D':'3D';b.onclick=e=>{e.stopPropagation();window.V3=!V3;document.querySelectorAll('.v3b').forEach(x=>x.textContent=V3?'2D':'3D')};bar.appendChild(b)}
 const base=box.getBoundingClientRect(),list=[];
 svg.querySelectorAll('#'+k+'g>g').forEach(g=>{const i=+g.id.slice(2),o=k=='lv'?V.A[i]:(V.cars.find(c=>c.i==i)||{}).o;if(!o)return;
  if(!g.querySelector('.dotm'))g.insertAdjacentHTML('afterbegin',`<g class=dotm><circle r="4.5" fill="${tcol(o.t.n)}" style="${o.m?'stroke:#fff;stroke-width:1.8':''}"/></g>`);
