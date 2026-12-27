@@ -997,7 +997,7 @@ for(let i=0;i<=N;i++){const q=get.call(path,i*L/N);X[i]=q.x;Y[i]=q.y}T={L,N,X,Y}
 path.getPointAtLength=d=>{const u=Math.max(0,Math.min(T.L,d))*T.N/T.L,i=Math.min(T.N-1,Math.floor(u)),f=u-i;return{x:T.X[i]+(T.X[i+1]-T.X[i])*f,y:T.Y[i]+(T.Y[i+1]-T.Y[i])*f}};return path}
 function carMove(e,path,len,d,side=0){d=((d%len)+len)%len;const at=k=>path.getPointAtLength((d+k+len)%len),c=at(0),u=at(-5),v=at(5),p={x:(u.x+2*c.x+v.x)/4,y:(u.y+2*c.y+v.y)/4},u2=at(-11),v2=at(11),a={x:(u2.x+u.x)/2,y:(u2.y+u.y)/2},b={x:(v2.x+v.x)/2,y:(v2.y+v.y)/2},rs=e.querySelectorAll('.carR');
 /* hidung mobil mengikuti arah gerak sebenarnya (termasuk geser ke samping), dihaluskan supaya tidak kaku */
-if(e._d==null){e._d=d;e._sd=side;e._k=0}const dd=((d-e._d+len*1.5)%len)-len/2;if(Math.abs(dd)>.3){const sl=Math.abs(dd)<40?(side-e._sd)/dd:0;e._k+=(Math.max(-.5,Math.min(.5,sl*1.3))-e._k)*(1-Math.exp(-Math.abs(dd)/6));e._d=d;e._sd=side}
+if(e._d==null){e._d=d;e._sd=side;e._k=0}const dd=((d-e._d+len*1.5)%len)-len/2;if(Math.abs(dd)>.02){const sl=Math.abs(dd)<40?(side-e._sd)/dd:0;e._k+=(Math.max(-.5,Math.min(.5,sl*1.3))-e._k)*(1-Math.exp(-Math.abs(dd)/6));e._d=d;e._sd=side}
 const an=Math.atan2(b.y-a.y,b.x-a.x);e.setAttribute('transform',`translate(${(p.x-Math.sin(an)*side).toFixed(3)},${(p.y+Math.cos(an)*side).toFixed(3)})`);/* roda depan belok mengikuti tikungan di depan mobil */
 const f1=path.getPointAtLength((d+16)%len),turn=Math.atan2(f1.y-b.y,f1.x-b.x)-an,st=Math.max(-28,Math.min(28,(Math.atan2(Math.sin(turn),Math.cos(turn))*2.6+e._k*.8)*57.3));
 e._st=(e._st||0)+(st-(e._st||0))*.2;e.querySelectorAll('.steer').forEach(w=>w.setAttribute('transform',`rotate(${e._st.toFixed(1)} ${w.dataset.c})`));
@@ -1053,7 +1053,10 @@ if(v){if(!o)o={s:v,a:x,b:x,m:x,p:0,turn:0};o.b=x;o.turn+=Math.abs(A[i]);if(Math.
 C.forEach((c,j)=>{const u=C[(j+C.length-1)%C.length],w=C[(j+1)%C.length],ga=((c.a-u.b)%len+len)%len,gb=((w.a-c.b)%len+len)%len,en=c.a-Math.min(30,ga/2),free=ga-Math.min(30,ga/2)*2;
 if(free>60)K.push([en-60,-u.s]);K.push([en,-c.s],[c.m,c.s],[c.b+Math.min(30,gb/2),-c.s])});
 const k=K.map(e=>[((e[0]%len)+len)%len,e[1]]).sort((a,b)=>a[0]-b[0]);
-q=d=>{if(!k.length)return 0;const x=((d%len)+len)%len;let j=k.findIndex(e=>e[0]>x);if(j<0)j=0;const a=k[(j+k.length-1)%k.length],b=k[j],g=((b[0]-a[0])%len+len)%len||len,f=Math.min(1,(((x-a[0])%len+len)%len)/g),m=f*f*(3-2*f);return a[1]+(b[1]-a[1])*m};RL.set(key,q);return q}
+q=d=>{if(!k.length)return 0;const x=((d%len)+len)%len;let j=k.findIndex(e=>e[0]>x);if(j<0)j=0;const a=k[(j+k.length-1)%k.length],b=k[j],g=((b[0]-a[0])%len+len)%len||len,f=Math.min(1,(((x-a[0])%len+len)%len)/g),m=f*f*(3-2*f);return a[1]+(b[1]-a[1])*m};
+/* garis balap diratakan supaya mobil tidak tersentak ke samping di tikungan beruntun */
+const M=Math.ceil(len/2),sp=len/M,raw=Array.from({length:M},(_,i)=>q(i*sp)),sg=22/sp,R=Math.ceil(sg*3),W=[];for(let j=-R;j<=R;j++)W.push(Math.exp(-j*j/(2*sg*sg)));const SW=W.reduce((x,y)=>x+y),
+T=raw.map((_,i)=>W.reduce((x,w,j)=>x+w*raw[((i+j-R)%M+M)%M],0)/SW),qs=d=>{const u=(((d%len)+len)%len)/sp,i=Math.floor(u)%M,f=u-Math.floor(u);return T[i]+(T[(i+1)%M]-T[i])*f};RL.set(key,qs);return qs}
 /* kerb (apex di sisi dalam, exit di sisi luar) dan garis putih track limit, untuk semua sirkuit */
 const KERB={'Spa-Francorchamps':['#e10600','#ffd500'],'Interlagos':['#ffd500','#009b3a'],'Monza':['#e10600','#fff','#009246']};
 function trackEdges(road,name){const sv=road.ownerSVGElement;if(sv.querySelector('.edges'))return;
