@@ -166,7 +166,7 @@ function f2Weekend(s,c,id){id=id||'F2';JRK=id;const FM=JFM[id],C=CAL[Math.min(S.
  s.T.forEach(t=>{if(t.k0==null)t.k0=t.k;t.k=cl(t.k+g()*.3+(t.k0-t.k)*.03,t.k0-8,t.k0+8)})}
 const rcResCard=id=>{const L=(S.lr||{})[id];if(!L)return'';return `<details class=cd open><summary><b>🏁 Hasil ${id} terakhir · ${L.t} (${L.wx}, musim ${L.y})</b></summary><div class=mu>Pole: ${L.pole}${L.nsc?' · 🚨 '+L.nsc+' safety car':''}</div>${L.r.map(r=>`<div style="margin:6px 0"><b>${r.n}</b><table>${r.top.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td class=mu>${x[2]}</td><td class=mu>grid ${x[3]}</td><td class=mu>${x[4]?'+'+x[4]:''}</td></tr>`).join('')}</table>${r.dn.length?`<div class=mu>DNF: ${r.dn.join(', ')}</div>`:''}</div>`).join('')}<div class=mu>${L.ev.join('<br>')}</div></details>`};
 function aiModes(pre){pre.forEach((o,i)=>{if(o.m||o.x)return;const a=pre[i-1],gp=a?o.t0-a.t0:99,lead=i==0&&pre[1]&&pre[1].t0-o.t0>3;o.sg=o.w>72||lead?2:(a&&gp<1.5)||(i>=10&&o.w<55)?0:1})}
-function omPass(L,lap,ev,sc){L.forEach(o=>{o.om=0;o.bat=Math.max(0,Math.min(100,(o.bat==null?70:o.bat)+(o.m?[24,14,-12][o.er]:14)))});if(sc)return;for(let i=1;i<L.length;i++){const b=L[i],a=L[i-1],gap=b.t0-a.t0;if(gap<1&&!(b.m&&b.er==0)&&b.bat>=(b.m&&b.er==2?15:[20,40,65][b.sg])){b.bat=Math.max(0,b.bat-28);b.om=1;b.t0-=Math.max(.05,.3+(b.t.car.pow-70)*.008+[.15,0,-.05][b.sg]);if(b.t0<a.t0&&typeof LV!='undefined'&&LV&&LV.A.includes(b))(LV.ots=LV.ots||[]).push({kind:'pass',t:LV.s*LV.n+LV.n*.5,a:LV.A.indexOf(b),v:LV.A.indexOf(a),pos:i,score:22-i+(b.m?9:0)+(a.m?3:0)+(i<=3?10:0)+(i==1?15:0)});const c=L[i-2];let two=0;if(c&&b.t0<a.t0&&b.t0-c.t0<.8&&Math.random()<.45){two=1;b.om2=lap;b.t0=Math.min(b.t0,c.t0-.08);if(typeof LV!='undefined'&&LV&&LV.A.includes(b))LV.ots.push({kind:'pass',t:LV.s*LV.n+LV.n*.5,a:LV.A.indexOf(b),v:LV.A.indexOf(c),pos:i-1,score:36-i+(b.m?9:0)+(c.m?3:0)})}if(b.t0<a.t0&&(b.m||a.m||i<=10))ev.push(two?`L${lap} 🔥 Double overtake: ${b.d.n} melewati ${a.d.n} dan ${c.d.n} sekaligus`:`L${lap} ⚡ Overtake Mode: ${b.d.n} melewati ${a.d.n}`)}}}
+function omPass(L,lap,ev,sc){L.forEach(o=>{o.om=0;o.bat=Math.max(0,Math.min(100,(o.bat==null?70:o.bat)+(o.m?[24,14,-12][o.er]:14)))});if(sc)return;for(let i=1;i<L.length;i++){const b=L[i],a=L[i-1],gap=b.t0-a.t0;if(b.held!==lap&&!a.x&&!b.x&&gap<1&&!(b.m&&b.er==0)&&b.bat>=(b.m&&b.er==2?15:[20,40,65][b.sg])){b.bat=Math.max(0,b.bat-28);b.om=1;b.t0-=Math.max(.05,.3+(b.t.car.pow-70)*.008+[.15,0,-.05][b.sg]);if(b.t0<a.t0&&typeof LV!='undefined'&&LV&&LV.A.includes(b))(LV.ots=LV.ots||[]).push({kind:'pass',t:LV.s*LV.n+LV.n*.5,a:LV.A.indexOf(b),v:LV.A.indexOf(a),pos:i,score:22-i+(b.m?9:0)+(a.m?3:0)+(i<=3?10:0)+(i==1?15:0)});const c=L[i-2];let two=0;if(c&&b.t0<a.t0&&b.t0-c.t0<.8&&Math.random()<.45){two=1;b.om2=lap;b.t0=Math.min(b.t0,c.t0-.08);if(typeof LV!='undefined'&&LV&&LV.A.includes(b))LV.ots.push({kind:'pass',t:LV.s*LV.n+LV.n*.5,a:LV.A.indexOf(b),v:LV.A.indexOf(c),pos:i-1,score:36-i+(b.m?9:0)+(c.m?3:0)})}if(b.t0<a.t0&&(b.m||a.m||i<=10))ev.push(two?`L${lap} 🔥 Double overtake: ${b.d.n} melewati ${a.d.n} dan ${c.d.n} sekaligus`:`L${lap} ⚡ Overtake Mode: ${b.d.n} melewati ${a.d.n}`)}}}
 const STR=[{n:'Agresif',p:1.6,v:1.5,d:'Cepat, Overtake Mode sering dipakai, ban cepat aus'},{n:'Seimbang',p:0,v:1,d:'Stabil, Overtake Mode seimbang'},{n:'Hemat',p:-.8,v:.6,d:'Aman, baterai &amp; ban dihemat'}];
 const W={P:[.25,.5,.25],D:[.5,.2,.3],B:[.34,.33,.33],S:[.4,.15,.45]},TY={P:'Power',D:'Downforce',B:'Seimbang',S:'Jalan kota'};
 const PTS=[25,18,15,12,10,8,6,4,2,1],SPTS=[8,7,6,5,4,3,2,1],sprKey=()=>S.year+'-'+S.rd,SPRQ=()=>SPR.includes(S.rd)&&S.spd!=sprKey(),PART={aero:'Aerodinamika',pow:'Power Unit',chas:'Sasis',rel:'Keandalan'};
@@ -883,6 +883,20 @@ function lvNote(V,o,lap,text){(o.notes=o.notes||[]).push({lap,text});V.ev.push(`
 function lvBoxed(V,o,pre,s,d,nc,lap){const i=pre.indexOf(o),a=pre[i-1];
 if(a&&!a.m&&o.t0-a.t0<30)a.cover={s:s+1,n:lastN(d.n)};
 if(!o.m)lvNote(V,o,lap,`${o.why||(o.dm?'perbaikan':'stop terjadwal')} → ban ${CP[nc].n}`)}
+/* duel bertahan: pembalap di depan bisa menutup jalur. Berhasil = posisi tetap; salah = lock-up, tabrakan keras, atau menghantam barrier */
+function lvDefend(V,lap,ko,scOn){if(scOn||!V.s)return false;const L=V.live(),ev=V.ev,used=new Set();let crash=false;
+for(let i=1;i<L.length;i++){const b=L[i],a=L[i-1];if(a.x||b.x||used.has(a)||used.has(b)||b.t0-a.t0>=1||(b.m&&b.er==0)||Math.random()>=.45)continue;
+used.add(a);used.add(b);const hot=o=>o.m?(o.pl||3)>=4:o.sg==0,t=V.s*V.n+V.n*.5,ai=V.A.indexOf(a),bi=V.A.indexOf(b),an=lastN(a.d.n).toUpperCase(),bn=lastN(b.d.n).toUpperCase(),
+fx=(type,title,sub,at=t)=>(V.fx=V.fx||[]).push({t:at,type,title,sub,a:ai,b:bi});
+a.def=t+V.n*.5;b.atk=a;fx('def',`${an} BERTAHAN`,`${bn} menyerang untuk P${i}`,V.s*V.n+V.n*.1);
+const err=.03+(100-a.d.cons)/100*.3+Math.max(0,a.w-55)/450+(V.wn?.05:0)+(hot(a)?.05:0);
+if(Math.random()>=err){if(Math.random()<.4+(a.d.race-b.d.race)/80+(hot(a)?.15:0)){b.held=lap;b.t0=Math.max(b.t0,a.t0+.2);if(a.m||b.m||i<=6)ev.push(`L${lap} 🛡️ ${a.d.n} berhasil menahan ${b.d.n}`)}continue}
+b.held=lap;const r=Math.random();
+if(r<.78){a.t0+=1+Math.random()*1.5;if(b.t0>=a.t0)b.t0=a.t0-.2;(V.ots=V.ots||[]).push({kind:'pass',t,a:bi,v:ai,pos:i,score:24-i+(a.m||b.m?8:0)});ev.push(`L${lap} 🥵 ${a.d.n} lock-up saat bertahan, ${b.d.n} lolos`);fx('err',`${an} LOCK-UP!`,`Kesalahan saat bertahan, ${bn} lolos`)}
+else if(r<.92){crash=true;ev.push(`L${lap} 💥 ${a.d.n} terlambat mengerem saat bertahan, tabrakan keras dengan ${b.d.n}!`);lvInc(V,{t,v:ai,a:bi,big:1});fx('crash','TABRAKAN KERAS',`${an} × ${bn}`);
+ if(Math.random()<.5)ko(a,`${a.d.n} keluar setelah tabrakan dengan ${b.d.n}.`+dmg(a.t,a.d,'F1',1.5));else lvHit(V,a,2,lap,ko);lvHit(V,b,Math.random()<.35?2:1,lap,ko)}
+else{crash=true;ko(a,`${a.d.n} hilang kendali saat bertahan dan menghantam barrier!`+dmg(a.t,a.d,'F1',1.8));lvInc(V,{t,v:ai,a:-1,big:1});fx('crash','KECELAKAAN PARAH',`${an} menghantam barrier`)}}
+return crash}
 function lvStep(){const V=LV,A=V.A,ev=V.ev,n=V.n,ns=V.ns,s=V.s,lap=s*n+1,le=lap+n-1,k=n/6,L=V.live(),pre=[...L],scOn=V.sc>0;let inc=0;
 aiModes(pre);ersAuto(pre);const ko=(o,t)=>{o.x=lap;o.lp=lap+ri(0,n-1);inc=1;ev.push(`L${o.lp} 💥 ${t}`)};
 if(s==0)L.forEach(o=>o.t0+=g()*.8-(o.d.race-80)*.03);
@@ -898,6 +912,7 @@ if(Math.random()<(100-o.t.car.rel-(((o.t.cu&&o.t.cu[o.si])||{}).rel||0))/100*.01
 else if(Math.random()<(100-d.cons)/100*.025*k){const ls=ri(4,12);o.t0+=ls;if(Math.random()<.15&&d.cons<85)ko(o,`${d.n} menabrak barrier sendirian!`+dmg(o.t,d,'F1')),lvInc(V,{t:o.lp,v:A.indexOf(o),a:-1,big:1});else ev.push(`L${lap} 🌀 ${d.n} spin/lockup, rugi ${ls} detik`)}
 else if(Math.random()<.012*k){o.t0+=8;ev.push(`L${lap} ⚠️ ${d.n} overheating`)}
 else if(Math.random()<.012*k){o.t0+=5;ev.push(`L${lap} 🟨 Penalti 5 detik untuk ${d.n}`)}});
+if(lvDefend(V,lap,ko,scOn))inc=1;
 lvContact(V,lap,k,ko,scOn);
 omPass(V.live(),lap,ev,scOn);
 pre.forEach((b,i)=>{const a=pre[i-1];if(i&&!a.x&&!b.x&&b.om2!==lap&&a.om2!==lap&&b.t0<a.t0&&a.t0-b.t0<1.2&&!scOn&&Math.random()<V.ST*(b.om?.5:1)*(1+(a.d.race-b.d.race)/100))b.t0=a.t0+.25});
@@ -998,15 +1013,24 @@ function lvNoTouch(V,tg,dk,dt,head){const L=27*dk,k=1-Math.exp(-dt/250),ks=dt/20
 tg.forEach(c=>{const o=c.o;if(o._s==null){o._s=c.s;o._off=c.off}c.w=c.s});
 /* yang baru menyalip (di klasemen sudah di depan, di gambar masih di belakang) ambil lajur luar */
 tg.forEach((a,i)=>{for(let j=i+1;j<tg.length;j++){const b=tg[j],d=b.o._off-a.o._off;if(d>L*.1&&d<L*6){a.w=1;b.w=-1}}});
-tg.forEach(c=>{const o=c.o;o._s+=Math.max(-ks,Math.min(ks,c.w-o._s));o._off+=(c.off-o._off)*k;c.r.side=o._s*4.6*dk;c.r.vd=head+o._off})}
+tg.forEach(c=>{const o=c.o;o._s+=Math.max(-ks,Math.min(ks,c.w-o._s));o._off+=(c.off-o._off)*k;c.r.vd=head+o._off;c.r.side=dk*(o._s*4.6+raceLine(V.path,V.len)(c.r.vd)*5*(1-Math.min(1,Math.abs(o._s))))})}
+/* racing line: selisih dua perataan kelengkungan lintasan = melebar, potong apex, melebar lagi. Nilai -1..1, + = sisi kanan mobil */
+const RL=new Map();
+function raceLine(path,len){const key=path.getAttribute('d');let q=RL.get(key);if(q)return q;const N=720,st=len/N,P=[...Array(N)].map((_,i)=>path.getPointAtLength(i*st)),
+h=P.map((p,i)=>{const b=P[(i+1)%N];return Math.atan2(b.y-p.y,b.x-p.x)}),c=h.map((a,i)=>{const d=h[(i+1)%N]-a;return Math.atan2(Math.sin(d),Math.cos(d))}),
+blur=sg=>{const r=Math.ceil(sg*2.5),w=[];for(let k=-r;k<=r;k++)w.push(Math.exp(-k*k/(2*sg*sg)));const S=w.reduce((a,b)=>a+b);return c.map((_,i)=>w.reduce((a,x,k)=>a+x*c[(i+k-r+N)%N],0)/S)},
+A=blur(9/st),B=blur(30/st),L=A.map((a,i)=>a*1.7-B[i]*1.25),m=[...L].map(Math.abs).sort((a,b)=>a-b)[Math.floor(N*.95)]||1;
+q=d=>{const x=(((d%len)+len)%len)/st,i=Math.floor(x),f=x-i,v=(L[i%N]*(1-f)+L[(i+1)%N]*f)/m;return Math.max(-1,Math.min(1,v))};RL.set(key,q);return q}
 function lvLanes(R,dt){const V=LV,dk=parseFloat($('#lvsvg').style.getPropertyValue('--dk'))||1,L=27*dk,run=R.filter(r=>!r.out&&!r.pit),D=run.map(r=>r.pr*V.len),grid=V.t<.3,sc=(V.fl[Math.min(V.fl.length-1,Math.floor(V.t/V.n))]||{}).sc,k=1-Math.exp(-dt/320),k2=1-Math.exp(-dt/450),back=V.t<.25?14*dk*(1-V.t*4):0,side=[],vd=[],end={'-1':1e12,0:1e12,1:1e12};let prev=1e12;
 run.forEach((r,j)=>{const gs=j?(D[j-1]-D[j])/V.len*V.lb:99;r.tow=!grid&&!sc&&gs>=.3&&gs<=1;let l=0;
 if(grid){l=j%2?1:-1}else if(j&&gs<.3){if(!side[j-1])side[j-1]=-1;l=-side[j-1]}else if(r.tow){l=side[j-1]}else if(j&&D[j-1]-D[j]<L){l=side[j-1]?-side[j-1]:1;if(!side[j-1])side[j-1]=-1}
 side[j]=l});
-const head=V.t*V.len,tg=run.map((r,j)=>{const l=side[j],lim=l?Math.min(end[l],end[0]):Math.min(end[-1],end[0],end[1]),v=Math.min(D[j],lim-L,prev-L*.3);end[l]=prev=v;return{r,o:r.o,off:v-head-back,s:l}});
+const head=V.t*V.len;run.forEach((r,j)=>{const b=run[j+1];if(!grid&&b&&r.o.def>V.t&&b.o.atk===r.o){const q=raceLine(V.path,V.len);let v=0;for(let x=10;x<=120&&Math.abs(v)<.25;x+=10)v=q(r.pr*V.len+x);side[j]=v<0?-1:1;side[j+1]=-side[j]}});
+const tg=run.map((r,j)=>{const l=side[j],lim=l?Math.min(end[l],end[0]):Math.min(end[-1],end[0],end[1]),v=Math.min(D[j],lim-L,prev-L*.3);end[l]=prev=v;return{r,o:r.o,off:v-head-back,s:l}});
 lvNoTouch(V,tg,dk,dt,head);
 R.forEach(r=>{if(r.pit&&!r.out){r.vd=r.pr*V.len;r.tow=false;r.o._s=r.side/(4.6*dk);r.o._off=r.vd-V.t*V.len}})}
-function lvLoop(ts){const V=LV;if(!V||V.stop)return;const dt=V.last?Math.min(ts-V.last,100):0;V.last=ts;if(!V.pause&&!V.done&&!V.ask)V.t+=dt/4000*V.sp;
+function lvLoop(ts){const V=LV;if(!V||V.stop)return;const dt=V.last?Math.min(ts-V.last,100):0;V.last=ts;if(!V.pause&&V.t==0&&!V.lights)V.lights=performance.now()+3600;
+if(!V.pause&&!V.done&&!V.ask&&!(V.lights>performance.now()))V.t+=dt/4000*V.sp;
 while(!(V.s==0&&V.pause)&&!V.ask&&V.s<V.ns&&V.t>=V.s*V.n){if(V.s==V.rs&&!V.pick&&V.A.some(o=>o.m&&!o.x)){rainAsk();break}lvStep();V.s++}
 if(V.t>=V.ns*V.n&&!V.done){V.t=V.ns*V.n;V.done=1;setTimeout(lvFinish,700)}
 lvPitLane();const R=lvPos();lvLanes(R,dt);R.forEach((r,i)=>{const e=$('#lc'+r.i);if(!e)return;if(r.out){e.style.display='none';return}e.style.display='';carMove(e,V.path,V.len,r.vd,r.side);const ring=e.querySelector(':scope>circle');ring.setAttribute('stroke',r.dm==2?'#ff2d2d':r.dm?'#ffb703':r.o.m?'#fff':'none');ring.setAttribute('stroke-width',r.dm?1.4:.8);e.classList.toggle('tow',!!r.tow);const hurt=r.dm?carHurt(r.o.t.n,r.dm):carSrc(r.o.t.n);if(hurt&&e._dm!==r.dm){e._dm=r.dm;e.querySelector('image.body').setAttribute('href',hurt);e.classList.toggle('broke',r.dm==2);e.classList.toggle('scuff',r.dm==1)}if(e._n!==i)e.lastChild.textContent=(e._n=i)+1});
@@ -2498,3 +2522,51 @@ requestAnimationFrame(tick)})();
 #rpl.pass{border-color:#a933e6}#rpl.pass header{background:#a933e6}
 #rpl.fin{position:fixed;right:10px;bottom:10px;z-index:2000;width:min(340px,90vw)}
 </style>
+
+<style id=gfxcss>
+#gfx{position:absolute;inset:0;pointer-events:none;z-index:7;overflow:hidden}
+.gl3{position:absolute;left:50%;top:96px;transform:translateX(-50%);min-width:250px;max-width:80%;display:flex;background:#12141df2;color:#fff;border-radius:6px;overflow:hidden;box-shadow:0 8px 24px #000a;animation:gin 3.4s cubic-bezier(.2,.9,.2,1) both}
+.gl3 i{width:10px;background:var(--c)}.gl3 div{padding:7px 18px}.gl3 b{display:block;font-size:17px;font-style:italic;letter-spacing:1px}.gl3 span{font-size:11px;color:#aab}
+.gl3::after{content:'';position:absolute;top:0;bottom:0;width:60px;background:linear-gradient(100deg,transparent,#fff5,transparent);animation:gsh 1s .25s both}
+@keyframes gin{0%{clip-path:inset(0 100% 0 0);translate:-40px 0}12%,88%{clip-path:inset(0);translate:0}100%{clip-path:inset(0 0 0 100%);translate:40px 0;opacity:0}}
+@keyframes gsh{from{left:-70px}to{left:110%}}
+.gflash{position:absolute;inset:0;box-shadow:inset 0 0 90px 30px #e10600;animation:gfl .5s 4 alternate both}
+@keyframes gfl{from{opacity:0}to{opacity:.85}}
+.gstripe{position:absolute;left:0;right:0;top:150px;height:8px;background:repeating-linear-gradient(115deg,#ffd400 0 16px,#12141d 16px 32px);animation:gst 3.4s both}
+@keyframes gst{0%{transform:translateX(-100%)}12%,88%{transform:none}100%{transform:translateX(100%)}}
+.glights{position:absolute;left:50%;top:60px;transform:translateX(-50%);display:flex;gap:10px;background:#0b0c10;padding:10px 14px;border-radius:12px;animation:gout .3s 3.9s forwards}
+.glights u{width:24px;height:24px;border-radius:50%;background:#33161a;animation:gon .01s both,goff .01s 3.6s forwards}
+@keyframes gon{to{background:#ff1e1e;box-shadow:0 0 16px #ff1e1e}}@keyframes goff{to{background:#33161a;box-shadow:none}}@keyframes gout{to{opacity:0}}
+.lvr.gup{animation:gup 1.6s both}.lvr.gdn{animation:gdn 1.6s both}
+@keyframes gup{0%{background:#19b36b;transform:translateY(14px)}20%{transform:none}}@keyframes gdn{0%{background:#c62839;transform:translateY(-14px)}20%{transform:none}}
+#lvban{animation:gbn .45s cubic-bezier(.2,1.4,.3,1)}@keyframes gbn{from{margin-top:-60px}}
+.imp circle{fill:none;stroke:#ffd34d;stroke-width:2;animation:imw .7s 3 ease-out both}.imp ellipse{fill:#c4c8d0;animation:ims 1.5s 3 ease-out both}.imp path{animation:imd .9s ease-out both}
+@keyframes imw{from{r:2;opacity:1}to{r:28;opacity:0}}@keyframes ims{from{rx:2;ry:2;opacity:.85}to{rx:13;ry:11;opacity:0;transform:translate(-8px,-10px)}}
+@keyframes imd{from{transform:rotate(var(--a)) translate(0,0)}to{transform:rotate(var(--a)) translate(26px,0);opacity:0}}
+</style>
+<script>
+/* Motion graphic: lampu start, kartu duel/kecelakaan, efek benturan di peta, baris klasemen bergerak */
+(()=>{
+const COL={def:'#2f8bff',err:'#ffb703',crash:'#e10600',last:'#fff'};
+let race=null,cardUntil=0,pri=0;
+const add=(box,html,ms)=>{const e=document.createElement('div');e.innerHTML=html;const n=e.firstChild;box.appendChild(n);setTimeout(()=>n.remove(),ms);return n};
+function card(box,x){const now=performance.now(),p=x.type=='crash'?3:x.type=='err'?2:1;if(now<cardUntil&&p<=pri)return;box.querySelectorAll('.gl3,.gflash,.gstripe').forEach(e=>e.remove());cardUntil=now+3400;pri=p;
+ add(box,`<div class=gl3 style="--c:${COL[x.type]}"><i></i><div><b>${x.title}</b><span>${x.sub}</span></div></div>`,3500);
+ if(x.type=='crash'){add(box,'<div class=gflash></div>',2100);add(box,'<div class=gstripe></div>',3500)}}
+function impact(i,solo){const car=document.getElementById('lc'+i);if(!car)return;const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','imp');
+ let h='<circle r="2"/>';for(let k=0;k<5;k++)h+=`<ellipse cx="${(k-2)*4}" cy="${(k%2)*5-2}" style="animation-delay:${k*.22}s"/>`;for(let k=0;k<14;k++)h+=`<path d="M0 0l3 1l-2 2z" fill="${k%3?'#111':'#ff7b00'}" style="--a:${k*26}deg"/>`;g.innerHTML=h;
+ /* efek ditaruh di lapisan sendiri di atas mobil, jadi tetap terlihat walau mobilnya retired */
+ const tr=car.getAttribute('transform')||((car.firstElementChild&&car.firstElementChild.getAttribute('transform'))||'');g.setAttribute('transform',tr);car.parentNode.parentNode.appendChild(g);setTimeout(()=>g.remove(),5000);
+ /* ikut mobilnya selama masih terlihat; kalau retired, efek tinggal di titik kejadian */
+ (function f(){if(!g.isConnected)return;if(car.style.display!='none')g.setAttribute('transform',car.getAttribute('transform')||'');requestAnimationFrame(f)})()}
+function tick(){requestAnimationFrame(tick);const V=typeof LV!='undefined'?LV:null,host=document.getElementById('lvc');if(!V||V.stop||!host)return;
+ if(V!==race){race=V;cardUntil=0;pri=0;document.getElementById('gfx')?.remove();V.pos={};V.chg={}}
+ let box=document.getElementById('gfx');if(!box||box.parentNode!==host){box=document.createElement('div');box.id='gfx';host.appendChild(box)}
+ if(V.lights&&!V.lit){V.lit=1;add(box,'<div class=glights>'+[0,1,2,3,4].map(k=>`<u style="animation-delay:${k*.6}s,3.6s"></u>`).join('')+'</div>',4300)}
+ for(const x of V.fx||[])if(!x.seen&&V.t>=x.t){x.seen=1;if(V.t-x.t>V.n)continue;const A=V.A[x.a],B=V.A[x.b];
+  if(x.type!='def'||A.m||B.m||V.live().indexOf(A)<8)card(box,x);if(x.type=='crash'){impact(x.a);if(!/barrier/.test(x.sub))impact(x.b)}}
+ if(!V.lastLap&&V.t>=V.ns*V.n-1){V.lastLap=1;card(box,{type:'last',title:'LAP TERAKHIR',sub:'Penentuan posisi'})}
+ const now=performance.now();document.querySelectorAll('#lvs .lvr[data-i]').forEach((r,p)=>{const i=r.dataset.i;if(V.pos[i]!=null&&V.pos[i]!==p&&V.t>0)V.chg[i]={c:p<V.pos[i]?'gup':'gdn',at:now};V.pos[i]=p;const c=V.chg[i];
+  if(c&&now-c.at<1600&&!r._g){r._g=1;r.classList.add(c.c);r.style.animationDelay=(c.at-now)+'ms'}})}
+requestAnimationFrame(tick)})();
+</script>
