@@ -982,7 +982,7 @@ return CARC[key]=c.toDataURL()}
 function carShadow(){if(CARS.s)return CARS.s;if(!CARIMG.complete||!CARIMG.naturalWidth)return'';const s=document.createElement('canvas');s.width=96;s.height=Math.round(96*CARH/CARW);const y=s.getContext('2d');y.drawImage(CARIMG,0,0,s.width,s.height);y.globalCompositeOperation='source-in';y.fillStyle='#000';y.fillRect(0,0,s.width,s.height);return CARS.s=s.toDataURL()}
 /* hidung mobil di gambar menghadap kiri, jadi diputar 180° dari arah jalan */
 function carSvg(o){const w=o.m?22:20,h=w*CARH/CARW,at=`x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"`;return `<g><g transform="translate(.9,1.3)" opacity=".5"><g class=carR><image href="${carShadow()}" ${at}/></g></g><g class=carR><g class=wind><path d="M${-w/2-8} -2.5h7M${-w/2-12} 0h11M${-w/2-8} 2.5h7"/></g><image class=body href="${carSrc(o.t.n)}" ${at} style="clip-path:polygon(0 0,14% 0,14% 23%,28% 23%,28% 0,100% 0,100% 100%,28% 100%,28% 77%,14% 77%,14% 100%,0 100%)"/>${[.015,.78].map(v=>`<g class=steer data-c="${-w/2+w*.21} ${-h/2+h*(v+.1025)}"><rect x="${-w/2+w*.142}" y="${-h/2+h*v}" width="${w*.136}" height="${h*.205}" rx="${h*.05}" fill="#191c1e" stroke="#555c63" stroke-width=".18"/></g>`).join('')}<g class=smoke><circle cx="${-w*.12}" r="1.6"/><circle cx="${-w*.12}" r="1.6"/><circle cx="${-w*.12}" r="1.6"/></g></g></g><circle r="${w/2+1}" fill="transparent" stroke="${o.m?'#fff':'none'}" stroke-width=".8"/>`}
-function carMove(e,path,len,d,side=0){d=((d%len)+len)%len;const p=path.getPointAtLength(d),a=path.getPointAtLength((d-7+len)%len),b=path.getPointAtLength((d+7)%len),rs=e.querySelectorAll('.carR');
+function carMove(e,path,len,d,side=0){d=((d%len)+len)%len;const at=k=>path.getPointAtLength((d+k+len)%len),c=at(0),u=at(-5),v=at(5),p={x:(u.x+2*c.x+v.x)/4,y:(u.y+2*c.y+v.y)/4},u2=at(-11),v2=at(11),a={x:(u2.x+u.x)/2,y:(u2.y+u.y)/2},b={x:(v2.x+v.x)/2,y:(v2.y+v.y)/2},rs=e.querySelectorAll('.carR');
 /* hidung mobil mengikuti arah gerak sebenarnya (termasuk geser ke samping), dihaluskan supaya tidak kaku */
 if(e._d==null){e._d=d;e._sd=side;e._k=0}const dd=((d-e._d+len*1.5)%len)-len/2;if(Math.abs(dd)>.3){const sl=Math.abs(dd)<40?(side-e._sd)/dd:0;e._k+=(Math.max(-.5,Math.min(.5,sl*1.3))-e._k)*(1-Math.exp(-Math.abs(dd)/6));e._d=d;e._sd=side}
 const an=Math.atan2(b.y-a.y,b.x-a.x);e.setAttribute('transform',`translate(${(p.x-Math.sin(an)*side).toFixed(3)},${(p.y+Math.cos(an)*side).toFixed(3)})`);/* roda depan belok mengikuti tikungan di depan mobil */
@@ -1014,11 +1014,13 @@ lvPitAdjust(V,R,k,f,a,b);const t0=Math.min(...run.filter(r=>!r.pe).map(r=>r.t0),
 run.forEach(r=>{r.gap=r.t0-t0;r.pr=V.t-r.gap/V.lb});lvPitDrive(V,run);run.sort((x,y)=>y.pr-x.pr);return[...run,...R.filter(r=>r.out).sort((x,y)=>y.o.lp-x.o.lp)]}
 /* Tata letak: jarak < 0,3 dtk = duel berdampingan; 0,3-1 dtk = slipstream (membuntuti di lajur yang sama); start = grid 2 lajur (hanya tampilan) */
 /* Mobil tidak boleh saling tindih: hanya boleh berpapasan kalau beda lajur; yang menyalip ambil lajur luar, yang disalip merapat ke lajur dalam */
-function lvNoTouch(V,tg,dk,dt,head){const L=27*dk,k=1-Math.exp(-dt/250),ks=dt/200;
+/* pegas teredam kritis: tidak tergantung frame rate, tanpa sentakan di awal/akhir gerakan */
+function lvEase(o,key,to,dt,tau){const vk=key+'v',x=o[key]-to,v=o[vk]||0,w=1/tau,t=(v+w*x)*dt,e=Math.exp(-w*dt);o[vk]=(v-w*t)*e;o[key]=to+(x+t)*e}
+function lvNoTouch(V,tg,dk,dt,head){const L=27*dk;
 tg.forEach(c=>{const o=c.o;if(o._s==null){o._s=c.s;o._off=c.off}c.w=c.s});
 /* yang baru menyalip (di klasemen sudah di depan, di gambar masih di belakang) ambil lajur luar */
 tg.forEach((a,i)=>{for(let j=i+1;j<tg.length;j++){const b=tg[j],d=b.o._off-a.o._off;if(!V.nsc&&d>L*.1&&d<L*6){a.w=1;b.w=-1}}});
-tg.forEach(c=>{const o=c.o;o._s+=Math.max(-ks,Math.min(ks,c.w-o._s));o._off+=(c.off-o._off)*k;c.r.vd=head+o._off;c.r.side=dk*(o._s*4.6+raceLine(V.path,V.len)(c.r.vd)*(10/dk-3.2)*(1-Math.min(1,Math.abs(o._s))))})}
+tg.forEach(c=>{const o=c.o;lvEase(o,'_s',c.w,dt,110);lvEase(o,'_off',c.off,dt,130);c.r.vd=head+o._off;c.r.side=dk*(o._s*4.6+raceLine(V.path,V.len)(c.r.vd)*(10/dk-3.2)*(1-Math.min(1,Math.abs(o._s))))})}
 /* racing line: selisih dua perataan kelengkungan lintasan = melebar, potong apex, melebar lagi. Nilai -1..1, + = sisi kanan mobil */
 const RL=new Map();
 function raceLine(path,len){const key=path.getAttribute('d');let q=RL.get(key);if(q)return q;const N=720,st=len/N,P=[...Array(N)].map((_,i)=>path.getPointAtLength(i*st)),
@@ -1058,7 +1060,7 @@ side[j]=l});
 const head=V.t*V.len;run.forEach((r,j)=>{const b=run[j+1];if(!grid&&!sc&&b&&r.o.def>V.t&&b.o.atk===r.o){const q=raceLine(V.path,V.len);let v=0;for(let x=10;x<=120&&Math.abs(v)<.25;x+=10)v=q(r.pr*V.len+x);side[j]=v<0?-1:1;side[j+1]=-side[j]}});
 const tg=run.map((r,j)=>{const l=side[j],lim=l?Math.min(end[l],end[0]):Math.min(end[-1],end[0],end[1]),v=Math.min(D[j],lim-L,prev-L*.3);end[l]=prev=v;return{r,o:r.o,off:v-head-back,s:l}});
 V.nsc=sc;lvNoTouch(V,tg,dk,dt,head);
-R.forEach(r=>{if(r.pit&&!r.out){r.vd=r.pr*V.len;r.tow=false;r.o._s=r.side/(4.6*dk);r.o._off=r.vd-V.t*V.len}})}
+R.forEach(r=>{if(r.pit&&!r.out){r.vd=r.pr*V.len;r.tow=false;r.o._s=r.side/(4.6*dk);r.o._off=r.vd-V.t*V.len;r.o._sv=r.o._offv=0}})}
 function lvLoop(ts){const V=LV;if(!V||V.stop)return;const dt=V.last?Math.min(ts-V.last,100):0;V.last=ts;if(!V.pause&&V.t==0&&!V.lights)V.lights=performance.now()+3600;
 if(!V.pause&&!V.done&&!V.ask&&!(V.lights>performance.now()))V.t+=dt/(V.sp==.5?13000:4000/V.sp);
 while(!(V.s==0&&V.pause)&&!V.ask&&V.s<V.ns&&V.t>=V.s*V.n){if(V.s==V.rs&&!V.pick&&V.A.some(o=>o.m&&!o.x)){rainAsk();break}lvStep();V.s++}
