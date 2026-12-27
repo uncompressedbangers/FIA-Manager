@@ -1041,10 +1041,11 @@ const len=road.getTotalLength(),N=Math.round(len/3),st=len/N,p=[];for(let i=0;i<
 const at=i=>p[(i%N+N)%N],nm=i=>{const a=at(i-1),b=at(i+1),l=Math.hypot(b.x-a.x,b.y-a.y)||1;return[-(b.y-a.y)/l,(b.x-a.x)/l]};
 const raw=p.map((_,i)=>{const a=at(i-3),b=at(i),c=at(i+3),t=Math.atan2(c.y-b.y,c.x-b.x)-Math.atan2(b.y-a.y,b.x-a.x);return Math.atan2(Math.sin(t),Math.cos(t))});
 const K=raw.map((_,i)=>(raw[(i+N-2)%N]+raw[(i+N-1)%N]+raw[i]+raw[(i+1)%N]+raw[(i+2)%N])/5);
-const line=(a,b,off)=>{let d='';for(let i=a;i<=b;i++){const q=at(i),n=nm(i);d+=(i==a?'M':'L')+(q.x+n[0]*off).toFixed(1)+' '+(q.y+n[1]*off).toFixed(1)}return d};
+/* titik yang melipat di tikungan tajam (terlalu dekat ke bagian lintasan sekitarnya) dibuang */
+const W=Math.ceil(30/st),line=(a,b,off)=>{let d='';const min=(Math.abs(off)-.15)**2;for(let i=a;i<=b;i++){const q=at(i),n=nm(i),x=q.x+n[0]*off,y=q.y+n[1]*off;let ok=true;for(let j=i-W;ok&&j<=i+W;j++){const c=at(j);ok=(c.x-x)**2+(c.y-y)**2>=min}if(ok)d+=(d?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return d};
 const S=(d,c,w,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" ${x}/>`,col=KERB[name]||['#e10600','#fff'];
-const kerb=(a,b,side)=>{const d=line(a,b,side*10.4);return col.map((c,j)=>S(d,c,2.6,`stroke-dasharray="3 ${3*(col.length-1)}" stroke-dashoffset="${-3*j}"`)).join('')};
-let h=S(line(0,N,8.9),'#fff',.7)+S(line(0,N,-8.9),'#fff',.7),z=0;while(z<N&&Math.abs(K[z])>.07)z++;
+const kerb=(a,b,side)=>{const d=line(a,b,side*9.7);return col.map((c,j)=>S(d,c,1.4,`stroke-linejoin="round" stroke-dasharray="2 ${2*(col.length-1)}" stroke-dashoffset="${-2*j}"`)).join('')};
+let h=S(line(0,N,8.9),'#fff',.7,'stroke-linejoin="round"')+S(line(0,N,-8.9),'#fff',.7,'stroke-linejoin="round"'),z=0;while(z<N&&Math.abs(K[z])>.07)z++;
 for(let i=z,a=null,s=0,turn=0;i<=z+N;i++){const k=K[i%N],v=i<z+N&&Math.abs(k)>.07?Math.sign(k):0;
 if(a!=null&&v!==s){if(turn>.45){const n=i-a;h+=kerb(a+Math.round(n*.15),i-Math.round(n*.15),s)+kerb(i-Math.round(n*.2),i+Math.max(4,Math.round(n*.4)),-s)}a=null}
 if(v){if(a==null){a=i;s=v;turn=0}turn+=Math.abs(k)/2}}
@@ -2220,7 +2221,7 @@ const bend=P.map((_,i)=>Math.abs(Math.atan2(Math.sin(ang((i+4)%N)-ang((i+N-4)%N)
 const runs=[];for(let i=0;i<N;i++)if(bend[i]){let j=i;while(j<N&&bend[j])j++;runs.push('M'+P.slice(Math.max(0,i-2),j+2).map(p=>p.x.toFixed(1)+' '+p.y.toFixed(1)).join('L'));i=j}
 const st=(dd,c,w,x='')=>`<path d="${dd}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${x}/>`;
 let h='';for(let i=0;i<46;i++)h+=`<ellipse cx="${rnd()*1300-250}" cy="${rnd()*800-150}" rx="${40+rnd()*110}" ry="${20+rnd()*60}" fill="${['#263f10','#35521a','#1f340c','#3d5a1c'][i%4]}" opacity=".7"/>`;
-h+=`<path d="${d}" fill="#57752a"/>`+st(d,'#4b6a24',46)+runs.map(r=>st(r,'#c2a36a',38,'stroke-linecap="round"')).join('')+st(d,'#6f8c3a',27)+st(d,'#d5dbe2',22)+runs.map(r=>st(r,'#f4f4f4',26)+st(r,'#d8232f',26,'stroke-dasharray="4 4"')).join('');
+h+=`<path d="${d}" fill="#57752a"/>`+st(d,'#4b6a24',46)+runs.map(r=>st(r,'#c2a36a',38,'stroke-linecap="round"')).join('')+st(d,'#6f8c3a',27)+st(d,'#d5dbe2',22)+runs.map(r=>st(r,'#f4f4f4',24)+st(r,'#d8232f',24,'stroke-dasharray="2.5 2.5"')).join('');
 /* gedung: ditumpuk ke atas agar terlihat punya tinggi */
 const box=(x,y,w,ht,a,z,top,side)=>{const r=(dy,c)=>`<rect x="${-w/2}" y="${-ht/2}" width="${w}" height="${ht}" fill="${c}" transform="translate(${x.toFixed(1)},${(y-dy).toFixed(1)}) rotate(${a.toFixed(1)})"/>`;let o=r(-4,'#0005');for(let k=0;k<z;k+=1.5)o+=r(k,side);return o+r(z,top)};
 const items=[],a0=ang(0),n0=[-Math.sin(a0),Math.cos(a0)];
