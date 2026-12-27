@@ -1033,7 +1033,12 @@ function lvNoTouch(V,tg,dk,dt,head){const L=27*dk;
 tg.forEach(c=>{const o=c.o;if(o._s==null){o._s=c.s;o._off=c.off}c.w=c.s});
 /* yang baru menyalip (di klasemen sudah di depan, di gambar masih di belakang) ambil lajur luar */
 tg.forEach((a,i)=>{for(let j=i+1;j<tg.length;j++){const b=tg[j],d=b.o._off-a.o._off;if(!V.nsc&&d>L*.1&&d<L*6){a.w=1;b.w=-1}}});
-tg.forEach(c=>{const o=c.o;lvEase(o,'_s',c.w,dt,110);lvEase(o,'_off',c.off,dt,130);c.r.vd=head+o._off;c.r.side=dk*(o._s*4.6+raceLine(V.path,V.len)(c.r.vd)*(10/dk-3.2)*(1-Math.min(1,Math.abs(o._s))))})}
+tg.forEach(c=>{const o=c.o;/* pindah lajur hanya kalau alasannya bertahan 0,7 detik, supaya mobil tidak bergoyang kiri-kanan */
+if(c.w!==o._want){o._want=c.w;o._wt=0}o._wt+=dt;if(o._wt>700||o._w==null)o._w=c.w;lvEase(o,'_s',o._w,dt,320);
+/* posisi di antrean bergeser pelan-pelan: kecepatan relatif dibatasi 30% dari laju mobil, jadi tidak pernah mundur atau melompat */
+const prev=o._off;lvEase(o,'_off',c.off,dt,450);
+if(Math.abs(c.off-prev)>600){o._off=c.off;o._offv=0}else if(dt>0){const m=Math.max(6,.3*V.len*V.sp/V.lb)*dt/1000,d=o._off-prev;if(Math.abs(d)>m){o._off=prev+Math.sign(d)*m;o._offv=Math.sign(d)*m/dt}}
+c.r.vd=head+o._off;c.r.side=dk*(o._s*4.6+raceLine(V.path,V.len)(c.r.vd)*(10/dk-3.2)*(1-Math.min(1,Math.abs(o._s))))})}
 /* racing line: selisih dua perataan kelengkungan lintasan = melebar, potong apex, melebar lagi. Nilai -1..1, + = sisi kanan mobil */
 const RL=new Map();
 function raceLine(path,len){const key=path.getAttribute('d');let q=RL.get(key);if(q)return q;const N=720,st=len/N,P=[...Array(N)].map((_,i)=>path.getPointAtLength(i*st)),
