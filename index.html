@@ -806,9 +806,9 @@ V.snap.push(V.A.map(o=>({t0:o.t0,x:0,w:0,ps:0,cp:o.cp})));V.fl.push({sc:false,wn
 let e=$('#lv');if(!e){document.body.insertAdjacentHTML('beforeend','<div id=lv></div>');e=$('#lv')}e.style.display='flex';
 e.innerHTML=`<div id=lvt></div><div id=lvm><div id=lvs></div><div id=lvc><svg id=lvsvg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet"><path id=lvp d="${trk(C[0])}" fill="none" stroke="#dde2ea" stroke-width="20" stroke-linejoin="round"/><g id=lvg></g></svg><div id=lvev></div></div></div><div id=lvb></div>`;
 V.A.forEach((o,i)=>{const c=tcol(o.t.n);$('#lvg').insertAdjacentHTML('beforeend',`<g id="lc${i}" style="cursor:pointer" >${carSvg(o)}<text text-anchor="middle" dy="2" font-size="5.5" font-weight="800" fill="#fff" stroke="#000" stroke-width="1.4" paint-order="stroke"></text></g>`)});
-V.path=$('#lvp');trackEdges(V.path,C[0]);V.len=V.path.getTotalLength();{const a=V.path.getPointAtLength(0),b=V.path.getPointAtLength(6),ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;$('#lvg').insertAdjacentHTML('beforebegin',`<rect x="-1" y="-10" width="2.5" height="20" fill="#111" transform="translate(${a.x},${a.y}) rotate(${ang})"/><text x="22" y="34" fill="#6b7585" font-size="18" font-weight="700">${C[1]} ${C[0]}</text>`);}requestAnimationFrame(lvLoop)};qLive(V,go)}
+V.path=fastPath($('#lvp'));trackEdges(V.path,C[0]);V.len=V.path.getTotalLength();{const a=V.path.getPointAtLength(0),b=V.path.getPointAtLength(6),ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;$('#lvg').insertAdjacentHTML('beforebegin',`<rect x="-1" y="-10" width="2.5" height="20" fill="#111" transform="translate(${a.x},${a.y}) rotate(${ang})"/><text x="22" y="34" fill="#6b7585" font-size="18" font-weight="700">${C[1]} ${C[0]}</text>`);}requestAnimationFrame(lvLoop)};qLive(V,go)}
 function qFmt(T){return Math.floor(T/60)+':'+(T%60).toFixed(3).padStart(6,'0')}
-function qLive(V,go){const C=V.C,A=V.A,pth=document.createElementNS('http://www.w3.org/2000/svg','path');pth.setAttribute('d',trk(C[0]));const len=pth.getTotalLength(),fr=secFr(C[0]),sh=[fr[0],fr[1]-fr[0],1-fr[1]],base=realOf(C[0])[1]*(V.wn?1.08:1)*.965;
+function qLive(V,go){const C=V.C,A=V.A,pth=document.createElementNS('http://www.w3.org/2000/svg','path');pth.setAttribute('d',trk(C[0]));fastPath(pth);const len=pth.getTotalLength(),fr=secFr(C[0]),sh=[fr[0],fr[1]-fr[0],1-fr[1]],base=realOf(C[0])[1]*(V.wn?1.08:1)*.965;
 const Q={V,go,A,len,pth,sh,base,so:A.map(()=>[g()*.1,g()*.1,g()*.1]),defs:V.spr?[['SQ1',720,16],['SQ2',600,10],['SQ3',480,0]]:[['Q1',1080,16],['Q2',900,10],['Q3',720,0]],si:-1,sp:1,pause:false,last:0,hud:0,ph:'brk',brk:0,grid:[],elim:[],stop:0,crash:[]};
 window.QL=Q;let e=$('#lq');if(!e){document.body.insertAdjacentHTML('beforeend','<div id=lq></div>');e=$('#lq')}e.style.display='flex';
 e.innerHTML=`<div id=lqt></div><div id=lqm><div id=lqs></div><div id=lqc><svg id=lqsvg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet"><path id=lqp d="${trk(C[0])}" fill="none" stroke="#dde2ea" stroke-width="20" stroke-linejoin="round"/><g id=lqg></g></svg><div id=lqev></div></div></div><div id=lqb></div>`;
@@ -989,6 +989,12 @@ return CARC[key]=c.toDataURL()}
 function carShadow(){if(CARS.s)return CARS.s;if(!CARIMG.complete||!CARIMG.naturalWidth)return'';const s=document.createElement('canvas');s.width=96;s.height=Math.round(96*CARH/CARW);const y=s.getContext('2d');y.drawImage(CARIMG,0,0,s.width,s.height);y.globalCompositeOperation='source-in';y.fillStyle='#000';y.fillRect(0,0,s.width,s.height);return CARS.s=s.toDataURL()}
 /* hidung mobil di gambar menghadap kiri, jadi diputar 180° dari arah jalan */
 function carSvg(o){const w=o.m?22:20,h=w*CARH/CARW,at=`x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"`;return `<g><g transform="translate(.9,1.3)" opacity=".5"><g class=carR><image href="${carShadow()}" ${at}/></g></g><g class=carR><g class=wind><path d="M${-w/2-8} -2.5h7M${-w/2-12} 0h11M${-w/2-8} 2.5h7"/></g><image class=body href="${carSrc(o.t.n)}" ${at} style="clip-path:polygon(0 0,14% 0,14% 23%,28% 23%,28% 0,100% 0,100% 100%,28% 100%,28% 77%,14% 77%,14% 100%,0 100%)"/>${[.015,.78].map(v=>`<g class=steer data-c="${-w/2+w*.21} ${-h/2+h*(v+.1025)}"><rect x="${-w/2+w*.142}" y="${-h/2+h*v}" width="${w*.136}" height="${h*.205}" rx="${h*.05}" fill="#191c1e" stroke="#555c63" stroke-width=".18"/></g>`).join('')}<g class=smoke><circle cx="${-w*.12}" r="1.6"/><circle cx="${-w*.12}" r="1.6"/><circle cx="${-w*.12}" r="1.6"/></g></g></g><circle r="${w/2+1}" fill="transparent" stroke="${o.m?'#fff':'none'}" stroke-width=".8"/>`}
+/* titik lintasan dihitung sekali lalu disimpan: getPointAtLength bawaan sangat lambat dan membuat gerak patah-patah */
+const PTC=new Map();
+function fastPath(path){const key=path.getAttribute('d');let T=PTC.get(key);
+if(!T){const get=SVGGeometryElement.prototype.getPointAtLength,L=path.getTotalLength(),N=Math.ceil(L),X=new Float64Array(N+1),Y=new Float64Array(N+1);
+for(let i=0;i<=N;i++){const q=get.call(path,i*L/N);X[i]=q.x;Y[i]=q.y}T={L,N,X,Y};PTC.set(key,T)}
+path.getPointAtLength=d=>{const u=Math.max(0,Math.min(T.L,d))*T.N/T.L,i=Math.min(T.N-1,Math.floor(u)),f=u-i;return{x:T.X[i]+(T.X[i+1]-T.X[i])*f,y:T.Y[i]+(T.Y[i+1]-T.Y[i])*f}};return path}
 function carMove(e,path,len,d,side=0){d=((d%len)+len)%len;const at=k=>path.getPointAtLength((d+k+len)%len),c=at(0),u=at(-5),v=at(5),p={x:(u.x+2*c.x+v.x)/4,y:(u.y+2*c.y+v.y)/4},u2=at(-11),v2=at(11),a={x:(u2.x+u.x)/2,y:(u2.y+u.y)/2},b={x:(v2.x+v.x)/2,y:(v2.y+v.y)/2},rs=e.querySelectorAll('.carR');
 /* hidung mobil mengikuti arah gerak sebenarnya (termasuk geser ke samping), dihaluskan supaya tidak kaku */
 if(e._d==null){e._d=d;e._sd=side;e._k=0}const dd=((d-e._d+len*1.5)%len)-len/2;if(Math.abs(dd)>.3){const sl=Math.abs(dd)<40?(side-e._sd)/dd:0;e._k+=(Math.max(-.5,Math.min(.5,sl*1.3))-e._k)*(1-Math.exp(-Math.abs(dd)/6));e._d=d;e._sd=side}
@@ -2173,7 +2179,7 @@ function tick(ts){const dt=Math.min(ts-last,100);last=ts;
   const n=A.map(o=>o.d.n).join('|');
   if(c.names!=n){c.names=n;c.sel.innerHTML='<option value="-1">🎥 Kamera bebas</option>'+A.map((o,i)=>[o,i]).sort((a,b)=>!!b[0].m-!!a[0].m||a[0].d.n.localeCompare(b[0].d.n)).map(([o,i])=>`<option value="${i}">${o.m?'★ ':''}${o.d.n}</option>`).join('')}
   if(document.activeElement!==c.sel)c.sel.value=F;
-  c.bar.querySelector('span').textContent=c.z.toFixed(1)+'×';
+  {const sp=c.bar.querySelector('span'),zt=c.z.toFixed(1)+'×';if(sp.textContent!==zt)sp.textContent=zt}
   if(F>=0){const p=pos(k,F),d=k=='lv'?1:Math.exp(-dt/220);c.ox*=d;c.oy*=d;if(p){c.x=p.x+c.ox;c.y=p.y+c.oy}}
   apply(k);
   svg.querySelectorAll('g[id^="'+(k=='lv'?'lc':'qc')+'"]').forEach(g=>{const on=+g.id.slice(2)==F;g.classList.toggle('fw',on);if(on&&g.nextSibling)g.parentNode.appendChild(g)});
