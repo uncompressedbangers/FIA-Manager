@@ -171,6 +171,8 @@ const STR=[{n:'Agresif',p:1.6,v:1.5,d:'Cepat, Overtake Mode sering dipakai, ban 
 const W={P:[.25,.5,.25],D:[.5,.2,.3],B:[.34,.33,.33],S:[.4,.15,.45]},TY={P:'Power',D:'Downforce',B:'Seimbang',S:'Jalan kota'};
 const PTS=[25,18,15,12,10,8,6,4,2,1],SPTS=[8,7,6,5,4,3,2,1],sprKey=()=>S.year+'-'+S.rd,SPRQ=()=>SPR.includes(S.rd)&&S.spd!=sprKey(),PART={aero:'Aerodinamika',pow:'Power Unit',chas:'Sasis',rel:'Keandalan'};
 const CAL=[['Albert Park','🇦🇺','B',.1],['Shanghai','🇨🇳','B',.12],['Suzuka','🇯🇵','D',.15],['Sakhir','🇧🇭','P',0],['Jeddah','🇸🇦','P',0],['Miami','🇺🇸','B',.1],['Montréal','🇨🇦','B',.2],['Monaco','🇲🇨','S',.12],['Barcelona','🇪🇸','D',.05],['Red Bull Ring','🇦🇹','P',.15],['Silverstone','🇬🇧','D',.25],['Spa-Francorchamps','🇧🇪','P',.35],['Hungaroring','🇭🇺','D',.1],['Zandvoort','🇳🇱','D',.15],['Monza','🇮🇹','P',.05],['Madring','🇪🇸','S',.03],['Baku','🇦🇿','S',.03],['Marina Bay','🇸🇬','S',.2],['COTA','🇺🇸','B',.08],['Hermanos Rodríguez','🇲🇽','P',.05],['Interlagos','🇧🇷','B',.3],['Las Vegas','🇺🇸','P',.02],['Lusail','🇶🇦','D',0],['Yas Marina','🇦🇪','B',0]];
+/* [jumlah lap asli, rata-rata detik per lap saat balapan] */
+const REAL={'Albert Park':[58,82],'Shanghai':[56,96],'Suzuka':[53,93],'Sakhir':[57,95],'Jeddah':[50,93],'Miami':[57,92],'Montréal':[70,76],'Monaco':[78,76],'Barcelona':[66,79],'Red Bull Ring':[71,70],'Silverstone':[52,91],'Spa-Francorchamps':[44,109],'Hungaroring':[70,81],'Zandvoort':[72,75],'Monza':[53,84],'Madring':[57,95],'Baku':[51,106],'Marina Bay':[62,96],'COTA':[56,99],'Hermanos Rodríguez':[71,81],'Interlagos':[71,74],'Las Vegas':[50,96],'Lusail':[57,85],'Yas Marina':[58,88]},realOf=n=>REAL[n]||[57,90];
 const SP=[['Oracle',6,'pod',80],['Petronas',6,'pod',80],['Rolex',5,'pod',85],['AWS',5,'pod',80],['Shell',5.5,'pod',78],['Aramco',5.5,'t5',70],['HP',5,'t5',75],['Google Chrome',4.5,'t5',75],['Santander',4.5,'t5',72],['Mastercard',4,'t5',70],['Emirates',4,'t5',72],['Salesforce',4,'t5',72],['Qatar Airways',4,'t5',70],['Heineken',3.5,'p',65],['Lenovo',3.5,'p',58],['Pirelli',3,'p',60],['DHL',3,'p',62],['Crypto.com',3,'p',60],['TAG Heuer',3,'p',62],['Revolut',3,'p',55],['Castrol',2.5,'p',50],['Kraken',2.5,'p',50],['Puma',2,'p',45]];
 const OBJ={p:'Finis 10 besar',t5:'Finis 5 besar',pod:'Podium'};
 const TD=[
@@ -788,12 +790,12 @@ const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,8).map(e=>e[0]+' '
 return `<div class=g2><div class=cd><h3>🌍 Juara Dunia F1 (dunia nyata)</h3><div class=mu>Terbanyak: ${top(cnt)}</div><div style="max-height:340px;overflow:auto"><table>${rw.slice().reverse().map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div></div><div class=cd><h3>🎮 Juara Dunia F1 (dunia game)</h3><div class=mu>Terbanyak: ${top(gc)||'-'}</div>${gm.length?`<table>${gm.slice().reverse().map(g=>`<tr><td>${g[0]}</td><td>${dot(g[1][1])}${g[1][3]} <a href="#" onclick="dd('${g[1][0]}');return false" style="color:inherit">${g[1][0]}</a></td><td>${g[1][1]}</td><td class=mu>konstruktor: ${g[2][0]}</td></tr>`).join('')}</table>`:'<span class=mu>Belum ada musim yang selesai. Juara muncul di sini setiap akhir musim.</span>'}</div></div>`}
 let LV=null;
 function trk0(nm){let h=0;for(const c of nm)h=(h*31+c.charCodeAt(0))%9973;const r=()=>{h=(h*1103515245+12345)%2147483648;return h/2147483648},a=[r()*.25+.1,r()*.2+.05,r()*.12],f=[r()*6,r()*6,r()*6];let d='';for(let i=0;i<=72;i++){const t=i/72*6.2832,R=1+a[0]*Math.sin(2*t+f[0])+a[1]*Math.sin(3*t+f[1])+a[2]*Math.sin(5*t+f[2]);d+=(i?'L':'M')+(400+290*R*Math.cos(t)).toFixed(1)+' '+(250+180*R*Math.sin(t)).toFixed(1)}return d+'Z'}
-function live(){closeM();if(S.qd)eqDrv();illRoll();const C=CAL[S.rd],w=W[C[2]],V=LV={C,w,ST:{S:.8,D:.5,B:.4,P:.3}[C[2]],A:[],ev:[],n:3,ns:SPRQ()?6:18,spr:SPRQ()?1:0,wn:Math.random()<C[3]*.5,sc:0,s:0,t:0,sp:1,pause:false,snap:[],fl:[],last:0,hud:0,done:0,fin:0,stop:0,lb:{S:78,D:92,B:90,P:86}[C[2]]};V.wl=V.wn?(Math.random()<.4?2:1):0;
+function live(){closeM();if(S.qd)eqDrv();illRoll();const C=CAL[S.rd],w=W[C[2]],V=LV={C,w,ST:{S:.8,D:.5,B:.4,P:.3}[C[2]],A:[],ev:[],n:(SPRQ()?Math.round(realOf(C[0])[0]/3)/6:realOf(C[0])[0]/18),ns:SPRQ()?6:18,spr:SPRQ()?1:0,wn:Math.random()<C[3]*.5,sc:0,s:0,t:0,sp:1,pause:false,snap:[],fl:[],last:0,hud:0,done:0,fin:0,stop:0,lb:realOf(C[0])[1]};V.wl=V.wn?(Math.random()<.4?2:1):0;
 V.rs=!V.wn&&Math.random()<C[3]*.9?(V.spr?ri(1,4):ri(4,12)):-1;
 T.forEach(t=>t.dr.forEach((d,si)=>V.A.push({d,t,si,m:t===P&&!S.spec,w:0,t0:0,x:0,lp:0,ps:0,pn:0,cp:'M',us:'M',nx:null,ap:0,pk:'1MH',pi:0,plan:null,bl:99,pl:0,fu:2,fk:0,er:1,tab:0,sg:t===P&&!S.spec?S.strat:t.st[2].k>85&&Math.random()<.5?0:Math.random()<.2?2:1})));
 V.A.forEach(o=>{if(o.m)o.pl=[4,3,2][o.sg]});
 V.pc=o=>{const u=(o.t.cu&&o.t.cu[o.si])||{},c={aero:o.t.car.aero+(u.aero||0)+((o.t.fpb&&o.t.fpb[o.si])||0),pow:o.t.car.pow+(u.pow||0),chas:o.t.car.chas+(u.chas||0)},d=o.d;let ds=d.pace*.5+d.race*.15+d.cons*.15+d.tyre*.2;if(V.wn)ds=ds*.6+d.wet*.4;return(c.aero*w[0]+c.pow*w[1]+c.chas*w[2])*.5+ds*.5+(d.mor-70)*.04+wkF(d,o.t)+(o.pl?HPL[o.pl-1]+[-.5,0,.5][o.fu-1]+(o.er==2&&o.bat!==0?.45:o.er==0?-.35:0):[1.6,0,-.8][o.sg])+(o.m?(P.st[2].k-70)*.03:0)+aaB(o,w)};V.live=()=>V.A.filter(o=>!o.x).sort((a,b)=>a.t0-b.t0);
-if(V.spr)V.ev.push('⚡ SPRINT: ±100 km (18 lap), tanpa pit stop wajib. Poin: P1–P8 = 8-7-6-5-4-3-2-1.');V.ev.push(...(V.spr?[]:ILN.splice(0)),V.wn?'🌧️ Balapan dimulai di trek basah!':V.rs>0?'⛅ Awan gelap mengancam, hujan mungkin turun.':'☀️ Trek kering.');
+if(V.spr)V.ev.push(`⚡ SPRINT: ±100 km (${Math.round(V.ns*V.n)} lap), tanpa pit stop wajib. Poin: P1–P8 = 8-7-6-5-4-3-2-1.`);V.ev.push(...(V.spr?[]:ILN.splice(0)),V.wn?'🌧️ Balapan dimulai di trek basah!':V.rs>0?'⛅ Awan gelap mengancam, hujan mungkin turun.':'☀️ Trek kering.');
 V.A.forEach(o=>{o.q=V.pc(o)+g()*2});
 const go=()=>{const gr=[...V.A].sort((a,b)=>b.q-a.q);gr.forEach((o,i)=>{o.g=i+1;o.t0=i*.35});if(!V.spr)gr[0].d.pl++;V.ev.push(`🥇 ${V.spr?'Pole Sprint':'Pole'}: ${gr[0].d.n} (${gr[0].t.n})`);
 V.A.forEach(o=>{const r=Math.random();o.pk=o.m?'1MH':o.sg==0?(r<.5?'2S':r<.8?'1SH':'1MH'):o.sg==2?(r<.65?'1MH':'1SH'):(r<.55?'1MH':r<.85?'1SH':'2S');lvPlan(o);if(V.wn){o.cp=V.wl==2?'W':'I';o.us=o.cp;o.plan=null}});
@@ -804,7 +806,7 @@ e.innerHTML=`<div id=lvt></div><div id=lvm><div id=lvs></div><div id=lvc><svg id
 V.A.forEach((o,i)=>{const c=tcol(o.t.n);$('#lvg').insertAdjacentHTML('beforeend',`<g id="lc${i}" style="cursor:pointer" >${carSvg(o)}<text text-anchor="middle" dy="2" font-size="5.5" font-weight="800" fill="#fff" stroke="#000" stroke-width="1.4" paint-order="stroke"></text></g>`)});
 V.path=$('#lvp');trackEdges(V.path,C[0]);V.len=V.path.getTotalLength();{const a=V.path.getPointAtLength(0),b=V.path.getPointAtLength(6),ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;$('#lvg').insertAdjacentHTML('beforebegin',`<rect x="-1" y="-10" width="2.5" height="20" fill="#111" transform="translate(${a.x},${a.y}) rotate(${ang})"/><text x="22" y="34" fill="#6b7585" font-size="18" font-weight="700">${C[1]} ${C[0]}</text>`);}requestAnimationFrame(lvLoop)};qLive(V,go)}
 function qFmt(T){return Math.floor(T/60)+':'+(T%60).toFixed(3).padStart(6,'0')}
-function qLive(V,go){const C=V.C,A=V.A,pth=document.createElementNS('http://www.w3.org/2000/svg','path');pth.setAttribute('d',trk(C[0]));const len=pth.getTotalLength(),fr=secFr(C[0]),sh=[fr[0],fr[1]-fr[0],1-fr[1]],base=len*.042*(V.wn?1.08:1)*.965;
+function qLive(V,go){const C=V.C,A=V.A,pth=document.createElementNS('http://www.w3.org/2000/svg','path');pth.setAttribute('d',trk(C[0]));const len=pth.getTotalLength(),fr=secFr(C[0]),sh=[fr[0],fr[1]-fr[0],1-fr[1]],base=realOf(C[0])[1]*(V.wn?1.08:1)*.965;
 const Q={V,go,A,len,pth,sh,base,so:A.map(()=>[g()*.1,g()*.1,g()*.1]),defs:V.spr?[['SQ1',720,16],['SQ2',600,10],['SQ3',480,0]]:[['Q1',1080,16],['Q2',900,10],['Q3',720,0]],si:-1,sp:1,pause:false,last:0,hud:0,ph:'brk',brk:0,grid:[],elim:[],stop:0,crash:[]};
 window.QL=Q;let e=$('#lq');if(!e){document.body.insertAdjacentHTML('beforeend','<div id=lq></div>');e=$('#lq')}e.style.display='flex';
 e.innerHTML=`<div id=lqt></div><div id=lqm><div id=lqs></div><div id=lqc><svg id=lqsvg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet"><path id=lqp d="${trk(C[0])}" fill="none" stroke="#dde2ea" stroke-width="20" stroke-linejoin="round"/><g id=lqg></g></svg><div id=lqev></div></div></div><div id=lqb></div>`;
@@ -818,16 +820,16 @@ Q.evl=(Q.evl||[]);Q.evl.push(`${d[0]} dimulai · ${Q.cars.length} mobil${d[2]?` 
 function qProc(Q){while(Q.qi<Q.E.length&&Q.E[Q.qi].t<=Q.t){const x=Q.E[Q.qi++],c=x.c,a=c.at[x.a];if(x.k<0){Q.evl.push(`💥 ${c.o.d.n} (${c.o.t.n}) menabrak, tanpa waktu!`);continue}const t=a.T[x.k];c.pb[x.k]=Math.min(c.pb[x.k],t);Q.sb[x.k]=Math.min(Q.sb[x.k],t);if(x.k==2&&!a.cr){const L=a.tot;if(c.best==null||L<c.best){c.best=L;const top=Q.cars.reduce((m,y)=>y.best!=null&&(m==null||y.best<m.best)?y:m,null);if(top===c&&Q.lead!==c.i){Q.lead=c.i;Q.evl.push(`🟣 ${Q.defs[Q.si][0]}: ${c.o.d.n} P1 ${qFmt(L)}`);Q.msg={t:performance.now()+4000,s:`🟣 P1 · ${c.o.d.n} · ${qFmt(L)}`}}}}}}
 function qRank(Q){return[...Q.cars].sort((a,b)=>(a.best==null)-(b.best==null)||(a.best||0)-(b.best||0)||(a.cr-b.cr)||a.i-b.i)}
 function qClose(Q){const R=qRank(Q),keep=Q.defs[Q.si][2];R.forEach((c,i)=>c.rk=i+1);
-if(keep){const el=R.slice(keep);Q.elim.unshift(...el.map(c=>c.o));Q.evl.push(`🏁 ${Q.defs[Q.si][0]} selesai. Tersingkir: ${el.map(c=>c.o.d.n.split(' ').slice(-1)[0]).join(', ')}`);Q.ph='brk';Q.brk=90}
+if(keep){const el=R.slice(keep);Q.elim.unshift(...el.map(c=>c.o));Q.evl.push(`🏁 ${Q.defs[Q.si][0]} selesai. Tersingkir: ${el.map(c=>c.o.d.n.split(' ').slice(-1)[0]).join(', ')}`);Q.ph='brk';Q.brk=420}
 else{Q.grid=R.map(c=>c.o);Q.ph='fin';qDone(Q)}}
 function qDone(Q){const gr=Q.grid.concat(Q.elim),V=Q.V;gr.forEach((o,i)=>o.q=1000-i);Q.crash.forEach(x=>V.ev.push(`Q: ${x.c.o.d.n} (${x.c.o.t.n}) menabrak di ${Q.defs[x.s][0]}, tanpa waktu!`+dmg(x.c.o.t,x.c.o.d,'F1')));Q.fgrid=gr;Q.fin=1}
-function qLoop(ts){const Q=window.QL;if(!Q||Q.stop)return;const dt=Q.last?Math.min(ts-Q.last,100):0;Q.last=ts;const ds=Q.pause?0:dt/1000*40*Q.sp;
+function qLoop(ts){const Q=window.QL;if(!Q||Q.stop)return;const dt=Q.last?Math.min(ts-Q.last,1000):0;Q.last=ts;const ds=Q.pause?0:dt/1000*Q.sp;
 if(Q.ph=='run'){Q.t+=ds;qProc(Q);if(Q.t>=Q.end){Q.t=Q.end;qProc(Q);qClose(Q)}}
 else if(Q.ph=='brk'){Q.brk-=ds;if(Q.brk<=0)qNext(Q)}
 Q.cars.forEach(c=>{const e=$('#qc'+c.i);if(!e)return;const a=[...c.at].reverse().find(x=>x.s<=Q.t);if(!a||Q.ph!='run'){e.style.display='none';return}const el=Q.t-a.s,tot=a.cr?(a.cs?a.T[0]+a.T[1]*.5:a.T[0]*.5):a.tot;if(el>tot){e.style.display='none';return}e.style.display='';carMove(e,Q.pth,Q.len,Math.min(1,el/a.tot)*Q.len,raceLine(Q.pth,Q.len)(Math.min(1,el/a.tot)*Q.len)*7.5)});
 if(ts-Q.hud>200||Q.ph=='fin'&&!Q.shown){Q.hud=ts;if(Q.ph=='fin')Q.shown=1;qHud(Q)}requestAnimationFrame(qLoop)}
 function qHud(Q){const V=Q.V,sn=o=>o.d.n.split(' ').slice(-1)[0],si=Math.min(Q.si,2),d=Q.defs[si],rem=Math.max(0,Q.dur-Q.t),clk=Math.floor(rem/60)+':'+String(Math.floor(rem%60)).padStart(2,'0'),now=performance.now();
-$('#lqt').innerHTML=`<b>${V.spr?'Kualifikasi Sprint ⚡':'Kualifikasi'} · GP ${V.C[0]}</b> · <b style="color:#e10600">${d[0]}</b> · ${Q.ph=='run'?(rem>0?'⏱ '+clk:'🏁 Bendera finish'):Q.ph=='brk'?'Jeda':'Selesai'} · ${V.wn?'🌧️ Basah':'☀️ Kering'}${Q.msg&&now<Q.msg.t?` <span style="background:#a933e6;color:#fff;padding:3px 10px;border-radius:6px;font-weight:700">${Q.msg.s}</span>`:''}<span style="margin-left:auto">${[.5,1,2,4,12,24].map(x=>`<button class="${Q.sp==x?'p':''}" onpointerdown="QL.sp=${x}">x${x}</button>`).join('')}<button onpointerdown="QL.pause=!QL.pause">${Q.pause?'▶':'⏸'}</button><button onpointerdown="qSkip()">⏭ Lewati</button></span>`;
+$('#lqt').innerHTML=`<b>${V.spr?'Kualifikasi Sprint ⚡':'Kualifikasi'} · GP ${V.C[0]}</b> · <b style="color:#e10600">${d[0]}</b> · ${Q.ph=='run'?(rem>0?'⏱ '+clk:'🏁 Bendera finish'):Q.ph=='brk'?'Jeda':'Selesai'} · ${V.wn?'🌧️ Basah':'☀️ Kering'}${Q.msg&&now<Q.msg.t?` <span style="background:#a933e6;color:#fff;padding:3px 10px;border-radius:6px;font-weight:700">${Q.msg.s}</span>`:''}<span style="margin-left:auto">${[1,2,4,12,24].map(x=>`<button class="${Q.sp==x?'p':''}" onpointerdown="QL.sp=${x}">x${x}</button>`).join('')}<button onpointerdown="QL.pause=!QL.pause">${Q.pause?'▶':'⏸'}</button><button onpointerdown="qSkip()">⏭ Lewati</button></span>`;
 const R=qRank(Q),keep=d[2],lead=R[0]&&R[0].best,W='<u class="sx sw">—</u>',cell=(c,k)=>{const a=[...c.at].reverse().find(x=>x.s<=Q.t);if(!a)return W;const el=Q.t-a.s,T=a.T,ce=[T[0],T[0]+T[1],a.tot];if(k>=(a.cr?a.cs:3)||el<ce[k])return W;const t=T[k],cl=t<=Q.sb[k]+1e-9?'sp':t<=c.pb[k]+1e-9?'sg':'sy';return`<u class="sx ${cl}">${t.toFixed(2)}</u>`},
 row=(c,i)=>`<div data-i="${c.i}" class="lqr${c.o.m?' me':''}${keep&&i==keep-1?' cut':''}"><span>${i+1}</span>${dot(c.o.t.n)}<b>${sn(c.o)}${c.cr?' 💥':''}</b>${cell(c,0)}${cell(c,1)}${cell(c,2)}<span>${c.best==null?'—':qFmt(c.best)}</span><span>${c.best==null||c===R[0]?'':'+'+(c.best-lead).toFixed(3)}</span></div>`,
 off=Q.ph=='fin'?Q.fgrid.slice(Q.grid.length):Q.elim,base0=Q.ph=='fin'?Q.grid.length:Q.A.length-Q.elim.length;
@@ -837,7 +839,7 @@ const pl=Q.grid[0]&&Q.cars.find(c=>c.o===Q.grid[0]);$('#lqb').innerHTML=Q.ph=='f
 function qSkip(){const Q=window.QL;Q.sp=1e5}
 function qStart(){const Q=window.QL;Q.stop=1;window.QL=null;$('#lq').style.display='none';Q.go()}
 const CP={S:{n:'Soft',c:'#e5484d',tx:'#fff',w:1.6,p:0,k:'Merah'},M:{n:'Medium',c:'#ffd400',tx:'#000',w:1,p:.16,k:'Kuning'},H:{n:'Hard',c:'#f2f2f2',tx:'#000',w:.65,p:.34,k:'Putih'},I:{n:'Intermediate',c:'#2fb344',tx:'#fff',w:1,p:0,k:'Hijau'},W:{n:'Full Wet',c:'#2f6fe0',tx:'#fff',w:.8,p:0,k:'Biru'}};
-function lvWR(o,c){const V=LV;let m=V.n*(110-o.d.tyre)*.012*4.2*(o.pl?HWR[o.pl-1]:[1.35,1,.75][o.sg])*CP[c].w;if(V.wl==0&&(c=='I'||c=='W'))m*=3;return m}
+function lvWR(o,c){const V=LV;let m=3*(110-o.d.tyre)*.012*4.2*(o.pl?HWR[o.pl-1]:[1.35,1,.75][o.sg])*CP[c].w;if(V.wl==0&&(c=='I'||c=='W'))m*=3;return m}
 function lvPen(o){const V=LV,c=o.cp;if(V.wn){if(V.wl==2)return c=='W'?0:c=='I'?2.2:9;return c=='I'?0:c=='W'?1.6:3.5}return c=='I'?3.8:c=='W'?5.5:CP[c].p}
 function lvAI(o,s){const V=LV;if(V.wn)return V.wl==2?'W':'I';const rem=V.ns-1-s,us=new Set(o.us.split('').filter(c=>'SMH'.includes(c))),need=us.size<2&&!V.spr,ord=o.sg==2?['H','M','S']:o.sg==1?['M','H','S']:['S','M','H'];return ord.find(c=>lvWR(o,c)*rem<=88&&(!need||!us.has(c)))||ord.find(c=>!need||!us.has(c))||'H'}
 const STRT={'2S':{n:'2 Stop S-M-S',c:['S','M','S'],f:[.3,.68]},'1MH':{n:'1 Stop M-H',c:['M','H'],f:[.42]},'1SH':{n:'1 Stop S-H',c:['S','H'],f:[.33]}};
@@ -877,7 +879,7 @@ const at=o.plan.at[o.pi],i=pre.indexOf(o),a=pre[i-1],smart=Math.random()<.45+(o.
 if(sc&&o.w>30&&(left<=3||o.w>55)&&smart)o.why='memanfaatkan Safety Car';
 else if(cov&&cov.s==s&&o.w>28&&left<=3&&left>0&&smart)o.why=`menutup undercut ${cov.n}`;
 else if(a&&!a.x&&o.t0-a.t0<2&&left>0&&left<=2&&o.w>30&&smart&&Math.random()<.6)o.why=`undercut terhadap ${lastN(a.d.n)}`;
-else if(left==0&&o.w<48&&(!a||o.t0-a.t0>3)&&smart&&Math.random()<.5&&at<V.ns-3){o.plan.at[o.pi]=at+1;lvNote(V,o,s*V.n+1,'overcut: perpanjang stint di udara bersih')}
+else if(left==0&&o.w<48&&(!a||o.t0-a.t0>3)&&smart&&Math.random()<.5&&at<V.ns-3){o.plan.at[o.pi]=at+1;lvNote(V,o,Math.round(s*V.n)+1,'overcut: perpanjang stint di udara bersih')}
 if(o.why&&at!=null&&at>s)o.plan.at[o.pi]=s}
 function lvNote(V,o,lap,text){(o.notes=o.notes||[]).push({lap,text});V.ev.push(`L${lap} 🧠 ${o.t.n} (${lastN(o.d.n)}): ${text}`)}
 function lvBoxed(V,o,pre,s,d,nc,lap){const i=pre.indexOf(o),a=pre[i-1];
@@ -897,13 +899,13 @@ else if(r<.92){crash=true;ev.push(`L${lap} 💥 ${a.d.n} terlambat mengerem saat
  if(Math.random()<.5)ko(a,`${a.d.n} keluar setelah tabrakan dengan ${b.d.n}.`+dmg(a.t,a.d,'F1',1.5));else lvHit(V,a,2,lap,ko);lvHit(V,b,Math.random()<.35?2:1,lap,ko)}
 else{crash=true;ko(a,`${a.d.n} hilang kendali saat bertahan dan menghantam barrier!`+dmg(a.t,a.d,'F1',1.8));lvInc(V,{t,v:ai,a:-1,big:1});fx('crash','KECELAKAAN PARAH',`${an} menghantam barrier`)}}
 return crash}
-function lvStep(){const V=LV,A=V.A,ev=V.ev,n=V.n,ns=V.ns,s=V.s,lap=s*n+1,le=lap+n-1,k=n/6,L=V.live(),pre=[...L],scOn=V.sc>0;let inc=0;
+function lvStep(){const V=LV,A=V.A,ev=V.ev,n=V.n,ns=V.ns,s=V.s,lap=Math.round(s*n)+1,le=Math.round((s+1)*n),k=.5,L=V.live(),pre=[...L],scOn=V.sc>0;let inc=0;
 aiModes(pre);ersAuto(pre);const ko=(o,t)=>{o.x=lap;o.lp=lap+ri(0,n-1);inc=1;ev.push(`L${o.lp} 💥 ${t}`)};
 if(s==0)L.forEach(o=>o.t0+=g()*.8-(o.d.race-80)*.03);
 if(s==V.rs){V.wn=true;V.wl=V.wl||(Math.random()<.35?2:1);const rc=V.wl==2?'W':'I';ev.push(`L${lap} 🌧️ Hujan ${V.wl==2?'deras':'turun'}! Tim berebut ban ${CP[rc].n}.`);L.forEach(o=>{o.plan=null;const q=o.t.st[2].k,c=o.m&&V.pick&&V.pick[V.A.indexOf(o)];if(c){o.pn=0;o.nx=null;if(c!='stay'){o.t0+=lvPitLog(V,o,o.dm||0,o.cp,c,false,scOn);lvFix(V,o,lap);o.ps++;o.w=0;o.cp=c;o.us+=c;ev.push(`L${lap} 🔧 ${o.d.n} masuk pit → ban ${CP[c].n}`)}else ev.push(`L${lap} ⚠️ ${o.d.n} bertahan dengan ban kering!`)}else if(Math.random()<.5+(q-70)/100+(o.d.wet-80)/200){o.t0+=lvPitLog(V,o,o.dm||0,o.cp,rc,false,scOn);lvFix(V,o,lap);o.ps++;o.w=0;o.cp=rc;o.us+=rc}else{o.t0+=ri(0,3);if(o.m)ev.push(`L${lap} ⚠️ ${o.d.n} masih di ban kering! Pit untuk ${CP[rc].n}.`)}})}
 const tow=new Set(scOn||!s?[]:pre.filter((o,i)=>i&&o.t0-pre[i-1].t0>=.3&&o.t0-pre[i-1].t0<=1));
 L.forEach(o=>{const d=o.d;if(tow.has(o))o.t0-=n*.035;o.w=Math.min(100,o.w+lvWR(o,o.cp));
-if(o.m){o.fk+=n*[.1,0,-.12][o.fu-1];if(o.fk<-1&&o.fu>1){o.fu=1;ev.push(`L${lap} ⛽ ${d.n}: bahan bakar kritis, otomatis mode hemat.`)}}
+if(o.m){o.fk+=3*[.1,0,-.12][o.fu-1];if(o.fk<-1&&o.fu>1){o.fu=1;ev.push(`L${lap} ⛽ ${d.n}: bahan bakar kritis, otomatis mode hemat.`)}}
 lvStrategy(V,o,pre,s,scOn);
 const pl=o.plan&&!V.wn&&o.pi<o.plan.at.length?o.plan.at[o.pi]:-1;
 if(s>0&&s<ns-1&&((!V.spr&&o.ps<3&&(o.w>[78,84,90][o.sg]+ri(-6,6)||scOn&&o.w>40&&Math.random()<.5||pl>=0&&(s>=pl||scOn&&s>=pl-3)))||(!o.m&&lvPen(o)>=3&&o.ps<4)||(o.pn&&(o.ps<4||o.dm))||o.dm==2||(o.dm==1&&!o.m&&!V.spr&&s<ns*.6)||o.why)){const pdm=o.dm||0,poc=o.cp;lvFix(V,o,lap);o.ps++;o.pn=0;const nc=o.nx||(pl>=0&&o.plan.c[o.pi+1])||lvAI(o,s);o.pi++;o.nx=null;o.cp=nc;o.us+=nc;const bad=Math.random()<.05;o.t0+=lvPitLog(V,o,pdm,poc,nc,bad,scOn);lvBoxed(V,o,pre,s,d,nc,lap);o.w=0;if(bad||o.m)ev.push(`L${lap} 🔧 ${bad?'Pit stop lambat':'Pit stop'}: ${d.n} (${o.t.n}) → ban ${CP[nc].n}`)}
@@ -995,7 +997,7 @@ function lvPitAdjust(V,R,k,f,a,b){for(const q of V.pits||[]){const r=R[q.i];if(!
  if(q.s==k){const past=q.done||q.Ts!=null&&V.t>=q.Ts+((.12*V.lb+q.L)/V.lb);r.t0=a[q.i].t0+f*(b[q.i].t0-a[q.i].t0-q.L)+(past?q.L:0)}
  if(q.Ts!=null&&!q.done)r.pe=q}}
 function lvPitDrive(V,run){for(const q of V.pits||[]){if(q.done)continue;const r=run.find(x=>x.i==q.i);if(!r)continue;
- if(q.Ts==null){const N=q.s*V.n+1;if(V.t<q.s*V.n||r.pr<N-.06)continue;q.Ts=V.t;q.p0=r.pr}
+ if(q.Ts==null){const N=Math.round(q.s*V.n)+1;if(V.t<q.s*V.n||r.pr<N-.06)continue;q.Ts=V.t;q.p0=r.pr}
  const u=(V.t-q.Ts)*V.lb,tin=.06*V.lb+(q.L-q.stat)/2,dur=2*tin+q.stat,box=.06+pitSlot(r.o);
  if(u>=dur){q.done=1;continue}
  const x=u<tin?box*u/tin:u<tin+q.stat?box:box+(.12-box)*(u-tin-q.stat)/tin,stopped=u>=tin&&u<tin+q.stat;
@@ -1061,19 +1063,19 @@ const head=V.t*V.len;run.forEach((r,j)=>{const b=run[j+1];if(!grid&&!sc&&b&&r.o.
 const tg=run.map((r,j)=>{const l=side[j],lim=l?Math.min(end[l],end[0]):Math.min(end[-1],end[0],end[1]),v=Math.min(D[j],lim-L,prev-L*.3);end[l]=prev=v;return{r,o:r.o,off:v-head-back,s:l}});
 V.nsc=sc;lvNoTouch(V,tg,dk,dt,head);
 R.forEach(r=>{if(r.pit&&!r.out){r.vd=r.pr*V.len;r.tow=false;r.o._s=r.side/(4.6*dk);r.o._off=r.vd-V.t*V.len;r.o._sv=r.o._offv=0}})}
-function lvLoop(ts){const V=LV;if(!V||V.stop)return;const dt=V.last?Math.min(ts-V.last,100):0;V.last=ts;if(!V.pause&&V.t==0&&!V.lights)V.lights=performance.now()+3600;
-if(!V.pause&&!V.done&&!V.ask&&!(V.lights>performance.now()))V.t+=dt/(V.sp==.5?13000:4000/V.sp);
+function lvLoop(ts){const V=LV;if(!V||V.stop)return;const rt=V.last?Math.min(ts-V.last,1000):0,dt=Math.min(rt,100);V.last=ts;if(!V.pause&&V.t==0&&!V.lights)V.lights=performance.now()+3600;
+if(!V.pause&&!V.done&&!V.ask&&!(V.lights>performance.now()))V.t+=rt/1000*V.sp/V.lb;
 while(!(V.s==0&&V.pause)&&!V.ask&&V.s<V.ns&&V.t>=V.s*V.n){if(V.s==V.rs&&!V.pick&&V.A.some(o=>o.m&&!o.x)){rainAsk();break}lvStep();V.s++}
 if(V.t>=V.ns*V.n&&!V.done){V.t=V.ns*V.n;V.done=1;setTimeout(lvFinish,700)}
 lvPitLane();const R=lvPos();lvLanes(R,dt);R.forEach((r,i)=>{const e=$('#lc'+r.i);if(!e)return;if(r.out){e.style.display='none';return}e.style.display='';carMove(e,V.path,V.len,r.vd,r.side);const ring=e.querySelector(':scope>circle');ring.setAttribute('stroke',r.dm==2?'#ff2d2d':r.dm?'#ffb703':r.o.m?'#fff':'none');ring.setAttribute('stroke-width',r.dm?1.4:.8);e.classList.toggle('tow',!!r.tow);const hurt=r.dm?carHurt(r.o.t.n,r.dm):carSrc(r.o.t.n);if(hurt&&e._dm!==r.dm){e._dm=r.dm;e.querySelector('image.body').setAttribute('href',hurt);e.classList.toggle('broke',r.dm==2);e.classList.toggle('scuff',r.dm==1)}if(e._n!==i)e.lastChild.textContent=(e._n=i)+1});
 window.camSync&&camSync('lv',dt);if(ts-V.hud>250){V.hud=ts;lvHud(R)}requestAnimationFrame(lvLoop)}
-function lvSec(R){const V=LV,A=V.A,n=V.n;if(!V.sx){V.sx={b:V.len*.042*(V.wn?1.08:1),fr:secFr(V.C[0]),sb:[1e9,1e9,1e9],pb:A.map(()=>[1e9,1e9,1e9]),nd:A.map(()=>0),st:A.map(()=>({})),fl:1e9,fm:-1,fo:A.map(()=>[g()*.12,g()*.12,g()*.12]),sd:Math.floor(Math.random()*1e6),msg:null}}
+function lvSec(R){const V=LV,A=V.A,n=V.n;if(!V.sx){V.sx={b:V.lb*(V.wn?1.08:1),fr:secFr(V.C[0]),sb:[1e9,1e9,1e9],pb:A.map(()=>[1e9,1e9,1e9]),nd:A.map(()=>0),st:A.map(()=>({})),fl:1e9,fm:-1,fo:A.map(()=>[g()*.12,g()*.12,g()*.12]),sd:Math.floor(Math.random()*1e6),msg:null}}
 const X=V.sx,fr=X.fr,sh=[fr[0],fr[1]-fr[0],1-fr[1]],rr=a=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},
 fmt=T=>Math.floor(T/60)+':'+(T%60).toFixed(3).padStart(6,'0'),
 lt=(i,l)=>{const c=X.st[i];if(c[l])return c[l];const s=Math.max(0,Math.min(V.snap.length-2,Math.floor((l-1)/n))),a=V.snap[s][i].t0,b=V.snap[s+1]?V.snap[s+1][i].t0:a+n*.5,d=Math.max(.15,Math.min(8,(b-a)/n)),f=V.fl[s]||{},T=(X.b*(f.wn?1.1:1)-.02*l+d+X.fo[i][0]*.5)*(f.sc?1.35:1);return c[l]=sh.map((q,k)=>T*q+X.fo[i][k]*.4+(rr(X.sd+i*7919+l*104729+k*1299709)*2-1)*.18)};
 X.lt=lt;X.fmt=fmt;
 R.forEach(r=>{if(r.out||r.pr<0)return;const i=r.i,fl=Math.floor(r.pr),f=r.pr-fl,cnt=fl*3+(f>=fr[0]?1:0)+(f>=fr[1]?1:0);r.cnt=cnt;
-while(X.nd[i]<cnt){const q=X.nd[i]++,l=Math.floor(q/3)+1,k=q%3;if(l>V.ns*n)break;const t=lt(i,l)[k];X.pb[i][k]=Math.min(X.pb[i][k],t);X.sb[k]=Math.min(X.sb[k],t);
+while(X.nd[i]<cnt){const q=X.nd[i]++,l=Math.floor(q/3)+1,k=q%3;if(l>Math.round(V.ns*n))break;const t=lt(i,l)[k];X.pb[i][k]=Math.min(X.pb[i][k],t);X.sb[k]=Math.min(X.sb[k],t);
 if(k==2){const T=lt(i,l).reduce((a,b)=>a+b,0);if(T<X.fl-1e-6){X.fl=T;X.fm=i;if(l>=2){const o=A[i],m=`L${l} 🟣 FASTEST LAP: ${o.d.n} (${o.t.n}) ${fmt(T)}`;V.ev.push(m);X.msg={t:performance.now()+5000,s:`🟣 Fastest lap · ${o.d.n} · ${fmt(T)}`}}}}}})}
 const HPL=[-1.4,-.8,0,1.6,2.2],HWR=[.65,.75,1,1.35,1.6];
 /* ERS otomatis: serang/bertahan saat jarak rapat, isi ulang saat baterai tipis */
@@ -1085,7 +1087,7 @@ e.innerHTML=`<div class=hcard><h3>🌧️ Hujan ${V.wl==2?'deras':'turun'}! Pili
 function rainGo(){const V=LV;V.ask=0;V.pause=false;V.hud=0;$('#lvrain').remove()}
 function lvSet(i,k,v){const o=LV.A[i];if(!o||!o.m)return;o[k]=v;if(k=='pl')o.sg=v>=4?0:v<=2?2:1;LV.hud=0}
 function lvCam(i){const s=document.querySelector("#lvc .cam select");if(s){s.value=i;s.onchange()}}
-function lvSpd(d){const a=[.5,1,2,4,12,24];LV.sp=a[Math.max(0,Math.min(5,a.indexOf(LV.sp)+d))];LV.hud=0}
+function lvSpd(d){const a=[1,2,4,12,24];LV.sp=a[Math.max(0,Math.min(4,a.indexOf(LV.sp)+d))];LV.hud=0}
 function lvDots(i,k,v,max,off){return `<div class=hdots>${Array.from({length:max},(_,j)=>`<button title="${k=='pl'?'Pace':'Fuel'} ${j+1}" class="${j<v?'on':''}" onpointerdown="lvSet(${i},'${k}',${j+1})" ${off?'disabled':''}></button>`).join('')}</div>`}
 function lvCard(r,pos){const V=LV,o=r.o,i=r.i,off=r.out||!o.m,c=r.cp||'M',bat=Math.round(o.bat==null?70:o.bat),tab=o.tab||0,col=tcol(o.t.n),
 tt=Math.round(84+(o.pl||[4,3,2][o.sg])*7+r.w*.12),et=Math.round(106+o.fu*6+(o.pl||3)*2),used=[...new Set(o.us.split(''))].join('/'),rc=o.m?lvRec(o):null;
@@ -1097,7 +1099,7 @@ if(tab==1)body=`<div class=hbody><div>${o.d.f} <b>${o.d.n}</b> · ${o.t.n}</div>
 if(tab==2)body=`<div class=hbody>${!o.m?'<span class=mu>Bukan tim kamu</span>':V.wn?`<div>Ban basah: ${['I','W','M'].map(k=>`<button class="${o.nx==k?'p':''}" onpointerdown="lvTyre(${i},'${k}')"><i class=htyre style="border-color:${CP[k].c}">${k}</i> ${CP[k].n}</button>`).join('')}</div>`:`<div>Strategi: ${Object.keys(STRT).map(k=>`<button class="${o.pk==k?'p':''}" onpointerdown="lvStrat(${i},'${k}')">${stBar(k)} ${STRT[k].n}${rc&&rc.k==k?' ⭐':''}</button>`).join('')}</div><div>${V.s==0&&V.pause?'Ban start':'Ban berikutnya'}: ${['S','M','H','I','W'].map(k=>`<button class="${(V.s==0&&V.pause?o.cp:o.nx)==k?'p':''}" title="${CP[k].n}" onpointerdown="lvTyre(${i},'${k}')"><i class=htyre style="border-color:${CP[k].c}">${k}</i></button>`).join('')}</div>${V.s==0&&V.pause?'':`<button class="${o.pn?'p':''}" onpointerdown="lvPit(${i})" ${off?'disabled':''}>🔧 ${o.pn?'Batalkan box':'BOX lap ini'}</button>`}`}${!V.spr&&!V.wn&&new Set(o.us.split('').filter(x=>'SMH'.includes(x))).size<2?'<div class=hbad>⚖️ Wajib pakai 2 kompon</div>':''}</div>`;
 if(tab==3)body=`<div class=hbody>${o.m?toBtns(1)+(S.to?` <span class=mu>${S.to>10?'instruksi aktif':'menunggu posisi yang pas...'}</span>`:''):'<span class=mu>Bukan tim kamu</span>'}</div>`;
 return `<div class=hcard><div class=hhd style="border-color:${col}"><b>${r.out?'OUT':pos}</b><i style="background:${col}"></i><b>${lastN(o.d.n).toUpperCase()}</b>${r.dm&&!r.out?`<em style="font-size:11px;font-style:normal;color:${r.dm==2?'#ff4d6d':'#ffb703'}">${r.dm==2?'🔴 Rusak berat':'🟡 Rusak ringan'}</em>`:''}<span>${r.out?'':pos>1?'+'+r.gap.toFixed(1):'Leader'}</span></div><div class=hmain><div class=htabs>${[['🎮','Kendali'],['🪖','Pembalap'],['🔧','Pit & ban'],['📻','Radio tim']].map((t,j)=>`<button title="${t[1]}" class="${tab==j?'p':''}" onpointerdown="LV.A[${i}].tab=${j};LV.hud=0">${t[0]}</button>`).join('')}</div>${body}</div></div>`}
-function lvHud(R){lvSec(R);const V=LV,tot=V.ns*V.n,lap=Math.min(tot,Math.floor(V.t)+1),fl=V.fl[Math.min(V.fl.length-1,Math.floor(V.t/V.n))]||{},grip=fl.wn?38:Math.min(100,45+lap),
+function lvHud(R){lvSec(R);const V=LV,tot=Math.round(V.ns*V.n),lap=Math.min(tot,Math.floor(V.t)+1),fl=V.fl[Math.min(V.fl.length-1,Math.floor(V.t/V.n))]||{},grip=fl.wn?38:Math.min(100,45+lap),
 code=o=>lastN(o.d.n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').slice(0,3).toUpperCase(),lvl=v=>v>85?'Sangat tinggi':v>70?'Tinggi':v>50?'Sedang':'Rendah';
 $('#lvt').innerHTML=`<b>${V.C[1]} ${V.spr?'SPRINT':'GP'} ${V.C[0]}</b>${fl.sc?' <span class=hflag>🚨 SAFETY CAR</span>':''}${V.sx&&V.sx.msg&&performance.now()<V.sx.msg.t?` <span style="background:#a933e6;color:#fff;padding:3px 10px;border-radius:6px;font-weight:700">${V.sx.msg.s}</span>`:''}`;
 $('#lvs').innerHTML=`<div class=htop><b>RACE</b><div>LAP <b>${lap}</b>/${tot}</div><button onpointerdown="LV.iv=!LV.iv;LV.hud=0">‹ ${V.iv?'GAP KE LEADER':'INTERVAL'} ›</button></div>`+R.map((r,i)=>{const c=r.cp||'M',d=r.out?'OUT':r.pit?'PIT':!i?'—':V.iv?(Math.floor(r.gap/V.lb)>0?'+'+Math.floor(r.gap/V.lb)+'L':'+'+r.gap.toFixed(3)):'+'+Math.max(0,r.gap-R[i-1].gap).toFixed(3);return `<div data-i="${r.i}" class="lvr${r.o.m?' me':''}"><span>${r.out?'×':i+1}</span><span>${dot(r.o.t.n,13)}</span><b>${code(r.o)}${V.sx&&V.sx.fm==r.i?' <span style="color:#c45cff">⏱</span>':''}${r.dm&&!r.out?(r.dm==2?' 🔴':' 🟡'):''}${r.tow?' 💨':''}</b><i style="background:${CP[c].c};color:${CP[c].tx}">${c}</i><span class=hgap>${d}</span></div>`}).join('');
@@ -2282,7 +2284,7 @@ function open(x,fin){const V=race,box=fin?document.body:document.getElementById(
  const car=(src,id)=>`<g id="${id}"><image href="${src}" x="-11" y="${-11*CARH/CARW}" width="22" height="${22*CARH/CARW}" transform="rotate(180)"/></g>`;
  const pass=x.kind=='pass',solo=!a,title=pass?`${name(a)} MENYALIP ${name(v)}`:solo?`${name(v)} menghantam barrier`:`${name(a)} × ${name(v)}`,sub=pass?`Merebut P${x.pos}`:solo?'Kecelakaan tunggal':x.big?'Tabrakan keras':'Senggolan';
  /* dunia diputar agar arah balap selalu ke kanan */
- e.innerHTML=`<header><span>${fin?'⭐ BEST OVERTAKE':pass?'⭐ REPLAY OVERTAKE':'⏺ REPLAY'} · LAP ${Math.min(V.ns*V.n,Math.floor(x.t)+1)}</span><button data-a="again" title="Ulangi">⟲</button><button data-a="close" title="Tutup">✕</button></header>
+ e.innerHTML=`<header><span>${fin?'⭐ BEST OVERTAKE':pass?'⭐ REPLAY OVERTAKE':'⏺ REPLAY'} · LAP ${Math.min(Math.round(V.ns*V.n),Math.floor(x.t)+1)}</span><button data-a="again" title="Ulangi">⟲</button><button data-a="close" title="Tutup">✕</button></header>
  <svg viewBox="-34 -19.1 68 38.25"><g class=cam><g class=road transform="rotate(${-ang}) translate(${-p.x} ${-p.y})"><path d="${road}" fill="none" stroke="#6f8c3a" stroke-width="27"/><path d="${road}" fill="none" stroke="#d5dbe2" stroke-width="22"/><path d="${road}" fill="none" stroke="#4a4e57" stroke-width="20"/></g>
  ${solo?'<path d="M-40 14H40" stroke="#c9ccd2" stroke-width="2.4"/><path d="M-40 14H40" stroke="#d8232f" stroke-width="2.4" stroke-dasharray="4 4"/>':''}
  ${a?car(carSrc(a.t.n),'rpA'):''}${car(carSrc(v.t.n),'rpV')}<g id="rpFx"></g></g></svg>
@@ -2541,9 +2543,9 @@ function tick(now){const V=typeof LV!='undefined'?LV:null,box=document.getElemen
   let e=document.getElementById('strat');
   if(!show){e?.remove()}
   else if(now-last>700){last=now;if(!e){e=document.createElement('div');e.id='strat';box.appendChild(e);e.addEventListener('pointerdown',ev=>{if(ev.target.tagName=='BUTTON')show=false})}
-   const lap=Math.min(V.ns*V.n,Math.floor(V.t)+1),sn=V.snap[Math.max(0,Math.min(V.snap.length-1,Math.floor(V.t/V.n+.5)))];
+   const lap=Math.min(Math.round(V.ns*V.n),Math.floor(V.t)+1),sn=V.snap[Math.max(0,Math.min(V.snap.length-1,Math.floor(V.t/V.n+.5)))];
    const rows=V.A.map((o,i)=>({o,q:sn[i]})).sort((a,b)=>!!a.q.x-!!b.q.x||a.q.t0-b.q.t0).map(({o,q},p)=>{
-    const next=o.plan&&!V.wn?o.plan.at.map(x=>x*V.n+1).find((x,j)=>x>=lap&&j>=q.ps):null,note=[...(o.notes||[])].reverse().find(x=>x.lap<=lap);
+    const next=o.plan&&!V.wn?o.plan.at.map(x=>Math.round(x*V.n)+1).find((x,j)=>x>=lap&&j>=q.ps):null,note=[...(o.notes||[])].reverse().find(x=>x.lap<=lap);
     return `<tr class="${o.m?'me':''}"><td>${q.x?'×':p+1}</td><td><b style="color:${tcol(o.t.n)}">▍</b>${lastN(o.d.n)}</td><td><i class=htyre style="border-color:${CP[q.cp].c}">${q.cp}</i></td><td>${q.ps}</td><td>${q.x?'DNF':next?'±L'+next:'—'}</td><td>${note?`L${note.lap} ${note.text}`:STRT[o.pk]?STRT[o.pk].n:''}</td></tr>`}).join('');
    const top=e.scrollTop;e.innerHTML=`<h4><span>🧠 PIT · rugi pit ±${PITLOSS[V.C[0]]||22} dtk</span><button>✕</button></h4><table><tr><th>#</th><th>Pembalap</th><th>Ban</th><th>Stop</th><th>Rencana</th><th>Keputusan</th></tr>${rows}</table>`;e.scrollTop=top}}
  requestAnimationFrame(tick)}
