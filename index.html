@@ -824,7 +824,7 @@ function qDone(Q){const gr=Q.grid.concat(Q.elim),V=Q.V;gr.forEach((o,i)=>o.q=100
 function qLoop(ts){const Q=window.QL;if(!Q||Q.stop)return;const dt=Q.last?Math.min(ts-Q.last,100):0;Q.last=ts;const ds=Q.pause?0:dt/1000*40*Q.sp;
 if(Q.ph=='run'){Q.t+=ds;qProc(Q);if(Q.t>=Q.end){Q.t=Q.end;qProc(Q);qClose(Q)}}
 else if(Q.ph=='brk'){Q.brk-=ds;if(Q.brk<=0)qNext(Q)}
-Q.cars.forEach(c=>{const e=$('#qc'+c.i);if(!e)return;const a=[...c.at].reverse().find(x=>x.s<=Q.t);if(!a||Q.ph!='run'){e.style.display='none';return}const el=Q.t-a.s,tot=a.cr?(a.cs?a.T[0]+a.T[1]*.5:a.T[0]*.5):a.tot;if(el>tot){e.style.display='none';return}e.style.display='';carMove(e,Q.pth,Q.len,Math.min(1,el/a.tot)*Q.len,raceLine(Q.pth,Q.len)(Math.min(1,el/a.tot)*Q.len)*5.5)});
+Q.cars.forEach(c=>{const e=$('#qc'+c.i);if(!e)return;const a=[...c.at].reverse().find(x=>x.s<=Q.t);if(!a||Q.ph!='run'){e.style.display='none';return}const el=Q.t-a.s,tot=a.cr?(a.cs?a.T[0]+a.T[1]*.5:a.T[0]*.5):a.tot;if(el>tot){e.style.display='none';return}e.style.display='';carMove(e,Q.pth,Q.len,Math.min(1,el/a.tot)*Q.len,raceLine(Q.pth,Q.len)(Math.min(1,el/a.tot)*Q.len)*7.5)});
 if(ts-Q.hud>200||Q.ph=='fin'&&!Q.shown){Q.hud=ts;if(Q.ph=='fin')Q.shown=1;qHud(Q)}requestAnimationFrame(qLoop)}
 function qHud(Q){const V=Q.V,sn=o=>o.d.n.split(' ').slice(-1)[0],si=Math.min(Q.si,2),d=Q.defs[si],rem=Math.max(0,Q.dur-Q.t),clk=Math.floor(rem/60)+':'+String(Math.floor(rem%60)).padStart(2,'0'),now=performance.now();
 $('#lqt').innerHTML=`<b>${V.spr?'Kualifikasi Sprint ⚡':'Kualifikasi'} · GP ${V.C[0]}</b> · <b style="color:#e10600">${d[0]}</b> · ${Q.ph=='run'?(rem>0?'⏱ '+clk:'🏁 Bendera finish'):Q.ph=='brk'?'Jeda':'Selesai'} · ${V.wn?'🌧️ Basah':'☀️ Kering'}${Q.msg&&now<Q.msg.t?` <span style="background:#a933e6;color:#fff;padding:3px 10px;border-radius:6px;font-weight:700">${Q.msg.s}</span>`:''}<span style="margin-left:auto">${[.5,1,2,4,12,24].map(x=>`<button class="${Q.sp==x?'p':''}" onpointerdown="QL.sp=${x}">x${x}</button>`).join('')}<button onpointerdown="QL.pause=!QL.pause">${Q.pause?'▶':'⏸'}</button><button onpointerdown="qSkip()">⏭ Lewati</button></span>`;
@@ -1012,23 +1012,31 @@ run.forEach(r=>{r.gap=r.t0-t0;r.pr=V.t-r.gap/V.lb});lvPitDrive(V,run);run.sort((
 function lvNoTouch(V,tg,dk,dt,head){const L=27*dk,k=1-Math.exp(-dt/250),ks=dt/200;
 tg.forEach(c=>{const o=c.o;if(o._s==null){o._s=c.s;o._off=c.off}c.w=c.s});
 /* yang baru menyalip (di klasemen sudah di depan, di gambar masih di belakang) ambil lajur luar */
-tg.forEach((a,i)=>{for(let j=i+1;j<tg.length;j++){const b=tg[j],d=b.o._off-a.o._off;if(d>L*.1&&d<L*6){a.w=1;b.w=-1}}});
-tg.forEach(c=>{const o=c.o;o._s+=Math.max(-ks,Math.min(ks,c.w-o._s));o._off+=(c.off-o._off)*k;c.r.vd=head+o._off;c.r.side=dk*(o._s*4.6+raceLine(V.path,V.len)(c.r.vd)*(10/dk-4.5)*(1-Math.min(1,Math.abs(o._s))))})}
+tg.forEach((a,i)=>{for(let j=i+1;j<tg.length;j++){const b=tg[j],d=b.o._off-a.o._off;if(!V.nsc&&d>L*.1&&d<L*6){a.w=1;b.w=-1}}});
+tg.forEach(c=>{const o=c.o;o._s+=Math.max(-ks,Math.min(ks,c.w-o._s));o._off+=(c.off-o._off)*k;c.r.vd=head+o._off;c.r.side=dk*(o._s*4.6+raceLine(V.path,V.len)(c.r.vd)*(10/dk-3.2)*(1-Math.min(1,Math.abs(o._s))))})}
 /* racing line: selisih dua perataan kelengkungan lintasan = melebar, potong apex, melebar lagi. Nilai -1..1, + = sisi kanan mobil */
 const RL=new Map();
 function raceLine(path,len){const key=path.getAttribute('d');let q=RL.get(key);if(q)return q;const N=720,st=len/N,P=[...Array(N)].map((_,i)=>path.getPointAtLength(i*st)),
 h=P.map((p,i)=>{const b=P[(i+1)%N];return Math.atan2(b.y-p.y,b.x-p.x)}),c=h.map((a,i)=>{const d=h[(i+1)%N]-a;return Math.atan2(Math.sin(d),Math.cos(d))}),
 blur=sg=>{const r=Math.ceil(sg*2.5),w=[];for(let k=-r;k<=r;k++)w.push(Math.exp(-k*k/(2*sg*sg)));const S=w.reduce((a,b)=>a+b);return c.map((_,i)=>w.reduce((a,x,k)=>a+x*c[(i+k-r+N)%N],0)/S)},
-A=blur(9/st),B=blur(30/st),L=A.map((a,i)=>a*1.7-B[i]*1.25),m=[...L].map(Math.abs).sort((a,b)=>a-b)[Math.floor(N*.95)]||1;
-q=d=>{const x=(((d%len)+len)%len)/st,i=Math.floor(x),f=x-i,v=(L[i%N]*(1-f)+L[(i+1)%N]*f)/m;return Math.max(-1,Math.min(1,v))};RL.set(key,q);return q}
+A=blur(8/st),K=[],C=[];
+let z=0;while(z<N&&Math.abs(A[z])>.012)z++;
+for(let n=0,o=null;n<=N;n++){const i=(z+n)%N,v=n<N&&Math.abs(A[i])>.012?Math.sign(A[i]):0,x=(z+n)*st;
+if(o&&v!==o.s){if(o.turn>.25)C.push(o);o=null}
+if(v){if(!o)o={s:v,a:x,b:x,m:x,p:0,turn:0};o.b=x;o.turn+=Math.abs(A[i]);if(Math.abs(A[i])>o.p){o.p=Math.abs(A[i]);o.m=x}}}
+/* tiap tikungan: masuk dari sisi luar, potong apex di dalam, keluar melebar; di lurusan tetap di tepi */
+C.forEach((c,j)=>{const u=C[(j+C.length-1)%C.length],w=C[(j+1)%C.length],ga=((c.a-u.b)%len+len)%len,gb=((w.a-c.b)%len+len)%len,en=c.a-Math.min(30,ga/2),free=ga-Math.min(30,ga/2)*2;
+if(free>60)K.push([en-60,-u.s]);K.push([en,-c.s],[c.m,c.s],[c.b+Math.min(30,gb/2),-c.s])});
+const k=K.map(e=>[((e[0]%len)+len)%len,e[1]]).sort((a,b)=>a[0]-b[0]);
+q=d=>{if(!k.length)return 0;const x=((d%len)+len)%len;let j=k.findIndex(e=>e[0]>x);if(j<0)j=0;const a=k[(j+k.length-1)%k.length],b=k[j],g=((b[0]-a[0])%len+len)%len||len,f=Math.min(1,(((x-a[0])%len+len)%len)/g),m=f*f*(3-2*f);return a[1]+(b[1]-a[1])*m};RL.set(key,q);return q}
 function lvLanes(R,dt){const V=LV,dk=parseFloat($('#lvsvg').style.getPropertyValue('--dk'))||1,L=27*dk,run=R.filter(r=>!r.out&&!r.pit),D=run.map(r=>r.pr*V.len),grid=V.t<.3,sc=(V.fl[Math.min(V.fl.length-1,Math.floor(V.t/V.n))]||{}).sc,k=1-Math.exp(-dt/320),k2=1-Math.exp(-dt/450),back=V.t<.25?14*dk*(1-V.t*4):0,side=[],vd=[],end={'-1':1e12,0:1e12,1:1e12};let prev=1e12;
 run.forEach((r,j)=>{const gs=j?(D[j-1]-D[j])/V.len*V.lb:99;r.tow=!grid&&!sc&&gs>=.3&&gs<=1;let l=0;
 /* hanya start dan duel menyalip yang keluar dari racing line; lainnya antre di garis */
 if(grid){l=j%2?1:-1}else if(!sc&&j&&gs<.3&&!side[j-1]){side[j-1]=-1;l=1}
 side[j]=l});
-const head=V.t*V.len;run.forEach((r,j)=>{const b=run[j+1];if(!grid&&b&&r.o.def>V.t&&b.o.atk===r.o){const q=raceLine(V.path,V.len);let v=0;for(let x=10;x<=120&&Math.abs(v)<.25;x+=10)v=q(r.pr*V.len+x);side[j]=v<0?-1:1;side[j+1]=-side[j]}});
+const head=V.t*V.len;run.forEach((r,j)=>{const b=run[j+1];if(!grid&&!sc&&b&&r.o.def>V.t&&b.o.atk===r.o){const q=raceLine(V.path,V.len);let v=0;for(let x=10;x<=120&&Math.abs(v)<.25;x+=10)v=q(r.pr*V.len+x);side[j]=v<0?-1:1;side[j+1]=-side[j]}});
 const tg=run.map((r,j)=>{const l=side[j],lim=l?Math.min(end[l],end[0]):Math.min(end[-1],end[0],end[1]),v=Math.min(D[j],lim-L,prev-L*.3);end[l]=prev=v;return{r,o:r.o,off:v-head-back,s:l}});
-lvNoTouch(V,tg,dk,dt,head);
+V.nsc=sc;lvNoTouch(V,tg,dk,dt,head);
 R.forEach(r=>{if(r.pit&&!r.out){r.vd=r.pr*V.len;r.tow=false;r.o._s=r.side/(4.6*dk);r.o._off=r.vd-V.t*V.len}})}
 function lvLoop(ts){const V=LV;if(!V||V.stop)return;const dt=V.last?Math.min(ts-V.last,100):0;V.last=ts;if(!V.pause&&V.t==0&&!V.lights)V.lights=performance.now()+3600;
 if(!V.pause&&!V.done&&!V.ask&&!(V.lights>performance.now()))V.t+=dt/4000*V.sp;
