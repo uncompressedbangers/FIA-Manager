@@ -856,7 +856,7 @@ function lvTyre(i,c){const V=LV,o=V.A[i];if(!o)return;if(V.s==0&&V.pause){o.cp=c
 /* Senggolan: hanya mobil yang benar-benar berdekatan bisa bersentuhan. dm: 1 = rusak ringan, 2 = rusak berat */
 function lvContact(V,lap,k,ko,scOn){if(scOn)return;const s=V.s,ev=V.ev,L=V.live();
 for(let i=0;i<L.length-1;i++){const a=L[i],b=L[i+1];if(a.x||b.x)continue;if(s&&b.t0-a.t0>1.2&&!b.om)continue;
-const hot=o=>o.m?(o.pl||3)>=4:o.sg==0,p=(s?.016*k*(b.om?(b.m?1.15:1.8):1):.03)*Math.max(.3,(100-b.d.race)/20)*(hot(b)?(b.m?1.1:1.5):1)*(b.m?[.8,1,1.1]:[.7,1,1.35])[tacOf(b).atk]*(noAtk(b,a)?.3:1)*(a.m||b.m?.55:1);
+const hot=o=>o.m?(o.pl||3)>=4:o.sg==0,p=(s?.016*k*(b.om?(b.m?1.15:1.8):1):.03)*Math.max(.3,(100-b.d.race)/20)*(hot(b)?(b.m?1.1:1.5):1)*(b.m?[.8,1,1.1]:[.7,1,1.35])[tacOf(b).atk]*(noAtk(b,a)?.3:1)*(a.m||b.m?.25:1);
 if(Math.random()>=p)continue;
 const v=b.d.race<=a.d.race?b:a,w=v===a?b:a,big=Math.random()<.3;
 lvInc(V,{t:s*V.n+V.n*.5,v:V.A.indexOf(v),a:V.A.indexOf(w),big:big?1:0});
@@ -871,7 +871,7 @@ const stat=+(Math.max(1.9,2.4-(o.t.fac.pit-1)*.08-(o.t.st[2].k-70)*.008+g()*.18)
 const L=((PITLOSS[V.C[0]]||22)-2.4)*(sc?.55:1)+stat;
 (V.pits=V.pits||[]).push({t:1e9,s:V.s,i:V.A.indexOf(o),dm,from,to,bad,stat,L});return L}
 function lvHit(V,o,lv,lap,ko){if(o.x)return;const ev=V.ev;
-if(lv==2&&Math.random()<.35){ko(o,`${o.d.n} keluar (kerusakan fatal).`+dmg(o.t,o.d,'F1'));return}
+if(lv==2&&Math.random()<(o.m?.12:.35)){ko(o,`${o.d.n} keluar (kerusakan fatal).`+dmg(o.t,o.d,'F1'));return}
 o.t0+=lv==2?6+Math.random()*6:1+Math.random()*2;o.dm=Math.max(o.dm||0,lv);
 ev.push(`L${lap} ${lv==2?'🔴 Kerusakan BERAT':'🟡 Kerusakan ringan'}: ${o.d.n} (${lv==2?'harus masuk pit':'sayap depan lecet, lebih lambat sampai diperbaiki'})`+dmg(o.t,o.d,'F1',lv==2?.7:.2))}
 function lvFix(V,o,lap){if(!o.dm)return;o.dm=0;V.ev.push(`L${lap} 🛠️ Kerusakan ${o.d.n} diperbaiki di pit`)}
@@ -896,8 +896,8 @@ a.def=t+V.n*.5;b.atk=a;fx('def',`${an} BERTAHAN`,`${bn} menyerang untuk P${i}`,V
 const err=.03+(100-a.d.cons)/100*.3+Math.max(0,a.w-55)/450+(V.wn?.05:0)+(hot(a)?(a.m?.015:.05):0)+(tacOf(a).def==2?(a.m?.01:.03):0);
 if(Math.random()>=err){if(Math.random()<.4+(a.d.race-b.d.race)/80+(hot(a)?.15:0)+(tacOf(a).def==2?.2:0)){b.held=lap;b.t0=Math.max(b.t0,a.t0+.2);if(a.m||b.m||i<=6)ev.push(`L${lap} 🛡️ ${a.d.n} berhasil menahan ${b.d.n}`)}continue}
 b.held=lap;const r=Math.random();
-if(r<(a.m?.94:.78)){a.t0+=1+Math.random()*1.5;if(b.t0>=a.t0)b.t0=a.t0-.2;(V.ots=V.ots||[]).push({kind:'pass',t,a:bi,v:ai,pos:i,score:24-i+(a.m||b.m?8:0)});ev.push(`L${lap} 🥵 ${a.d.n} lock-up saat bertahan, ${b.d.n} lolos`);fx('err',`${an} LOCK-UP!`,`Kesalahan saat bertahan, ${bn} lolos`)}
-else if(r<(a.m?.985:.92)){crash=true;ev.push(`L${lap} 💥 ${a.d.n} terlambat mengerem saat bertahan, tabrakan keras dengan ${b.d.n}!`);lvInc(V,{t,v:ai,a:bi,big:1});fx('crash','TABRAKAN KERAS',`${an} × ${bn}`);
+if(r<(a.m?.98:.78)){a.t0+=1+Math.random()*1.5;if(b.t0>=a.t0)b.t0=a.t0-.2;(V.ots=V.ots||[]).push({kind:'pass',t,a:bi,v:ai,pos:i,score:24-i+(a.m||b.m?8:0)});ev.push(`L${lap} 🥵 ${a.d.n} lock-up saat bertahan, ${b.d.n} lolos`);fx('err',`${an} LOCK-UP!`,`Kesalahan saat bertahan, ${bn} lolos`)}
+else if(r<(a.m?.995:.92)){crash=true;ev.push(`L${lap} 💥 ${a.d.n} terlambat mengerem saat bertahan, tabrakan keras dengan ${b.d.n}!`);lvInc(V,{t,v:ai,a:bi,big:1});fx('crash','TABRAKAN KERAS',`${an} × ${bn}`);
  if(Math.random()<.5)ko(a,`${a.d.n} keluar setelah tabrakan dengan ${b.d.n}.`+dmg(a.t,a.d,'F1',1.5));else lvHit(V,a,2,lap,ko);if(!b.m||Math.random()<.35)lvHit(V,b,Math.random()<(b.m?.15:.35)?2:1,lap,ko)}
 else{crash=true;ko(a,`${a.d.n} hilang kendali saat bertahan dan menghantam barrier!`+dmg(a.t,a.d,'F1',1.8));lvInc(V,{t,v:ai,a:-1,big:1});fx('crash','KECELAKAAN PARAH',`${an} menghantam barrier`)}}
 return crash}
@@ -913,8 +913,8 @@ lvStrategy(V,o,pre,s,scOn);
 const pl=o.plan&&!V.wn&&o.pi<o.plan.at.length?o.plan.at[o.pi]:-1;
 if(s>0&&s<ns-1&&(o.m&&!V.auto?o.pn:((!V.spr&&o.ps<3&&(o.w>[78,84,90][o.sg]+ri(-6,6)||scOn&&o.w>40&&Math.random()<.5||pl>=0&&(s>=pl||scOn&&s>=pl-3)))||(!o.m&&lvPen(o)>=3&&o.ps<4)||(o.pn&&(o.ps<4||o.dm))||o.dm==2||(o.dm==1&&!o.m&&!V.spr&&s<ns*.6)||o.why))){const pdm=o.dm||0,poc=o.cp;lvFix(V,o,lap);o.ps++;o.pn=0;const nc=o.nx||(pl>=0&&o.plan.c[o.pi+1])||lvAI(o,s);o.pi++;o.nx=null;o.cp=nc;o.us+=nc;const bad=Math.random()<.05;o.t0+=lvPitLog(V,o,pdm,poc,nc,bad,scOn);lvBoxed(V,o,pre,s,d,nc,lap);o.w=0;if(bad||o.m)ev.push(`L${lap} 🔧 ${bad?'Pit stop lambat':'Pit stop'}: ${d.n} (${o.t.n}) → ban ${CP[nc].n}`)}
 const p=V.pc(o),wp=(o.w/100)**2*.8+Math.max(0,o.w-70)/20*1.2+lvPen(o);o.t0+=n*[0,.25,1.2][o.dm||0]+n*((100-p)*.055+wp)+g()*.35*Math.sqrt(k)*(scOn?0:1);o.bl=Math.min(o.bl,(100-p)*.055+wp+Math.random()*.1);
-if(Math.random()<(100-o.t.car.rel-(((o.t.cu&&o.t.cu[o.si])||{}).rel||0))/100*.012*k)ko(o,`${d.n} berhenti: ${['kerusakan mesin','masalah hidrolik','girboks pecah','suspensi patah'][ri(0,3)]} (${o.t.n})`);
-else if(Math.random()<(100-d.cons)/100*.025*k*(tacOf(o).kerb?.4:1)){const ls=ri(4,12);o.t0+=ls;if(Math.random()<.15&&d.cons<85)ko(o,`${d.n} menabrak barrier sendirian!`+dmg(o.t,d,'F1')),lvInc(V,{t:o.lp,v:A.indexOf(o),a:-1,big:1});else ev.push(`L${lap} 🌀 ${d.n} spin/lockup, rugi ${ls} detik`)}
+if(Math.random()<(100-o.t.car.rel-(((o.t.cu&&o.t.cu[o.si])||{}).rel||0))/100*.012*k*(o.m?.35:1))ko(o,`${d.n} berhenti: ${['kerusakan mesin','masalah hidrolik','girboks pecah','suspensi patah'][ri(0,3)]} (${o.t.n})`);
+else if(Math.random()<(100-d.cons)/100*.025*k*(tacOf(o).kerb?.4:1)){const ls=ri(4,12);o.t0+=ls;if(Math.random()<(o.m?.04:.15)&&d.cons<85)ko(o,`${d.n} menabrak barrier sendirian!`+dmg(o.t,d,'F1')),lvInc(V,{t:o.lp,v:A.indexOf(o),a:-1,big:1});else ev.push(`L${lap} 🌀 ${d.n} spin/lockup, rugi ${ls} detik`)}
 else if(Math.random()<.012*k){o.t0+=8;ev.push(`L${lap} ⚠️ ${d.n} overheating`)}
 else if(Math.random()<.012*k){o.t0+=5;ev.push(`L${lap} 🟨 Penalti 5 detik untuk ${d.n}`)}});
 if(lvDefend(V,lap,ko,scOn))inc=1;
@@ -2964,7 +2964,7 @@ mine.forEach(o=>{const s=sys(o),t=tacOf(o),pl=o.pl||[4,3,2][o.sg];
  s.c.eng-=ptW(o.t,'eng')*hard*(.6+Math.random()*.5);s.c.ers-=ptW(o.t,'ers')*hard*(o.er==2?1.1:o.er==0?.4:.7);s.c.gbx-=ptW(o.t,'gbx')*hard*(t.kerb?.4:.9);
  AE.forEach(([k])=>s.c[k]-=n*(t.kerb?.04:.2)*Math.random()*2);
  if(o.dm){s.c.fw=Math.min(s.c.fw,o.dm==2?30:65);s.f.fw=o.dm}
- [...PT,...AE].forEach(([k,name])=>{s.c[k]=Math.max(3,s.c[k]);const p=n*[.002,.005,.01][risk(o,k)];
+ [...PT,...AE].forEach(([k,name])=>{s.c[k]=Math.max(3,s.c[k]);const p=n*[.0002,.0008,.002][risk(o,k)];
   if((s.f[k]||0)<2&&Math.random()<p){s.f[k]=(s.f[k]||0)+1;V.ev.push(`L${lap} ⚠️ ${o.d.n}: ${name} ${s.f[k]==2?'MAJOR':'MINOR'} (${FX[k][0]})`)}
   if(s.f[k])o.t0+=n*FX[k][1]*s.f[k]});
  const dead=PT.find(([k])=>s.f[k]==2&&s.c[k]<20&&Math.random()<.04*n);
