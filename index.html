@@ -815,7 +815,7 @@ e.innerHTML=`<div id=lqt></div><div id=lqm><div id=lqs></div><div id=lqc><svg id
 trackEdges($('#lqp'),C[0]);requestAnimationFrame(qLoop);qNext(Q)}
 function qNext(Q){Q.si++;if(Q.si>=3){Q.ph='fin';return}const d=Q.defs[Q.si],pool=Q.si==0?Q.A:Q.cars.filter(c=>c.rk<=Q.defs[Q.si-1][2]).map(c=>c.o);Q.dur=d[1];Q.t=0;Q.ph='run';Q.sb=[1e9,1e9,1e9];Q.lead=-1;Q.qi=0;
 Q.cars=pool.map(o=>({o,i:Q.A.indexOf(o),at:[],pb:[1e9,1e9,1e9],best:null,cr:false,rk:99}));
-const E=[];Q.cars.forEach(c=>{const o=c.o;let t=Q.dur*(.03+Math.random()*.4);for(let a=0;a<2;a++){const f=Math.min(1,t/Q.dur),lap=Q.base-(o.q-78)*.06-.4*f+g()*.12,T=Q.sh.map((x,k)=>lap*x+Q.so[c.i][k]*.4+g()*.06),tot=T[0]+T[1]+T[2],cr=Math.random()<.025,cs=cr?(Math.random()<.5?0:1):3;const at={s:t,T,tot,cr,cs};c.at.push(at);let cum=0;for(let k=0;k<(cr?cs:3);k++){cum+=T[k];E.push({t:t+cum,c,a,k})}
+const E=[];Q.cars.forEach(c=>{const o=c.o;let t=Q.dur*(.03+Math.random()*.4);for(let a=0;a<2;a++){const f=Math.min(1,t/Q.dur),lap=Q.base-(o.q+(window.stpB?stpB(o.d):0)-78)*.06-.4*f+g()*.12,T=Q.sh.map((x,k)=>lap*x+Q.so[c.i][k]*.4+g()*.06),tot=T[0]+T[1]+T[2],cr=Math.random()<.025,cs=cr?(Math.random()<.5?0:1):3;const at={s:t,T,tot,cr,cs};c.at.push(at);let cum=0;for(let k=0;k<(cr?cs:3);k++){cum+=T[k];E.push({t:t+cum,c,a,k})}
 if(cr){c.cr=true;const tc=t+(cs?T[0]+T[1]*.5:T[0]*.5);E.push({t:tc,c,a,k:-1});Q.crash.push({c,s:Q.si});break}t+=tot+ri(110,260);if(t>Q.dur-5)break}});
 Q.E=E.sort((a,b)=>a.t-b.t);Q.end=Math.max(Q.dur,...E.map(x=>x.t))+1;const g2=$('#lqg');g2.innerHTML='';Q.cars.forEach(c=>{const col=tcol(c.o.t.n);g2.insertAdjacentHTML('beforeend',`<g id="qc${c.i}" style="display:none;cursor:pointer" onclick="camF(${c.i})">${carSvg(c.o)}</g>`)});
 Q.evl=(Q.evl||[]);Q.evl.push(`${d[0]} dimulai · ${Q.cars.length} mobil${d[2]?` · ${Q.cars.length-d[2]} tersingkir`:''}`)}
@@ -2726,7 +2726,7 @@ new MutationObserver(deco).observe(document.getElementById('app')||document.body
 .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;flex:1;min-width:0}.tri button,#lv .tri button{display:flex;flex-direction:column;gap:3px;align-items:center;margin:0;padding:5px}.tri button.on,#lv .tri button.on{background:#eee!important;color:#111!important}
 .cmd{display:grid!important;grid-template-columns:52px 1fr 34px 34px;width:100%;text-align:left;margin:3px 0!important;border:2px solid transparent!important}.cmd.on{border-color:#fff!important}
 .stint{display:flex;gap:2px;margin:4px 0 8px}.stint span{border-top:6px solid;font-size:10px;padding-top:2px}
-.sg{font-style:normal}.suT input[type=range]{width:100%}
+.sg{font-style:normal}#m{z-index:70}.suT input[type=range]{width:100%}
 </style>
 <script>
 (()=>{
@@ -2763,5 +2763,13 @@ h=h.replace('<div class=hwrap>','<div class=hwrap>'+pop(o,i))}
 if(tab==3){const V=LV,s=lvAI(o,V.s),w=Math.round(r.w),why=V.wn?'lintasan basah':w>65?'ban sudah aus '+w+'%':'ban masih '+(100-w)+'%, pit sekarang untuk undercut';
 h=h.split('<div class=hbody>')[0]+`<div class=hbody><div>📻 <b>Engineer:</b> saran ban <b>${CP[s].n}</b> (${why}).</div><button class=p onpointerdown="boxNow(${i},'${s}')">🔧 Box lap ini: ${CP[s].n}</button><div>Pilih ban lain: ${(V.wn?['I','W']:['S','M','H']).map(k=>`<button class="${o.pn&&o.nx==k?'p':''}" onpointerdown="boxNow(${i},'${k}')">${CP[k].n}</button>`).join('')}</div>${o.pn?`<button onpointerdown="boxNo(${i})">Batalkan box (${CP[o.nx||s].n})</button>`:''}<div>${toBtns(1)}</div></div>`+end}
 return h};
+/* kualifikasi: Send Out & Reconfigure sebelum tiap segmen */
+const mine=Q=>(Q.si<0?Q.A:Q.cars.filter(c=>c.rk<=Q.defs[Q.si][2]).map(c=>c.o)).filter(o=>P.dr.includes(o.d));
+const next0=qNext;qNext=function(Q){if(!S.spec&&!Q.ok&&!Q.auto&&Q.si<2&&mine(Q).length){Q.ph='set';return}Q.ok=0;next0(Q)};
+const hud0=qHud;qHud=function(Q){if(Q.ph!='set'){const b=$('#lqb');b._h='';return hud0(Q)}
+const n=Q.defs[Q.si+1][0],b=$('#lqb'),h=`<div style="display:flex;gap:8px;flex-wrap:wrap;width:100%">${mine(Q).map(o=>`<div class=cd style="flex:1;min-width:220px;margin:0"><b>${n} · ${o.d.n}</b><div class=mu>Setup cocok ${match(get(o.d))}%</div><div class=g2><button class=p onpointerdown="qOut()">⏫ SEND OUT</button><button onclick="suOpen(${P.dr.indexOf(o.d)})">🛠️ RECONFIGURE</button></div></div>`).join('')}</div>`;
+$('#lqt').innerHTML=`<b>Kualifikasi · GP ${Q.V.C[0]}</b> · <b>${n}: di garasi</b><button style="margin-left:auto" onpointerdown="QL.auto=1;QL.sp=1e5;qNext(QL)">⏭ Lewati</button>`;
+if(b._h!==h){b._h=h;b.innerHTML=h}};
+window.qOut=()=>{const Q=window.QL;if(Q&&Q.ph=='set'){Q.ok=1;qNext(Q)}};
 })();
 </script>
