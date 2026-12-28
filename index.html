@@ -2740,6 +2740,15 @@ new MutationObserver(deco).observe(document.getElementById('app')||document.body
 .stint{display:flex;gap:2px;margin:4px 0 8px}.stint span{border-top:6px solid;font-size:10px;padding-top:2px}
 .sg{font-style:normal}#m{z-index:70}.suT input[type=range]{width:100%}
 </style>
+<style>
+.dcard{font-size:13px}.dhd{display:flex;align-items:center;gap:8px;padding:3px 8px;background:repeating-linear-gradient(135deg,#f1f1ee 0 6px,#e6e6e2 6px 12px);color:#161a26;font-size:15px}.dhd i{width:4px;height:18px}
+#lv .dhd button{background:none!important;color:#555!important;margin:0;padding:0}.dtool{margin-left:auto;color:#999}.dtool.bad{color:#e10600}.drs{border:2px solid #aaa;color:#aaa;font-weight:800;padding:0 4px}.drs.on{border-color:#16a34a;background:#14532d;color:#4ade80}
+.dmain{display:flex;gap:3px;padding:3px;min-width:0}.dmain>.hbody{flex:1;min-width:0}.drail{display:flex;flex-direction:column;gap:2px}#lv .drail button{margin:0;padding:3px 8px;background:#1f2334!important}#lv .drail button.on{background:#f1f1ee!important;color:#161a26!important}
+.dcols{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;min-width:0}#lv .dcol{display:flex;flex-direction:column;justify-content:space-between;gap:4px;margin:0;padding:5px 6px;background:#232840!important;min-width:0}.dr{display:flex;justify-content:space-between;align-items:center;gap:4px;white-space:nowrap}.dn{text-align:left;padding:2px 4px}#lv .dcol.on{box-shadow:inset 0 -26px #f1f1ee}.dcol.on .dn{color:#161a26}
+.batt{width:44px;height:11px;border:2px solid #facc15;border-radius:3px}.batt u{display:block;height:100%;background:#facc15}.ln2{flex:1;height:5px;background:#777e90}
+.pc{max-height:60vh}.ax,.stl{display:flex;justify-content:space-between;gap:2px;font-size:11px;color:#9aa3b2}.stl span{display:flex}
+#lv .crow{display:grid;grid-template-columns:22px 70px 1fr 36px 52px;align-items:center;width:100%;margin:2px 0;padding:6px;text-align:left;border:2px solid transparent}#lv .crow.on{border-color:#fff}div.crow.head{display:grid;grid-template-columns:22px 70px 1fr 36px 52px;padding:4px 8px;color:#9aa3b2;font-size:11px}
+</style>
 <script>
 (()=>{
 /* [sayap depan, sayap belakang, differential %, suspensi 1-10, tinggi mobil 1-10, tekanan ban psi] : rekomendasi versi game */
@@ -2807,5 +2816,25 @@ else p='';
 if(p){h=h.replace(/<div class=hpop>[\s\S]*?(?=<div class=hcard>)/,'');return h.replace('<div class=hwrap>','<div class=hwrap>'+p)}
 return h};
 const skip0=lvSkip;lvSkip=function(){LV.auto=1;LV.A.forEach(o=>{o.ask=null;o.box=null});return skip0.apply(this,arguments)};
+/* kartu pembalap gaya baru */
+const ic=(p,z)=>`<svg viewBox="0 0 24 24" width="${z||20}" height="${z||20}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`,
+I={wheel:'<path d="M5 6h14l3 5-2 7h-4l-2-3h-4l-2 3H4l-2-7z"/><circle cx="12" cy="10.5" r="2"/>',helm:'<path d="M3 15a9 9 0 0 1 18-2v5H8c-3 0-5-1-5-3z"/><path d="M11 11h10v4H11z"/>',tool:'<path d="M4 20L15 9M14 5l5 5M13 6l4-3 4 4-3 4M5 5l3-1 3 4-2 2-4-3zM10 10l10 10"/>',crew:'<circle cx="12" cy="7" r="4"/><path d="M5 21v-3c0-6 14-6 14 0v3M9 16l3 3 3-3"/>',fuel:'<path d="M3 21V9l6-6h4l3 3-7 7v8zM15 8l5 4v3"/><circle cx="20" cy="19" r="1"/>',eng:'<path d="M4 9h3V6h7v3h3l3 3v7H9l-3-3H4zM2 10v7"/>',tyre:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/>',cam:'<path d="M3 7h12v10H3zM15 11l6-3v8l-6-3z"/>'},
+PN=['Conserve','Light','Standard','Aggressive','Attack'],FN=['Conserve','Standard','Push'];
+const chev=(v,good)=>v?`<span style="color:${(v>0)==good?'#34d399':'#f43f5e'};font-weight:900;letter-spacing:-2px">${(v>0?'︿':'﹀').repeat(Math.min(2,Math.abs(v)))}</span>`:'-';
+function chart(o){const V=LV,p=o.plan||{c:[o.cp],at:[]},at=[0,...p.at,V.ns],tot=Math.round(V.ns*V.n),X=k=>k/V.ns*300,now=Math.min(300,V.t/V.n/V.ns*300);
+let g='',t='';at.slice(1).forEach((e,k)=>{const c=p.c[k]||'M',a=X(at[k]),b=X(e);g+=`<path d="M${a} 4L${b} ${Math.min(52,4+(b-a)*.35*CP[c].w)}V60H${a}z" fill="${CP[c].c}" opacity=".3"/>${k?`<path d="M${a} 0V60" stroke="#2dd4bf" stroke-width="2"/>`:''}`;t+=`<span style="flex:${Math.max(1,e-at[k])};border-bottom:4px solid ${CP[c].c}"><i class=htyre style="border-color:${CP[c].c}">${c}</i></span>`});
+return`<svg viewBox="0 0 300 60" width="100%" preserveAspectRatio="none" style="height:64px;border:1px solid #3a4056">${g}<path d="M${now} 0V60" stroke="#fff" stroke-width="2"/></svg><div class=ax><span>LAP 1</span><span>${Math.round(tot/3)}</span><span>${Math.round(tot*2/3)}</span><span>${tot}</span></div><div class=stl>${t}🏁</div>`}
+function cmds(o,i){const k=o.cmd;if(!k)return'';const cur=k=='p'?(o.pl||[4,3,2][o.sg]):k=='f'?o.fu:(o.em==null?-1:o.em);
+const list=k=='p'?[5,4,3,2,1].map(v=>[v,dots(v,5,PC[v-1][1]),PN[v-1],chev(3-v,false),chev(v-3,false),`lvSet(${i},'pl',${v})`]):k=='f'?[3,2,1].map(v=>[v,dots(v,3,'#facc15'),FN[v-1],chev(2-v,false),chev(v-2,false),`lvSet(${i},'fu',${v})`]):[[2,'Attack'],[1,'Neutral'],[0,'Harvest'],[-1,'Auto']].map(([v,n])=>[v,'⚡',n,'','',`lvErs(${i},${v})`]);
+return`<div class="hpop pc"><div class=hpt><b>${{p:'PACE',f:'FUEL',e:'ERS'}[k]} COMMANDS</b><button onpointerdown="cmdT(${i},'${k}')">✕</button></div>${chart(o)}<div class="crow head"><span></span><span></span><span>COMMANDS</span><span>${k=='e'?'':'⏱'}</span><span>${k=='p'?ic(I.tyre,15)+'/LAP':k=='f'?ic(I.fuel,15)+'/LAP':''}</span></div>${list.map(([v,d,n,a,b,f])=>`<button class="crow${cur==v?' on':''}" onpointerdown="${f}"><span>${cur==v?'◉':''}</span><span>${d}</span><span>${n}</span><span>${a}</span><span>${b}</span></button>`).join('')}</div>`}
+const hud2=lvHud;lvHud=function(R){LV._R=R;return hud2.apply(this,arguments)};
+const card2=lvCard;lvCard=function(r,pos){let h=card2.apply(this,arguments);const V=LV,o=r.o,i=r.i;if(!o.m||r.out)return h;
+let pre=h.slice(0,h.indexOf('<div class=hcard>'));const rest=h.slice(h.indexOf('class=htabs>'));let body=rest.slice(rest.indexOf('</button></div>')+15,-18);
+if(!o.ask){pre='<div class=hwrap>'+cmds(o,i)}
+const tab=o.tab||0,c=r.cp||'M',pl=o.pl||[4,3,2][o.sg],bat=Math.round(o.bat==null?70:o.bat),tt=Math.round(84+pl*7+r.w*.12),et=Math.round(106+o.fu*6+(o.pl||3)*2),ah=V._R&&V._R[pos-2],drs=V.t>=2&&ah&&r.gap-ah.gap<1&&!V.sc;
+if(tab==0){const col=(k,n,x)=>`<button class="dcol${o.cmd==k?' on':''}" onpointerdown="cmdT(${i},'${k}')">${x}<b class=dn>${n}</b></button>`;
+body=`<div class=dcols>${col('p','PACE',`<span class=dr><i class=htyre style="border-color:${CP[c].c}">${c}</i><b>${100-Math.round(r.w)}%</b></span><span class=dr>${ic(I.tyre)} »<b class="${tt>110?'hbad':''}">${tt}°C</b></span><span>${dots(pl,5,PC[pl-1][1])}</span>`)}${col('f','FUEL',`<span class=dr>${ic(I.fuel)}<b class="${o.fk<0?'hbad':'hgood'}">${o.fk>=0?'+':''}${o.fk.toFixed(1)} kg △</b></span><span class=dr>${ic(I.eng)}<b class="${et>120?'hbad':''}">${et}°C</b></span><span>${dots(o.fu,3,'#facc15')}</span>`)}${col('e','ERS',`<span class=dr><b style="color:#facc15">${bat}%</b><span class=batt><u style="width:${bat}%"></u></span></span><span class=dr><span class=ln2></span><span class=ln2 style="background:#a3912f"></span></span><span>${['«','•','»'][o.er]||'•'}</span>`)}</div>`}
+const rail=['wheel','helm','tool','crew'].map((k,j)=>`<button title="${['Kendali','Pembalap','Pit & ban','Radio tim'][j]}" class="${tab==j?'on':''}" onpointerdown="LV.A[${i}].tab=${j};LV.A[${i}].cmd=null;LV.hud=0">${ic(I[k],22)}</button>`).join('');
+return`${pre}<div class="hcard dcard"><div class=dhd><b>${pos}</b><i style="background:${tcol(o.t.n)}"></i><b>${lastN(o.d.n).toUpperCase()}</b><button title="Kamera" onpointerdown="lvCam(${i})">${ic(I.cam,17)}</button><span class="dtool${o.dm?' bad':''}">${ic(I.tool,17)}</span><span class="drs${drs?' on':''}">DRS</span></div><div class=dmain><div class=drail>${rail}</div>${body}</div></div></div>`};
 })();
 </script>
