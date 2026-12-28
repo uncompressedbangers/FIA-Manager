@@ -427,7 +427,7 @@ return `<table><tr><th>Pos</th><th>Pembalap</th><th>Negara</th><th>Tim</th><th>G
 const CAM={z:1,f:-1,cx:400,cy:250};
 function camSel(){document.querySelectorAll('.camf').forEach(e=>e.value=CAM.f);document.querySelectorAll('.camzl').forEach(e=>e.textContent=CAM.z.toFixed(1)+'x')}
 function camF(i){CAM.f=i;if(i>=0&&CAM.z<2.5)CAM.z=3;camSel()}
-function camZ(d){CAM.z=Math.max(1,Math.min(10,+(CAM.z*(d>0?1.35:1/1.35)).toFixed(2)));if(CAM.z<1.05){CAM.z=1;CAM.cx=400;CAM.cy=250}camSel()}
+function camZ(d){CAM.z=Math.max(1,Math.min(15,+(CAM.z*(d>0?1.35:1/1.35)).toFixed(2)));if(CAM.z<1.05){CAM.z=1;CAM.cx=400;CAM.cy=250}camSel()}
 function camR(){CAM.z=1;CAM.f=-1;CAM.cx=400;CAM.cy=250;camSel()}
 function camUI(p,A){const c=$('#'+p+'c');if(!c||c.querySelector('.camc'))return;
  const ix=A.map((o,i)=>i).sort((a,b)=>(A[b].m-A[a].m)||A[a].t.n.localeCompare(A[b].t.n));
@@ -2146,7 +2146,7 @@ render();
 <script>
 /* Kamera: zoom, geser, dan ikuti pembalap (balapan & kualifikasi) */
 (()=>{
-let F=-1;const Z={lv:null,lq:null},MIN=1,MAX=12;
+let F=-1;const Z={lv:null,lq:null},MIN=1,MAX=15;
 const state=()=>({z:1,x:400,y:250,ox:0,oy:0,pts:new Map(),moved:0});
 const run=k=>k=='lv'?window.LV||(typeof LV!='undefined'?LV:null):window.QL;
 function follow(k,i){const c=Z[k];if(!c)return;F=i;if(i<0){c.ox=c.oy=0;return}
@@ -2837,4 +2837,21 @@ body=`<div class=dcols>${col('p','PACE',`<span class=dr><i class=htyre style="bo
 const rail=['wheel','helm','tool','crew'].map((k,j)=>`<button title="${['Kendali','Pembalap','Pit & ban','Radio tim'][j]}" class="${tab==j?'on':''}" onpointerdown="LV.A[${i}].tab=${j};LV.A[${i}].cmd=null;LV.hud=0">${ic(I[k],22)}</button>`).join('');
 return`${pre}<div class="hcard dcard"><div class=dhd><b>${pos}</b><i style="background:${tcol(o.t.n)}"></i><b>${lastN(o.d.n).toUpperCase()}</b><button title="Kamera" onpointerdown="lvCam(${i})">${ic(I.cam,17)}</button><span class="dtool${o.dm?' bad':''}">${ic(I.tool,17)}</span><span class="drs${drs?' on':''}">DRS</span></div><div class=dmain><div class=drail>${rail}</div>${body}</div></div></div>`};
 })();
+</script><style>
+.mg{position:fixed;left:50%;top:92px;z-index:66;display:flex;align-items:stretch;transform:translateX(-50%);color:#fff;font:700 15px system-ui,sans-serif;pointer-events:none;white-space:nowrap;animation:mgIO 3.2s cubic-bezier(.2,.8,.2,1) forwards}
+.mg b{background:var(--c);padding:8px 14px;transform:skewX(-12deg);animation:mgTag .5s both}.mg span{background:#111522;padding:8px 18px;transform:skewX(-12deg);border-bottom:3px solid var(--c);animation:mgTxt .5s .18s both}
+@keyframes mgIO{0%{opacity:0}5%,85%{opacity:1}100%{opacity:0;top:80px}}@keyframes mgTag{from{transform:translateX(-60px) skewX(-12deg);opacity:0}}@keyframes mgTxt{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.lvr{transition:background .4s}
+@media(prefers-reduced-motion:reduce){.mg,.mg b,.mg span{animation-duration:.01s,3s;animation-name:none}}
+</style>
+<script>
+/* motion graphic ala siaran TV dari kejadian balapan */
+(()=>{let V0=null,n=0,busy=0,q=[];
+const R=[[/BENDERA MERAH/,'RED FLAG','#dc2626'],[/SAFETY CAR keluar/,'SAFETY CAR','#eab308'],[/Safety Car masuk/,'GREEN FLAG','#16a34a'],[/Hujan turun/,'RAIN','#2563eb'],[/FASTEST LAP/,'FASTEST LAP','#9333ea'],[/merebut/,'NEW LEADER','#e10600'],[/Overtake Mode/,'OVERTAKE','#0d9488'],[/berhenti|menabrak/,'OUT','#dc2626'],[/Box|masuk pit|Pit stop/,'PIT STOP','#ea580c']];
+function show(t,c,x){const e=document.createElement('div');e.className='mg';e.style.setProperty('--c',c);const b=document.createElement('b'),s=document.createElement('span');b.textContent=t;s.textContent=x;e.append(b,s);document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}
+setInterval(()=>{const V=typeof LV!='undefined'?LV:null;if(!V||V.stop){q=[];return}
+if(V!==V0){V0=V;n=V.ev.length;q=[['LIGHTS OUT','#e10600',V.C[0]+' Grand Prix']]}
+const lap=Math.floor(V.t)+1;while(n<V.ev.length){const e=V.ev[n],m=/^L(\d+) /.exec(e);if(m&&+m[1]>lap)break;n++;const r=R.find(r=>r[0].test(e));if(r)q.push([r[1],r[2],e.replace(/^L\d+ [^\wÀ-ž]*/,'').slice(0,60)])}
+q=q.slice(-3);if(q.length&&!V.pause&&Date.now()>busy){busy=Date.now()+3300;show(...q.shift())}},200)})();
 </script>
+
