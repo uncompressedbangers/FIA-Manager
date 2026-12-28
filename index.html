@@ -2450,14 +2450,17 @@ const ps=e.querySelectorAll('p');ps.forEach((p,i)=>timers.push(setTimeout(()=>p.
 say(lines);const ms=fin?22000:Math.max(7500,ps.length*2500);busy=performance.now()+ms;timers.push(setTimeout(hide,ms))}
 /* radio real time: disusun dari kondisi balapan tepat saat diputar */
 /* saran pit untuk tim sendiri: bandingkan semua pilihan lap box + kompon sampai finis */
-function advise(o){const V=LV,now=V.s||0,end=V.ns,loss=(20-(o.t.fac.pit-1)*.7)-(V.sc?10:0),lapAt=j=>Math.min(Math.ceil(V.n),Math.round((now+j)*V.n)+1),
-back=1+V.live().filter(a=>a!==o&&a.t0<o.t0+loss).length;
+function advise(o){const r=advise0(o),d=o.d;
+const why=d.tyre>=85?' Kamu jago jaga ban, bisa stint panjang.':d.tyre<65?' Manajemen banmu lemah, jangan paksa ban tua.':d.cons<75?' Ban aus rawan bikin kamu salah.':d.race<75&&!r.go?' Hindari terjebak di lalu lintas.':'';
+return{...r,t:r.t+why}}
+function advise0(o){const V=LV,now=V.s||0,end=V.ns,loss=(20-(o.t.fac.pit-1)*.7)-(V.sc?10:0),lapAt=j=>Math.min(Math.ceil(V.n),Math.round((now+j)*V.n)+1),
+back=1+V.live().filter(a=>a!==o&&a.t0<o.t0+loss).length,pos=1+V.live().indexOf(o);
 if(now<1&&!o.dm)return{go:0,t:'Belum perlu pit, jaga ban di stint awal.'};
 if(now>=end-1)return{go:0,t:'Tidak perlu pit lagi, bawa sampai finis.'};
 if(o.dm==2||(V.wn&&lvPen(o)>=3)){const c=lvAI(o,now);return{go:1,c,t:`Box sekarang untuk ban ${CP[c].n}. ${o.dm==2?'Kerusakan terlalu berat.':'Ban ini salah untuk kondisi trek.'}`}}
 if(V.wn)return{go:0,t:'Bertahan, bannya cocok dengan kondisi trek.'};
 const used=new Set([...o.us].filter(c=>'SMH'.includes(c))),
-run=(j,nc)=>{let w=o.w||0,c=o.cp,t=0;for(let i=0;i<end-now;i++){if(i===j){t+=j?loss+(V.sc?10:0):loss;c=nc;w=0}w=Math.min(100,w+lvWR(o,c));t+=V.n*(CP[c].p+(w/100)**2*.8+Math.max(0,w-70)/20*1.2)}return t},
+run=(j,nc)=>{let w=o.w||0,c=o.cp,t=0;for(let i=0;i<end-now;i++){if(i===j){t+=j?loss+(V.sc?10:0):loss;c=nc;w=0}w=Math.min(100,w+lvWR(o,c));t+=V.n*(CP[c].p+((w/100)**2*.8+Math.max(0,w-70)/20*1.2)*Math.max(.8,Math.min(1.5,1+(85-o.d.cons)/60)))}return j<0?t:t+Math.max(0,back-pos)*Math.max(0,100-o.d.race)/40},
 ok=c=>V.spr||used.size>1||(c&&!used.has(c));
 let best=null;const try_=(j,c)=>{if(!ok(c))return;const t=run(j,c);if(!best||t<best.v)best={v:t,j,c}};
 try_(-1,null);for(let j=0;j<end-now-1;j++)for(const c of 'SMH')try_(j,c);
@@ -2508,8 +2511,16 @@ for(const ev of V.ev){if(seen.has(ev))continue;const m0=/^L(\d+) /.exec(ev);if(!
  if(!RULES.some(r=>r[0].test(ev)))seen.add(ev)}
 queue=queue.filter(q=>performance.now()-q.at<9000).sort((a,b)=>b.pr-a.pr).slice(0,3);
 if(queue.length&&performance.now()>busy){const q=queue.shift();show(q.o,live(q.o,q.k))}}
+/* tombol box: tampil selama saran pit masih berlaku */
+function pitButtons(V){const host=document.getElementById('lvc');let bar=document.getElementById('pitadv');
+const list=V.done||V.auto||!host?[]:V.A.map((o,i)=>({o,i,a:o.m&&!o.x&&!o.pn?advise(o):null})).filter(q=>q.a&&q.a.go);
+if(!list.length){bar?.remove();return}
+if(!bar){bar=document.createElement('div');bar.id='pitadv';bar.style.cssText='position:absolute;left:8px;right:8px;bottom:8px;z-index:10;display:flex;gap:6px;flex-wrap:wrap;justify-content:center';
+bar.onpointerdown=e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();e.stopPropagation();const o=LV.A[b.dataset.i];o.nx=b.dataset.c;o.pn=1;b.remove()};host.appendChild(bar)}
+const key=list.map(q=>q.i+q.a.c).join();if(bar.dataset.k==key&&bar.children.length)return;bar.dataset.k=key;
+bar.innerHTML=list.map(({o,i,a})=>`<button data-i="${i}" data-c="${a.c}" style="width:auto;margin:0;padding:10px 14px;min-height:44px;border:3px solid ${CP[a.c].c};border-radius:8px;background:#12141d;color:#fff;font-weight:800;cursor:pointer">🔧 BOX ${o.d.n.split(' ').pop()} · ${CP[a.c].n}</button>`).join('')}
 function tick(){const V=typeof LV!='undefined'?LV:null;
- if(V){if(V!==race){race=V;seen.clear();queue=[];hide();V._rs=0}
+ if(V){pitButtons(V);if(V!==race){race=V;seen.clear();queue=[];hide();V._rs=0}
   const bar=document.querySelector('#lvc .cam');
   if(bar&&!bar.querySelector('.radb')){const b=document.createElement('button');b.className='radb';b.title='Team radio: suara / teks / mati';b.textContent=ICON[mode];
    b.onclick=e=>{e.stopPropagation();mode=(mode+1)%3;try{localStorage.setItem('f1radio',mode)}catch(x){}b.textContent=ICON[mode];if(mode){SFX.pause();BOX.pause();CLIP.pause()}if(mode==2)hide()};bar.appendChild(b)}
