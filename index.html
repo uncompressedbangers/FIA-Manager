@@ -1106,7 +1106,7 @@ e.innerHTML=`<div class=hcard><h3>🌧️ Hujan ${V.wl==2?'deras':'turun'}! Pili
 function rainGo(){const V=LV;V.ask=0;V.pause=false;V.hud=0;$('#lvrain').remove()}
 function lvSet(i,k,v){const o=LV.A[i];if(!o||!o.m)return;o[k]=v;if(k=='pl')o.sg=v>=4?0:v<=2?2:1;LV.hud=0}
 function lvCam(i){const s=document.querySelector("#lvc .cam select");if(s){s.value=i;s.onchange()}}
-function lvSpd(d){const a=[1,6,12,24,64,84];LV.sp=a[Math.max(0,Math.min(5,a.indexOf(LV.sp)+d))];LV.hud=0}
+function lvSpd(d){const a=[1,6,12,24,64,84,100];LV.sp=a[Math.max(0,Math.min(6,a.indexOf(LV.sp)+d))];LV.hud=0}
 function lvDots(i,k,v,max,off){return `<div class=hdots>${Array.from({length:max},(_,j)=>`<button title="${k=='pl'?'Pace':'Fuel'} ${j+1}" class="${j<v?'on':''}" onpointerdown="lvSet(${i},'${k}',${j+1})" ${off?'disabled':''}></button>`).join('')}</div>`}
 function lvTac(i,k,v){const o=LV.A[i];if(!o||!o.m)return;o.tac=Object.assign({},tacOf(o),{[k]:v});LV.hud=0}
 function lvErs(i,v){const o=LV.A[i];if(!o||!o.m)return;o.em=v;if(v>=0)o.er=v;LV.hud=0}
