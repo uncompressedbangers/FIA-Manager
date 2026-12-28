@@ -2520,7 +2520,7 @@ bar.onpointerdown=e=>{const b=e.target.closest('button');if(!b)return;e.preventD
 const key=list.map(q=>q.i+q.a.c).join();if(bar.dataset.k==key&&bar.children.length)return;bar.dataset.k=key;
 bar.innerHTML=list.map(({o,i,a})=>`<button data-i="${i}" data-c="${a.c}" style="width:auto;margin:0;padding:10px 14px;min-height:44px;border:3px solid ${CP[a.c].c};border-radius:8px;background:#12141d;color:#fff;font-weight:800;cursor:pointer">🔧 BOX ${o.d.n.split(' ').pop()} · ${CP[a.c].n}</button>`).join('')}
 function tick(){const V=typeof LV!='undefined'?LV:null;
- if(V){pitButtons(V);if(V!==race){race=V;seen.clear();queue=[];hide();V._rs=0}
+ if(V){if(!V._bm){V._bm=1;if(boxMode()=='auto')V.auto=1}pitButtons(V);if(V!==race){race=V;seen.clear();queue=[];hide();V._rs=0}
   const bar=document.querySelector('#lvc .cam');
   if(bar&&!bar.querySelector('.radb')){const b=document.createElement('button');b.className='radb';b.title='Team radio: suara / teks / mati';b.textContent=ICON[mode];
    b.onclick=e=>{e.stopPropagation();mode=(mode+1)%3;try{localStorage.setItem('f1radio',mode)}catch(x){}b.textContent=ICON[mode];if(mode){SFX.pause();BOX.pause();CLIP.pause()}if(mode==2)hide()};bar.appendChild(b)}
@@ -2840,7 +2840,12 @@ const next0=qNext;qNext=function(Q){if(!S.spec&&!Q.ok&&!Q.auto&&Q.si<2&&mine(Q).
 const hud0=qHud;qHud=function(Q){if(Q.ph!='set'){const b=$('#lqb');b._h='';return hud0(Q)}
 const n=Q.defs[Q.si+1][0],b=$('#lqb'),h=`<div style="display:flex;gap:8px;flex-wrap:wrap;width:100%">${mine(Q).map(o=>`<div class=cd style="flex:1;min-width:220px;margin:0"><b>${n} · ${o.d.n}</b><div class=mu>Setup cocok ${match(get(o.d))}%</div><div class=g2><button class=p onpointerdown="qOut()">⏫ SEND OUT</button><button onclick="suOpen(${P.dr.indexOf(o.d)})">🛠️ RECONFIGURE</button></div></div>`).join('')}</div>`;
 $('#lqt').innerHTML=`<b>Kualifikasi · GP ${Q.V.C[0]}</b> · <b>${n}: di garasi</b><button style="margin-left:auto" onpointerdown="QL.auto=1;QL.sp=1e5;qNext(QL)">⏭ Lewati</button>`;
-if(b._h!==h){b._h=h;b.innerHTML=h}};
+const bm=boxMode(),hb=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%;margin-bottom:8px"><b>🔧 Box saat balapan:</b>${[['manual','Manual'],['auto','Otomatis']].map(([k,t])=>`<button class="${bm==k?'p':''}" aria-pressed="${bm==k}" style="width:auto;margin:0" onpointerdown="setBoxMode('${k}')">${bm==k?'✓ ':''}${t}</button>`).join('')}</div>`+h;
+if(b._h!==hb){b._h=hb;b.innerHTML=hb}};
+/* pilihan box disimpan di save game dan di browser */
+const boxMode=()=>{let m=S&&S.boxMode;if(!m)try{m=localStorage.getItem('f1box')}catch(e){}return m=='auto'?'auto':'manual'};
+window.boxMode=boxMode;
+window.setBoxMode=m=>{S.boxMode=m;try{localStorage.setItem('f1box',m)}catch(e){}if(window.QL)qHud(window.QL)};
 window.qOut=()=>{const Q=window.QL;if(Q&&Q.ph=='set'){Q.ok=1;qNext(Q)}};
 /* pit manual: panel race engineer di atas kartu pembalap */
 const step0=lvStep;lvStep=function(){const V=LV;V.A.forEach(o=>{if(!o.m||o.x)return;
