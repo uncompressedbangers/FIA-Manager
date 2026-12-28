@@ -2724,7 +2724,7 @@ new MutationObserver(deco).observe(document.getElementById('app')||document.body
 </script>
 <style>
 .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;flex:1;min-width:0}.tri button,#lv .tri button{display:flex;flex-direction:column;gap:3px;align-items:center;margin:0;padding:5px}.tri button.on,#lv .tri button.on{background:#eee!important;color:#111!important}
-.cmd{display:grid!important;grid-template-columns:52px 1fr 34px 34px;width:100%;text-align:left;margin:3px 0!important;border:2px solid transparent!important}.cmd.on{border-color:#fff!important}
+.cmd{display:grid!important;grid-template-columns:72px 1fr 34px 34px;width:100%;text-align:left;margin:3px 0!important;border:2px solid transparent!important}.cmd.on{border-color:#fff!important}
 .stint{display:flex;gap:2px;margin:4px 0 8px}.stint span{border-top:6px solid;font-size:10px;padding-top:2px}
 .sg{font-style:normal}#m{z-index:70}.suT input[type=range]{width:100%}
 </style>
@@ -2765,7 +2765,7 @@ h=h.split('<div class=hbody>')[0]+`<div class=hbody><div>📻 <b>Engineer:</b> s
 return h};
 /* kualifikasi: Send Out & Reconfigure sebelum tiap segmen */
 const mine=Q=>(Q.si<0?Q.A:Q.cars.filter(c=>c.rk<=Q.defs[Q.si][2]).map(c=>c.o)).filter(o=>P.dr.includes(o.d));
-const next0=qNext;qNext=function(Q){if(!S.spec&&!Q.ok&&!Q.auto&&Q.si<2&&mine(Q).length){Q.ph='set';return}Q.ok=0;next0(Q)};
+const next0=qNext;qNext=function(Q){if(!S.spec&&!Q.ok&&!Q.auto&&Q.si<2&&mine(Q).length){Q.cars=Q.cars||[];Q.ph='set';return}Q.ok=0;next0(Q)};
 const hud0=qHud;qHud=function(Q){if(Q.ph!='set'){const b=$('#lqb');b._h='';return hud0(Q)}
 const n=Q.defs[Q.si+1][0],b=$('#lqb'),h=`<div style="display:flex;gap:8px;flex-wrap:wrap;width:100%">${mine(Q).map(o=>`<div class=cd style="flex:1;min-width:220px;margin:0"><b>${n} · ${o.d.n}</b><div class=mu>Setup cocok ${match(get(o.d))}%</div><div class=g2><button class=p onpointerdown="qOut()">⏫ SEND OUT</button><button onclick="suOpen(${P.dr.indexOf(o.d)})">🛠️ RECONFIGURE</button></div></div>`).join('')}</div>`;
 $('#lqt').innerHTML=`<b>Kualifikasi · GP ${Q.V.C[0]}</b> · <b>${n}: di garasi</b><button style="margin-left:auto" onpointerdown="QL.auto=1;QL.sp=1e5;qNext(QL)">⏭ Lewati</button>`;
