@@ -2188,7 +2188,7 @@ render();
 #lvsvg,#lqsvg{touch-action:none;cursor:grab}
 #lvg>g>*,#lqg>g>*{transform:scale(var(--dk,1))}
 .wind,.smoke{display:none;pointer-events:none}
-.tow .wind{display:inline}.wind path{fill:none;stroke:#bfe9ff;stroke-width:.7;stroke-linecap:round;stroke-dasharray:6 5;opacity:.85;animation:wind .35s linear infinite}
+.tow .wind{display:none}.wind path{fill:none;stroke:#bfe9ff;stroke-width:.7;stroke-linecap:round;stroke-dasharray:6 5;opacity:.85;animation:wind .35s linear infinite}
 @keyframes wind{to{stroke-dashoffset:-11}}
 .broke .smoke{display:inline}.smoke circle{fill:#9a9da5;opacity:0;animation:puff 1.2s ease-out infinite}.smoke circle:nth-child(2){animation-delay:.4s}.smoke circle:nth-child(3){animation-delay:.8s}
 @keyframes puff{0%{transform:translate(0,0) scale(.5);opacity:.85}100%{transform:translate(24px,-5px) scale(2.4);opacity:0}}
@@ -2390,7 +2390,7 @@ function frame(now){const c=cur,e=document.getElementById('rpl');if(!c||!e)retur
   e.querySelector('.road').setAttribute('transform',`rotate(${-Math.atan2(q.y-o.y,q.x-o.x)*180/Math.PI}) translate(${-p.x} ${-p.y})`);
   const out=sm((t-.22)/.2),back=sm((t-.78)/.18),x=-24+48*sm((t-.05)/.9),y=5*out-5*back;
   set('rpV',0,-1.2*out+1.2*back,0);set('rpA',x,y,(sm((t-.22)/.1)-sm((t-.34)/.1))*11-(sm((t-.78)/.09)-sm((t-.87)/.09))*11);
-  let fx='';if(t<.3)for(const dy of[-2,0,2])fx+=`<path d="M${x+12} ${y+dy}h9" stroke="#bfe9ff" stroke-width=".6" stroke-dasharray="3 2" stroke-dashoffset="${-now/30}" opacity=".9"/>`;
+  let fx='';if(0)for(const dy of[-2,0,2])fx+=`<path d="M${x+12} ${y+dy}h9" stroke="#bfe9ff" stroke-width=".6" stroke-dasharray="3 2" stroke-dashoffset="${-now/30}" opacity=".9"/>`;
   e.querySelector('#rpFx').innerHTML=fx;
   if(c.fin){if(now-c.start>DUR+1200)c.start=now;return}
   if(t>=1&&queue.length&&now-c.start>DUR+1500)open(queue.shift());else if(t>=1&&now-c.start>DUR+3500){e.remove();cur=null}return}
@@ -3226,5 +3226,26 @@ function open(V,x){const host=document.getElementById('lvc');if(!host)return;con
  if(!V||V.stop||V.done||V.auto)return;
  if(cur){const t=performance.now();draw(cur,t);if(t-cur.start>DUR+1600)close();return}
  for(const x of V.dv||[])if(!x.seen&&V.t>=x.t&&!V.pause){x.seen=1;if(V.t-x.t<=V.n)open(V,x);break}})();
+})();
+</script>
+<style>
+.wetT #lvp,.wet0 #lqp{stroke:#1b2433!important}
+</style>
+<script>
+/* racing line berkaret (semua sirkuit) dan warna lintasan basah */
+(()=>{
+const te0=trackEdges;
+trackEdges=function(road,name){const sv=road.ownerSVGElement;te0.apply(this,arguments);if(sv.querySelector('.rubber'))return;
+ const len=road.getTotalLength(),q=raceLine(road,len),N=Math.round(len/3),P=[];
+ for(let i=0;i<=N;i++){const d=(i%N)*len/N,at=k=>road.getPointAtLength((d+k+len)%len),p=at(0),a=at(-3),b=at(3),l=Math.hypot(b.x-a.x,b.y-a.y)||1;P.push([p.x,p.y,-(b.y-a.y)/l,(b.x-a.x)/l,q(d)*7.4])}
+ const line=o=>P.map((p,i)=>(i?'L':'M')+(p[0]+p[2]*(p[4]+o)).toFixed(1)+' '+(p[1]+p[3]*(p[4]+o)).toFixed(1)).join(''),
+ S=(d,c,w,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${x}/>`,c=line(0);
+ /* gradasi halus: banyak goresan tipis transparan bertumpuk, tanpa garis putus atau tepi keras */
+ const soft=(d,col,w0,w1,n,op,x='')=>[...Array(n)].map((_,k)=>S(d,col,(w0+(w1-w0)*k/(n-1)).toFixed(2),`stroke-linecap="round" opacity="${op}" ${x}`)).join('');
+ road.insertAdjacentHTML('afterend',`<g class=rubber pointer-events=none>${soft(c,'#000',3,12,8,.05)}${[-2.4,2.4].map(o=>soft(line(o),'#000',.4,2.8,5,.07)).join('')}</g>`)};
+(function tick(){requestAnimationFrame(tick);
+ const Q=window.QL,lq=document.getElementById('lq');if(lq&&Q&&Q.V)lq.classList.toggle('wet0',!!Q.V.wn);
+ const V=typeof LV!='undefined'?LV:null,box=document.getElementById('lv'),g=document.getElementById('lvg');if(!V||V.stop||!box||!g)return;
+ box.classList.toggle('wetT',!!(V.fl[Math.max(0,Math.min(V.fl.length-1,Math.floor(V.t/V.n)))]||{}).wn)})();
 })();
 </script>
